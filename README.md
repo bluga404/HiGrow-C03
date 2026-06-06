@@ -66,12 +66,12 @@ feature/nama-fitur → development
 ```
 
 <!-- CONTACT -->
-## Contact
-* Aulia -
+## Contact (Email/Github)
+* Aulia - @RzkyAul30
 * Jon - jonathanlimanza@gmail.com
 * Sarmida - sarmidaulisinaga@gmail.com
 * Walker - walkervalentinussimanjuntak@gmail.com
-* Yusuf - 
+* Yusuf - yusufdwikurniawan01@gmail.com
 
 
 <!-- Shields.io badges. You can a comprehensive list with many more badges at: https://github.com/inttter/md-badges -->
