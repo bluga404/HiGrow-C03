@@ -47,6 +47,8 @@ extension Color {
     static let InfoSurfaceBlue = Color(hex: "#1A4ECC").opacity(0.05)
     static let SuccessPrimaryGreen = Color(hex: "#008843")
     static let SuccessSurfaceGreen = Color(hex: "#008843").opacity(0.05)
+    static let WarningPrimaryYellow = Color(hex: "#F4B942")
+    static let WarningSurfaceYellow = Color(hex: "#F4B942").opacity(0.25)
 }
 
 
