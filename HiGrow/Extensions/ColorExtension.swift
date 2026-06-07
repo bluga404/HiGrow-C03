@@ -50,6 +50,8 @@ extension Color {
     static let SuccessSurfaceGreen = Color(hex: "#008843").opacity(0.05)
     static let WarningPrimaryYellow = Color(hex: "#F4B942")
     static let WarningSurfaceYellow = Color(hex: "#F4B942").opacity(0.25)
+    static let NeutralDisabledBackground = Color(hex: "#E0E0E0")
+    static let NeutralDisabledText = Color(hex: "#A0A0A0")
 }
 
 
