@@ -24,7 +24,7 @@ struct WarningCheck: View {
             else {
                 Text("**Peringatan:** Checklist belum lengkap. Tanaman berisiko gagal tumbuh.")
                 .foregroundStyle(Color.WarningPrimaryYellow)
-                .font(.BodyMedium)
+                .font(.CaptionLarge)
                 
             }
         }
