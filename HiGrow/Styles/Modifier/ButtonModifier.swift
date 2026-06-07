@@ -19,6 +19,7 @@ struct PrimaryButtonModifier: ViewModifier {
             .padding(.horizontal, 24)
             .background(isEnabled ? Color.BrandPrimaryGreen : Color.NeutralDisabledBackground)
             .clipShape(RoundedRectangle(cornerRadius: 100))
+            .shadow(color: isEnabled ? Color.BrandPrimaryGreen.opacity(0.4) : Color.clear, radius: 8, x: 0, y: 4)
     }
 }
 
