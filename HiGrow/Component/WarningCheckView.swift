@@ -1,49 +1,49 @@
 //
-//  WarningCheck.swift
+//  WarningCheckView.swift
 //  HiGrow
 //
-//  Created by Jon on 06/06/26.
+//  Created by Jon on 07/06/26.
 //
 
 import SwiftUI
 
-struct WarningCheck: View {
+struct WarningCheckView: View {
     var isCheckCompleted: Bool
     
     var body: some View {
         HStack (spacing: 12){
             Image(systemName: isCheckCompleted ? "checkmark.circle" : "exclamationmark.triangle")
                 .foregroundStyle(isCheckCompleted ? Color.BrandPrimaryGreen : Color.WarningPrimaryYellow)
-                .font(.BodyLarge)
+                .font(.InfoIcon)
             
             if isCheckCompleted {
                 Text("Semua persiapan telah selesai. Kamu siap melanjutkan ke fase semai.")
-                    .foregroundStyle(Color.BrandPrimaryGreen)
+                    .foregroundStyle(Color.NeutralPrimaryBlack)
                     .font(.CaptionLarge)
             }
             else {
                 Text("**Peringatan:** Checklist belum lengkap. Tanaman berisiko gagal tumbuh.")
-                .foregroundStyle(Color.WarningPrimaryYellow)
+                .foregroundStyle(Color.NeutralPrimaryBlack)
                 .font(.CaptionLarge)
                 
             }
         }
         .padding(16)
         .background(isCheckCompleted ? Color.BrandSecondaryGreen : Color.WarningSurfaceYellow)
-        .cornerRadius(12)
         .overlay(
-            RoundedRectangle(cornerRadius: 12)
+            RoundedRectangle(cornerRadius: 16)
                 .stroke(
                     isCheckCompleted ? Color.BrandPrimaryGreen : Color.WarningPrimaryYellow, lineWidth: 1.5)
         )
+        .frame(width: 370)
         
     }
 }
 
 #Preview {
-    WarningCheck(isCheckCompleted: true)
+    WarningCheckView(isCheckCompleted: true)
 }
 
 #Preview {
-    WarningCheck(isCheckCompleted: false)
+    WarningCheckView(isCheckCompleted: false)
 }
