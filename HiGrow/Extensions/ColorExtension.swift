@@ -34,15 +34,15 @@ extension Color {
     }
 }
 
-//Color Livrary
+//Color Library
 extension Color {
     static let BrandPrimaryGreen = Color(hex: "#008A0D")
     static let BrandSecondaryGreen = Color(hex: "#DFF5E3")
     static let BrandAccentYellow = Color(hex: "#F4B942")
     static let SurfacePrimaryWhite = Color(hex: "#FFFFFF")
     static let SurfacePrimaryBlack = Color(hex: "#000000")
-    static let NeutralPrimaryWhite = Color(hex: "#3F3F3F")
-    static let NeutralPrimaryBlack = Color(hex: "#F5F5F5")
+    static let NeutralPrimaryWhite = Color(hex: "#FFFFFF")
+    static let NeutralPrimaryBlack = Color(hex: "#3F3F3F")
     static let InfoPrimaryBlue = Color(hex: "#1A4ECC")
     static let InfoSurfaceBlue = Color(hex: "#1A4ECC").opacity(0.05)
     static let SuccessPrimaryGreen = Color(hex: "#008843")
