@@ -7,15 +7,38 @@
 
 import SwiftUI
 
+enum AppScreen {
+    case onboarding
+    case beforePlant
+    case startPlant
+    case mainPage
+}
+
 struct ContentView: View {
+    @State private var currentScreen: AppScreen = .onboarding
+    @State private var plantName = ""
+
     var body: some View {
-        VStack {
-            Image(systemName: "globe")
-                .imageScale(.large)
-                .foregroundStyle(.tint)
-            StepComponent(steps: GrowPhase.persiapanBenih.steps)
+        NavigationStack {
+            switch currentScreen {
+            case .onboarding:
+                OnBoardingView()
+
+            case .beforePlant:
+                BeforePlantAddedView(onStartPlanting: {
+                    currentScreen = .startPlant
+                })
+
+            case .startPlant:
+                StartNewPlantView { name in
+                    plantName = name
+                    currentScreen = .mainPage
+                }
+
+            case .mainPage:
+                MainPageView(plantName: plantName)
+            }
         }
-        .padding()
     }
 }
 
