@@ -18,5 +18,5 @@ extension Font {
     static let CaptionLarge = Font.system(size: 13, weight: .regular)
     static let CaptionMedium = Font.system(size: 11, weight: .regular)
     static let CaptionSmall = Font.system(size: 9, weight: .regular)
-    
+    static let InfoIcon = Font.system(size: 25, weight: .regular)
 }
