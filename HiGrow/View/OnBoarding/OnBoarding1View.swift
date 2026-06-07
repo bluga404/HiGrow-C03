@@ -21,8 +21,6 @@ struct OnBoarding1View: View {
                     .font(.BodyMedium)
                     .foregroundStyle(Color.NeutralPrimaryBlack)
                 }
-                .padding(.horizontal, 24)
-                .padding(.top, 8)
 
                 Spacer()
 
@@ -30,19 +28,16 @@ struct OnBoarding1View: View {
                     .resizable()
                     .scaledToFit()
                     .frame(maxWidth: 300)
-                    .padding(.bottom, 40)
 
                 Text("HiGrow")
                     .font(.DisplayLarge)
                     .foregroundStyle(Color.BrandPrimaryGreen)
-                    .padding(.bottom, 12)
+                    .padding(16)
 
                 Text("Temani perjalanan kangkungmu dari benih sampai panen")
                     .font(.BodyLarge)
                     .foregroundStyle(Color.NeutralPrimaryBlack)
                     .multilineTextAlignment(.center)
-                    .padding(.horizontal, 40)
-                    .padding(.bottom, 24)
 
                 HStack(spacing: 8) {
                     Circle()
@@ -52,7 +47,7 @@ struct OnBoarding1View: View {
                         .fill(Color.NeutralDisabledBackground)
                         .frame(width: 8, height: 8)
                 }
-                .padding(.bottom, 24)
+                .padding(16)
 
                 Spacer()
 
@@ -60,17 +55,8 @@ struct OnBoarding1View: View {
                     // TODO: go to next onboarding
                 }
                 .primaryButton()
-                .padding(.horizontal, 24)
-                .padding(.bottom, 24)
             }
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .principal) {
-                    Text("Onboarding 1")
-                        .font(.BodyMedium)
-                        .foregroundStyle(Color.NeutralPrimaryBlack)
-                }
-            }
+            .padding(16)
         }
     }
 }
