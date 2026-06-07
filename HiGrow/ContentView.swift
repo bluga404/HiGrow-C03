@@ -7,7 +7,17 @@
 
 import SwiftUI
 
+enum AppScreen {
+    case onboarding
+    case beforePlant
+    case startPlant
+    case mainPage
+}
+
 struct ContentView: View {
+    @State private var currentScreen: AppScreen = .onboarding
+    @State private var plantName = ""
+
     var body: some View {
         VStack {
             Image(systemName: "globe")
@@ -15,7 +25,6 @@ struct ContentView: View {
                 .foregroundStyle(.tint)
             Text("Hello, world!")
         }
-        .padding()
     }
 }
 
