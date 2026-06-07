@@ -38,6 +38,7 @@ extension Color {
 extension Color {
     static let BrandPrimaryGreen = Color(hex: "#008A0D")
     static let BrandSecondaryGreen = Color(hex: "#DFF5E3")
+    static let BrandAccentGreen = Color(hex: "#89C687")
     static let BrandAccentYellow = Color(hex: "#F4B942")
     static let SurfacePrimaryWhite = Color(hex: "#FFFFFF")
     static let SurfacePrimaryBlack = Color(hex: "#000000")
