@@ -13,7 +13,7 @@ struct ContentView: View {
             Image(systemName: "globe")
                 .imageScale(.large)
                 .foregroundStyle(.tint)
-            StepComponent(steps: GrowPhase.persiapanBenih.steps)
+            Text("Hello, world!")
         }
         .padding()
     }
