@@ -9,7 +9,15 @@ import SwiftUI
 
 struct SplashScreenView: View {
     var body: some View {
-        Text(/*@START_MENU_TOKEN@*/"Hello, World!"/*@END_MENU_TOKEN@*/)
+        VStack {
+            Circle()
+                .foregroundStyle(Color.BrandSecondaryGreen)
+                .frame(width: 100, height: 100)
+            
+            Text("HiGrow")
+                .font(Font.DisplayLarge)
+                .foregroundStyle(Color.BrandPrimaryGreen)
+        }
     }
 }
 
