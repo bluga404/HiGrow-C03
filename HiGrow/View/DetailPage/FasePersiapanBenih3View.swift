@@ -7,14 +7,19 @@
 
 import SwiftUI
 
-struct FasePersiapanBenih2View: View {
+struct FasePersiapanBenih3View: View {
     private let phase: GrowPhase = .persiapanBenih
     
     @State private var currentProgress = 1
     
     @State private var informasiItems: [ChecklistItem] = [
         ChecklistItem(
-            title: "Saya sudah memahami & membasuh biji",
+            title: "Semua Biji Mengapung Sudah Dibuang",
+            description: "Kondisi Biji",
+            isChecked: false
+        ),
+        ChecklistItem(
+            title: "Kulit Biji Melunak Sempurna",
             description: "Kondisi Biji",
             isChecked: false
         )
@@ -52,12 +57,10 @@ struct FasePersiapanBenih2View: View {
                         Spacer()
                         
                         CountdownTimerView(
-                            TotalHours: 1,
-                            Width: 200,
-                            Height: 200
-                        ) {
-                            print("Timer selesai")
-                        }
+                            TotalHours: 0,
+                            Width: 230,
+                            Height: 230
+                        )
                         
                         Spacer()
                     }
@@ -68,26 +71,14 @@ struct FasePersiapanBenih2View: View {
                             .foregroundStyle(Color.SurfacePrimaryBlack)
                         
                         StepComponent(
-                            steps: Array(phase.steps.dropFirst(3).prefix(5))
+                            steps: Array(phase.steps.dropFirst(3).prefix(2))
                         )
                     }
                     
                     VStack(alignment: .leading, spacing: 12) {
-                        HStack {
-                            Text("Informasi")
-                                .font(.BodyMedium.weight(.semibold))
-                                .foregroundStyle(Color.SurfacePrimaryBlack)
-                            
-                            Spacer()
-                            
-                            Text("\(checkedCount)/\(informasiItems.count)")
-                                .font(.CaptionMedium)
-                                .foregroundStyle(Color.BrandPrimaryGreen)
-                                .padding(.horizontal, 12)
-                                .padding(.vertical, 6)
-                                .background(Color.BrandPrimaryGreen.opacity(0.15))
-                                .clipShape(Capsule())
-                        }
+                        Text("Parameter yang perlu dicek sebelum tahap berikutnya")
+                            .font(.BodyMedium.weight(.semibold))
+                            .foregroundStyle(Color.SurfacePrimaryBlack)
                         
                         ChecklistComponent(
                             items: $informasiItems,
@@ -98,7 +89,7 @@ struct FasePersiapanBenih2View: View {
                     Button {
                         
                     } label: {
-                        Text("Siap ke fase rockwool")
+                        Text("Lanjut ke Tahap Berikutnya")
                     }
                     .primaryButton(isEnabled: isReady)
                     .disabled(!isReady)
@@ -108,13 +99,13 @@ struct FasePersiapanBenih2View: View {
                 .padding(.bottom, 24)
             }
         }
-        .navigationTitle("Fase Benih - 2")
+        .navigationTitle("Fase Benih - 3")
         .navigationBarTitleDisplayMode(.inline)
     }
 }
 
 #Preview {
     NavigationStack {
-        FasePersiapanBenih2View()
+        FasePersiapanBenih3View()
     }
 }

@@ -38,7 +38,7 @@ struct FasePersiapanBenih1View: View {
             ScrollView(showsIndicators: false) {
                 VStack(alignment: .leading, spacing: 24) {
                     
-                    Image("OnBoard1")
+                    Image("Kangkung")
                         .resizable()
                         .scaledToFit()
                         .frame(maxWidth: .infinity)
@@ -84,7 +84,7 @@ struct FasePersiapanBenih1View: View {
                     Button {
                         
                     } label: {
-                        Text("Siap Semai")
+                        Text("Mulai Timer Peredaman")
                     }
                     .primaryButton(isEnabled: isReady)
                     .disabled(!isReady)

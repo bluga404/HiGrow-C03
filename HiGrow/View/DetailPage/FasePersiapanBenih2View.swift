@@ -5,10 +5,9 @@
 //  Created by Yusuf Dwi Kurniawan on 08/06/26.
 //
 
-
 import SwiftUI
 
-struct FasePersiapanBenih1View: View {
+struct FasePersiapanBenih2View: View {
     private let phase: GrowPhase = .persiapanBenih
     
     @State private var currentProgress = 1
@@ -49,13 +48,27 @@ struct FasePersiapanBenih1View: View {
                         labels: phaseLabels
                     )
                     
+                    HStack {
+                        Spacer()
+                        
+                        CountdownTimerView(
+                            TotalHours: 1,
+                            Width: 200,
+                            Height: 200
+                        ) {
+                            print("Timer selesai")
+                        }
+                        
+                        Spacer()
+                    }
+                    
                     VStack(alignment: .leading, spacing: 12) {
                         Text("Panduan Persiapan Bibit")
                             .font(.BodyMedium.weight(.semibold))
                             .foregroundStyle(Color.SurfacePrimaryBlack)
                         
                         StepComponent(
-                            steps: Array(phase.steps.prefix(3))
+                            steps: Array(phase.steps.dropFirst(3).prefix(5))
                         )
                     }
                     
@@ -81,27 +94,27 @@ struct FasePersiapanBenih1View: View {
                             width: 370
                         )
                     }
+                    
                     Button {
                         
                     } label: {
-                        Text("Siap Semai")
+                        Text("Siap ke fase rockwool")
                     }
                     .primaryButton(isEnabled: isReady)
                     .disabled(!isReady)
-                    
                 }
                 .padding(.horizontal, 16)
                 .padding(.top, 16)
+                .padding(.bottom, 24)
             }
-            
         }
-        .navigationTitle("Fase Benih - 1")
+        .navigationTitle("Fase Benih - 2")
         .navigationBarTitleDisplayMode(.inline)
     }
 }
 
 #Preview {
     NavigationStack {
-        FasePersiapanBenih1View()
+        FasePersiapanBenih2View()
     }
 }

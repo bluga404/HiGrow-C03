@@ -30,7 +30,7 @@ struct FasePersiapanAlatView: View {
             ScrollView(showsIndicators: false) {
                 VStack(spacing: 24) {
                     
-                    Image("OnBoard1")
+                    Image("Kangkung")
                         .resizable()
                         .scaledToFit()
                         .frame(height: 180)
