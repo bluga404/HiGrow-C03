@@ -28,11 +28,12 @@ struct FaseRimbunView: View {
     var body: some View {
         ScrollView {
             VStack (spacing: 24) {
-                // TO ADD: KANGKUNG IMAGE
+                // Kangkung Image
                 VStack(spacing: 12) {
-                    // Placeholder Image Kangkung
-                    
-                    // Image()
+                    Image(.kangkung)
+                        .resizable()
+                        .scaledToFit()
+                        .frame(maxWidth: .infinity)
                     
                     HStack {
                         Spacer()
