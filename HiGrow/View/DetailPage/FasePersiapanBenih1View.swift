@@ -1,107 +1,172 @@
 //
-//  FasePersiapanView.swift
+//  FasePersiapanBenih1View.swift
 //  HiGrow
 //
-//  Created by Yusuf Dwi Kurniawan on 08/06/26.
+//  Created by Jon on 08/06/26.
 //
-
 
 import SwiftUI
 
 struct FasePersiapanBenih1View: View {
-    private let phase: GrowPhase = .persiapanBenih
+    // phase detail
+    let currentDay = 0
     
-    @State private var currentProgress = 1
+    // progress bar
+    @State var step = 1
     
-    @State private var informasiItems: [ChecklistItem] = [
-        ChecklistItem(
-            title: "Saya sudah memahami & membasuh biji",
-            description: "Kondisi Biji",
-            isChecked: false
-        )
-    ]
+    // checklist component
+    @State private var selectedPhase: GrowPhase = .persiapanBenih
+    @State private var items: [ChecklistItem] = []
     
-    private var phaseLabels: [String] {
-        GrowPhase.allCases.map { $0.shortName }
-    }
-    
-    private var checkedCount: Int {
-        informasiItems.filter { $0.isChecked }.count
-    }
-    
-    private var isReady: Bool {
-        informasiItems.allSatisfy { $0.isChecked }
+    private var isAllChecked: Bool {
+        items.allSatisfy { $0.isChecked }
     }
     
     var body: some View {
-        VStack(spacing: 0) {
-            ScrollView(showsIndicators: false) {
-                VStack(alignment: .leading, spacing: 24) {
-                    
-                    Image("OnBoard1")
+        ScrollView {
+            VStack(spacing: 24) {
+                // Kangkung Image
+                VStack(spacing: 12) {
+                    Image(.kangkung)
                         .resizable()
                         .scaledToFit()
                         .frame(maxWidth: .infinity)
-                        .frame(height: 220)
                     
-                    ProgressBarView(
-                        CurrProgress: $currentProgress,
-                        labels: phaseLabels
-                    )
-                    
-                    VStack(alignment: .leading, spacing: 12) {
-                        Text("Panduan Persiapan Bibit")
-                            .font(.BodyMedium.weight(.semibold))
-                            .foregroundStyle(Color.SurfacePrimaryBlack)
-                        
-                        StepComponent(
-                            steps: Array(phase.steps.prefix(3))
-                        )
-                    }
-                    
-                    VStack(alignment: .leading, spacing: 12) {
-                        HStack {
-                            Text("Informasi")
-                                .font(.BodyMedium.weight(.semibold))
-                                .foregroundStyle(Color.SurfacePrimaryBlack)
-                            
-                            Spacer()
-                            
-                            Text("\(checkedCount)/\(informasiItems.count)")
-                                .font(.CaptionMedium)
-                                .foregroundStyle(Color.BrandPrimaryGreen)
-                                .padding(.horizontal, 12)
-                                .padding(.vertical, 6)
-                                .background(Color.BrandPrimaryGreen.opacity(0.15))
-                                .clipShape(Capsule())
+                    HStack {
+                        Spacer()
+                        if let phase = GrowPhase.phase(for: currentDay) {
+                            PhaseDetail(phase: phase, dayNumber: currentDay)
                         }
-                        
-                        ChecklistComponent(
-                            items: $informasiItems,
-                            width: 370
-                        )
                     }
-                    Button {
-                        
-                    } label: {
-                        Text("Siap Semai")
-                    }
-                    .primaryButton(isEnabled: isReady)
-                    .disabled(!isReady)
-                    
+                }
+                
+                ProgressBarView(
+                    CurrProgress: $step,
+                    labels: ["Persiapan", "Benih", "Semai", "Tumbuh", "Rimbun", "Panen"]
+                )
+                .padding(.vertical, 8)
+                
+                HStack {
+                    Text("Panduan Persiapan Bibit")
+                        .font(.BodyMediumSemibold)
+                        .foregroundColor(Color.SurfacePrimaryBlack)
+                    Spacer()
+                }
+                
+                // Custom steps for this phase
+                VStack(spacing: 0) {
+                    StepRow(number: 1, title: "Bilas Benih", description: "Bilas benih kangkung 2–3 kali agar lebih bersih sebelum direndam.")
+                    Divider().overlay(Color.NeutralDisabledBackground.opacity(0.75))
+                    StepRow(number: 2, title: "Rendam Benih", description: "Rendam benih selama 1 jam untuk membantu proses perkecambahan.")
+                    Divider().overlay(Color.NeutralDisabledBackground.opacity(0.75))
+                    StepRow(number: 3, title: "Pilih Benih", description: "Buang benih yang mengapung karena kualitasnya kurang baik.")
                 }
                 .padding(.horizontal, 16)
-                .padding(.top, 16)
+                .padding(.vertical, 18)
+                .background(.ultraThinMaterial)
+                .cornerRadius(24)
+                .shadow(color: Color.black.opacity(0.2), radius: 15, x: 5, y: 10)
+                .overlay(
+                    RoundedRectangle(cornerRadius: 24)
+                        .stroke(Color.white.opacity(0.3), lineWidth: 1)
+                )
+                
+                HStack {
+                    Text("Informasi")
+                        .font(.BodyMediumSemibold)
+                        .foregroundColor(Color.SurfacePrimaryBlack)
+                    Spacer()
+                }
+                
+                VStack {
+                    HStack {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Kondisi Biji")
+                                .font(.CaptionLarge)
+                                .foregroundStyle(Color.NeutralDisabledText)
+                            Text("Saya sudah memahami & membasuh biji")
+                                .font(.BodyMedium)
+                                .foregroundStyle(Color.SurfacePrimaryBlack)
+                        }
+                        Spacer()
+                        Button(action: {}) {
+                            Image(systemName: items.first?.isChecked == true ? "checkmark" : "")
+                                .font(.system(size: 13, weight: .bold))
+                                .foregroundStyle(Color.BrandPrimaryGreen)
+                                .frame(width: 22, height: 22)
+                                .background(Color.white.opacity(0.95))
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 5, style: .continuous)
+                                        .stroke(Color.BrandPrimaryGreen, lineWidth: 2)
+                                )
+                        }
+                        .buttonStyle(.plain)
+                    }
+                    .padding(.vertical, 12)
+                }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 16)
+                .background(.ultraThinMaterial)
+                .cornerRadius(24)
+                .shadow(color: Color.black.opacity(0.2), radius: 15, x: 5, y: 10)
+                .overlay(
+                    RoundedRectangle(cornerRadius: 24)
+                        .stroke(Color.white.opacity(0.3), lineWidth: 1)
+                )
+                .onAppear {
+                    items = [ChecklistItem(title: "Kondisi Biji", description: "Saya sudah memahami & membasuh biji")]
+                }
+                
+                // Bottom Button
+                Button(action: {}) {
+                    Text("Mulai Timer Perendaman")
+                        .primaryButton(isEnabled: isAllChecked)
+                }
+            }
+            .padding()
+        }
+    }
+}
+
+private struct StepRow: View {
+    let number: Int
+    let title: String
+    let description: String
+    
+    var body: some View {
+        HStack(alignment: .top, spacing: 10) {
+            ZStack {
+                Circle()
+                    .fill(Color.white.opacity(0.92))
+                    .overlay(
+                        Circle()
+                            .stroke(Color.BrandPrimaryGreen.opacity(0.85), lineWidth: 1.5)
+                    )
+                
+                Text("\(number)")
+                    .font(.CaptionLarge.weight(.medium))
+                    .foregroundStyle(Color.BrandPrimaryGreen.opacity(0.95))
+            }
+            .frame(width: 20, height: 20)
+            .padding(.top, 2)
+            
+            VStack(alignment: .leading, spacing: 3) {
+                Text(title)
+                    .font(.BodyMedium.weight(.medium))
+                    .foregroundStyle(Color.SurfacePrimaryBlack)
+                    .fixedSize(horizontal: false, vertical: true)
+                
+                Text(description)
+                    .font(.CaptionLarge)
+                    .foregroundStyle(Color.NeutralDisabledText)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             
+            Spacer(minLength: 0)
         }
-        .navigationTitle("Fase Benih - 1")
-        .navigationBarTitleDisplayMode(.inline)
     }
 }
 
 #Preview {
-    NavigationStack {
-        FasePersiapanBenih1View()
-    }
+    FasePersiapanBenih1View()
 }
