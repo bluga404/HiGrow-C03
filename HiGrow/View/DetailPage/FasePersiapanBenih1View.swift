@@ -8,7 +8,7 @@
 
 import SwiftUI
 
-struct FasePersiapanBenihView: View {
+struct FasePersiapanBenih1View: View {
     private let phase: GrowPhase = .persiapanBenih
     
     @State private var currentProgress = 1
@@ -34,68 +34,66 @@ struct FasePersiapanBenihView: View {
     }
     
     var body: some View {
-        ZStack {
-            VStack(spacing: 0) {
-                ScrollView(showsIndicators: false) {
-                    VStack(alignment: .leading, spacing: 24) {
+        VStack(spacing: 0) {
+            ScrollView(showsIndicators: false) {
+                VStack(alignment: .leading, spacing: 24) {
+                    
+                    Image("OnBoard1")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 220)
+                    
+                    ProgressBarView(
+                        CurrProgress: $currentProgress,
+                        labels: phaseLabels
+                    )
+                    
+                    VStack(alignment: .leading, spacing: 12) {
+                        Text("Panduan Persiapan Bibit")
+                            .font(.BodyMedium.weight(.semibold))
+                            .foregroundStyle(Color.SurfacePrimaryBlack)
                         
-                        Image("OnBoard1")
-                            .resizable()
-                            .scaledToFit()
-                            .frame(maxWidth: .infinity)
-                            .frame(height: 220)
-                        
-                        ProgressBarView(
-                            CurrProgress: $currentProgress,
-                            labels: phaseLabels
+                        StepComponent(
+                            steps: Array(phase.steps.prefix(3))
                         )
-                        
-                        VStack(alignment: .leading, spacing: 12) {
-                            Text("Panduan Persiapan Bibit")
+                    }
+                    
+                    VStack(alignment: .leading, spacing: 12) {
+                        HStack {
+                            Text("Informasi")
                                 .font(.BodyMedium.weight(.semibold))
                                 .foregroundStyle(Color.SurfacePrimaryBlack)
                             
-                            StepComponent(
-                                steps: Array(phase.steps.prefix(3))
-                            )
+                            Spacer()
+                            
+                            Text("\(checkedCount)/\(informasiItems.count)")
+                                .font(.CaptionMedium)
+                                .foregroundStyle(Color.BrandPrimaryGreen)
+                                .padding(.horizontal, 12)
+                                .padding(.vertical, 6)
+                                .background(Color.BrandPrimaryGreen.opacity(0.15))
+                                .clipShape(Capsule())
                         }
                         
-                        VStack(alignment: .leading, spacing: 12) {
-                            HStack {
-                                Text("Informasi")
-                                    .font(.BodyMedium.weight(.semibold))
-                                    .foregroundStyle(Color.SurfacePrimaryBlack)
-                                
-                                Spacer()
-                                
-                                Text("\(checkedCount)/\(informasiItems.count)")
-                                    .font(.CaptionMedium)
-                                    .foregroundStyle(Color.BrandPrimaryGreen)
-                                    .padding(.horizontal, 12)
-                                    .padding(.vertical, 6)
-                                    .background(Color.BrandPrimaryGreen.opacity(0.15))
-                                    .clipShape(Capsule())
-                            }
-                            
-                            ChecklistComponent(
-                                items: $informasiItems,
-                                width: 370
-                            )
-                        }
-                        Button {
-                            
-                        } label: {
-                            Text("Siap Semai")
-                        }
-                        .primaryButton(isEnabled: isReady)
-                        .disabled(!isReady)
-                        
+                        ChecklistComponent(
+                            items: $informasiItems,
+                            width: 370
+                        )
                     }
-                    .padding(.horizontal, 16)
-                    .padding(.top, 16)
+                    Button {
+                        
+                    } label: {
+                        Text("Siap Semai")
+                    }
+                    .primaryButton(isEnabled: isReady)
+                    .disabled(!isReady)
+                    
                 }
-                
+                .padding(.horizontal, 16)
+                .padding(.top, 16)
             }
+            
         }
         .navigationTitle("Fase Benih - 1")
         .navigationBarTitleDisplayMode(.inline)
@@ -104,6 +102,6 @@ struct FasePersiapanBenihView: View {
 
 #Preview {
     NavigationStack {
-        FasePersiapanBenihView()
+        FasePersiapanBenih1View()
     }
 }

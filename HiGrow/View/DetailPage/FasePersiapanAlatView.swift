@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-struct FasePersiapanView: View {
+struct FasePersiapanAlatView: View {
     private let phase: GrowPhase = .persiapanAlat
     
     @State private var currentProgress = 0
@@ -20,63 +20,59 @@ struct FasePersiapanView: View {
     private var checkedCount: Int {
         checklistItems.filter { $0.isChecked }.count
     }
-
+    
     private var isReady: Bool {
         checkedCount == checklistItems.count && !checklistItems.isEmpty
     }
     
     var body: some View {
-        ZStack {
-            VStack(spacing: 0) {
-                ScrollView(showsIndicators: false) {
-                    VStack(spacing: 24) {
-                        
-                        Image("OnBoard1")
-                            .resizable()
-                            .scaledToFit()
-                            .frame(height: 180)
-                        
-                        ProgressBarView(
-                            CurrProgress: $currentProgress,
-                            labels: phaseLabels
-                        )
-                        
-                        VStack(alignment: .leading, spacing: 12) {
-                            HStack {
-                                Text("Alat dan Bahan")
-                                    .font(.BodyMedium.weight(.semibold))
-                                    .foregroundStyle(Color.SurfacePrimaryBlack)
-                                
-                                Spacer()
-                                
-                                Text("\(checkedCount)/\(checklistItems.count)")
-                                    .font(.CaptionMedium)
-                                    .foregroundStyle(Color.BrandPrimaryGreen)
-                                    .padding(.horizontal, 12)
-                                    .padding(.vertical, 6)
-                                    .background(Color.BrandPrimaryGreen.opacity(0.15))
-                                    .clipShape(Capsule())
-                            }
-                            
-                            ChecklistComponent(
-                                items: $checklistItems,
-                                width: 370
-                            )
-                        }
-                    }
-                    .padding(.horizontal, 24)
-                    .padding(.top, 24)
-                    .padding(.bottom, 120)
-                }
-                
-                Button {
+        VStack(spacing: 0) {
+            ScrollView(showsIndicators: false) {
+                VStack(spacing: 24) {
                     
-                } label: {
-                    Text("Mulai Perjalanan")
+                    Image("OnBoard1")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(height: 180)
+                    
+                    ProgressBarView(
+                        CurrProgress: $currentProgress,
+                        labels: phaseLabels
+                    )
+                    
+                    VStack(alignment: .leading, spacing: 12) {
+                        HStack {
+                            Text("Alat dan Bahan")
+                                .font(.BodyMedium.weight(.semibold))
+                                .foregroundStyle(Color.SurfacePrimaryBlack)
+                            
+                            Spacer()
+                            
+                            Text("\(checkedCount)/\(checklistItems.count)")
+                                .font(.CaptionMedium)
+                                .foregroundStyle(Color.BrandPrimaryGreen)
+                                .padding(.horizontal, 12)
+                                .padding(.vertical, 6)
+                                .background(Color.BrandPrimaryGreen.opacity(0.15))
+                                .clipShape(Capsule())
+                        }
+                        
+                        ChecklistComponent(
+                            items: $checklistItems,
+                            width: 370
+                        )
+                    }
+                    
+                    Button {
+                        
+                    } label: {
+                        Text("Mulai Perjalanan")
+                    }
+                    .primaryButton(isEnabled: isReady)
+                    .disabled(!isReady)
                 }
-                .primaryButton(isEnabled: isReady)
-                .disabled(!isReady)
-                .padding(.horizontal, 24)
+                .padding(.horizontal, 16)
+                .padding(.top, 16)
                 .padding(.bottom, 24)
             }
         }
@@ -97,6 +93,6 @@ struct FasePersiapanView: View {
 
 #Preview {
     NavigationStack {
-        FasePersiapanView()
+        FasePersiapanAlatView()
     }
 }
