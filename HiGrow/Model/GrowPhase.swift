@@ -239,3 +239,29 @@ enum GrowPhase: String, CaseIterable, Codable {
 }
 
 extension PhaseStep: StepComponentItem {}
+
+extension GrowPhase {
+    var dayRange: ClosedRange<Int>? {
+        switch self {
+        case .faseSemai:
+            return 0...7
+        case .faseTumbuh:
+            return 8...14
+        case .faseRimbun:
+            return 15...21
+        case .fasePanen:
+            return 22...28
+        default:
+            return nil
+        }
+    }
+
+    var dayLabel: String {
+        guard let dayRange else { return "" }
+        return "Hari \(dayRange.lowerBound)-\(dayRange.upperBound)"
+    }
+
+    static func phase(for day: Int) -> GrowPhase? {
+        allCases.first { $0.dayRange?.contains(day) == true }
+    }
+}
