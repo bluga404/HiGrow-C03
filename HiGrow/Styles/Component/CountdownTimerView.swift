@@ -36,6 +36,15 @@ struct CountdownTimerView: View {
         self.height = Height
         self.onComplete = onComplete
     }
+    
+    init(TotalSeconds: Int, Width: CGFloat, Height: CGFloat, onComplete: (() -> Void)? = nil) {
+        self.totalHours = 0
+        self.totalSeconds = TotalSeconds
+        self._remaining = State(initialValue: TotalSeconds)
+        self.width = Width
+        self.height = Height
+        self.onComplete = onComplete
+    }
 
     var body: some View {
         ZStack {

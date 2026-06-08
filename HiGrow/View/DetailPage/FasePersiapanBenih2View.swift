@@ -47,7 +47,7 @@ struct FasePersiapanBenih2View: View {
                 // Timer Section
                 VStack(spacing: 16) {
                     CountdownTimerView(
-                        TotalHours: 1,
+                        TotalSeconds: 10,
                         Width: 280,
                         Height: 280,
                         onComplete: {
