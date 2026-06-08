@@ -23,19 +23,21 @@ struct StatCardView: View {
                     .frame(width: 44, height: 44)
                     .background(Color.BrandSecondaryGreen)
                     .clipShape(RoundedRectangle(cornerRadius: 12))
+                
+                VStack (alignment: .leading, spacing: 4) {
+                    Text(title)
+                        .font(.CaptionSmall)
+                        .foregroundStyle(Color.NeutralDisabledText)
+                    
+                    Text(value)
+                        .font(.BodyMediumSemibold)
+                        .foregroundStyle(Color.BrandPrimaryGreen)
 
-                Text(title)
-                    .font(.CaptionLarge)
-                    .foregroundStyle(Color.NeutralDisabledText)
+                    Text(subtitle)
+                        .font(.CaptionSmall)
+                        .foregroundStyle(Color.NeutralDisabledText)
+                }
             }
-
-            Text(value)
-                .font(.BodyLarge)
-                .foregroundStyle(Color.BrandPrimaryGreen)
-
-            Text(subtitle)
-                .font(.CaptionLarge)
-                .foregroundStyle(Color.NeutralDisabledText)
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
