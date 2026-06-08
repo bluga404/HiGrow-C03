@@ -21,6 +21,7 @@ struct FasePersiapanBenih2View: View {
     // timer state
     @State private var isTimerRunning = false
     @State private var isTimerComplete = false
+    @State private var timerID = UUID()
     
     private var isAllChecked: Bool {
         items.allSatisfy { $0.isChecked }
@@ -35,13 +36,6 @@ struct FasePersiapanBenih2View: View {
                         .resizable()
                         .scaledToFit()
                         .frame(maxWidth: .infinity)
-                    
-                    HStack {
-                        Spacer()
-                        if let phase = GrowPhase.phase(for: currentDay) {
-                            PhaseDetail(phase: phase, dayNumber: currentDay)
-                        }
-                    }
                 }
                 
                 ProgressBarView(
@@ -50,69 +44,66 @@ struct FasePersiapanBenih2View: View {
                 )
                 .padding(.vertical, 8)
                 
-                HStack {
-                    Text("Panduan")
-                        .font(.BodyMediumSemibold)
-                        .foregroundColor(Color.SurfacePrimaryBlack)
-                    Spacer()
-                    Text("0/\(selectedPhase.steps.count)")
-                        .font(.CaptionLarge)
-                        .foregroundColor(Color.NeutralDisabledText)
-                }
-                
-                StepComponent(steps: selectedPhase.steps)
-                
-                HStack {
-                    Text("Informasi")
-                        .font(.BodyMediumSemibold)
-                        .foregroundColor(Color.SurfacePrimaryBlack)
-                    Spacer()
-                    Text("\(items.filter(\.isChecked).count)/\(items.count)")
-                        .font(.CaptionLarge)
-                        .foregroundColor(Color.NeutralDisabledText)
-                }
-                
-                VStack {
-                    ChecklistComponent(items: $items)
-                }
-                .onAppear {
-                    items = selectedPhase.checklistTemplates.map { ChecklistItem(template: $0) }
-                }
-                
                 // Timer Section
-                if isTimerRunning {
-                    VStack(spacing: 16) {
-                        CountdownTimerView(
-                            TotalHours: 1,
-                            Width: 150,
-                            Height: 150,
-                            onComplete: {
-                                isTimerRunning = false
-                                isTimerComplete = true
-                            }
-                        )
-                        
-                        Text("Timer Perendaman")
+                VStack(spacing: 16) {
+                    CountdownTimerView(
+                        TotalHours: 1,
+                        Width: 280,
+                        Height: 280,
+                        onComplete: {
+                            isTimerRunning = false
+                            isTimerComplete = true
+                        }
+                    )
+                    .id(timerID)
+                }
+                
+                // Panduan Persiapan Bibit
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack {
+                        Text("Panduan Persiapan Bibit")
                             .font(.BodyMediumSemibold)
                             .foregroundColor(Color.SurfacePrimaryBlack)
+                        Spacer()
                     }
-                    .padding(.vertical, 16)
+                    
+                    StepComponent(steps: selectedPhase.steps.suffix(2))
                 }
                 
-                // Bottom Button
-                if isTimerComplete {
-                    Button(action: {}) {
-                        Text("Lanjut ke Fase Semai")
-                            .primaryButton(isEnabled: true)
+                // Parameter Checklist
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack {
+                        Text("Parameter yang perlu dicek sebelum tahap berikutnya")
+                            .font(.BodyMediumSemibold)
+                            .foregroundColor(Color.SurfacePrimaryBlack)
+                        Spacer()
                     }
-                } else {
+                    
+                    VStack {
+                        ChecklistComponent(items: $items)
+                    }
+                    .onAppear {
+                        items = selectedPhase.checklistTemplates.map { ChecklistItem(template: $0) }
+                    }
+                }
+                
+                // Bottom Buttons
+                HStack(spacing: 12) {
                     Button(action: {
-                        isTimerRunning = true
+                        timerID = UUID()
+                        isTimerRunning = false
+                        isTimerComplete = false
                     }) {
-                        Text("Mulai Timer Perendaman")
-                            .primaryButton(isEnabled: isAllChecked && !isTimerRunning)
+                        Text("Ulangi Rendam")
+                            .secondaryButton(isEnabled: isTimerComplete)
                     }
-                    .disabled(isTimerRunning)
+                    .disabled(!isTimerComplete)
+                    
+                    Button(action: {}) {
+                        Text("Siap Semai")
+                            .secondaryButton(isEnabled: isTimerComplete)
+                    }
+                    .disabled(!isTimerComplete)
                 }
             }
             .padding()

@@ -16,11 +16,14 @@ struct FasePersiapanBenih1View: View {
     
     // checklist component
     @State private var selectedPhase: GrowPhase = .persiapanBenih
-    @State private var items: [ChecklistItem] = []
+    @State private var items = [
+        ChecklistItem(title: "Saya sudah memahami & membasuh biji" , description: "Kondisi Biji")
+    ]
     
     private var isAllChecked: Bool {
         items.allSatisfy { $0.isChecked }
     }
+    
     
     var body: some View {
         ScrollView {
@@ -70,9 +73,6 @@ struct FasePersiapanBenih1View: View {
                 
                 VStack {
                     ChecklistComponent(items: $items)
-                }
-                .onAppear {
-                    items = selectedPhase.checklistTemplates.map { ChecklistItem(template: $0) }
                 }
                 
                 // Bottom Button
