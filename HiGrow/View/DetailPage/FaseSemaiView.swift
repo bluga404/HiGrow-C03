@@ -18,6 +18,10 @@ struct FaseSemaiView: View {
     @State private var selectedPhase: GrowPhase = .faseSemai
     @State private var items: [ChecklistItem] = []
     
+    private var isAllChecked: Bool {
+        items.allSatisfy { $0.isChecked }
+    }
+    
     var body: some View {
         ScrollView {
             VStack (spacing: 24) {
@@ -63,6 +67,12 @@ struct FaseSemaiView: View {
                 }
                 .onAppear {
                     items = selectedPhase.checklistTemplates.map { ChecklistItem(template: $0) }
+                }
+                
+                // Bottom Button
+                Button(action: {}) {
+                    Text("Lanjut ke Fase Tumbuh")
+                        .primaryButton(isEnabled: isAllChecked)
                 }
             }
             .padding()
