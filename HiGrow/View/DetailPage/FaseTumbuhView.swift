@@ -8,91 +8,73 @@
 import SwiftUI
 
 struct FaseTumbuhView: View {
-    @State private var currentPhase: Int = 3
-    @State private var informasiItems: [ChecklistItem] = [
-        ChecklistItem(title: "500 PPM", description: "Nutrisi", isChecked: false),
-        ChecklistItem(title: "Tinggi batang 6-10 cm", description: "Kondisi Batang", isChecked: false),
-        ChecklistItem(title: "Semakin Panjang", description: "Kondisi Akar", isChecked: false)
-    ]
+    // phase detail
+    let currentDay = 8
+    
+    // progress bar
+    @State var step = 3
+    
+    // checklist component
+    @State private var selectedPhase: GrowPhase = .faseTumbuh
+    @State private var items: [ChecklistItem] = []
+    
+    // reminder
     @State private var reminders: [Reminder] = [
         Reminder(title: "Cek Kondisi Air"),
         Reminder(title: "Cek Kondisi Air")
     ]
-
-    private var isAllChecked: Bool {
-        informasiItems.allSatisfy { $0.isChecked }
-    }
-
+    
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 24) {
-                // Plant Image
-                Image(.kangkung)
-                    .resizable()
-                    .scaledToFit()
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 120)
-                    .padding(.horizontal)
-
-                // Day Badge
-                HStack {
-                    Spacer()
-                    PhaseDetail(phase: GrowPhase.faseTumbuh, dayNumber: 8)
+            VStack (spacing: 24) {
+                // Kangkung Image
+                VStack(spacing: 12) {
+                    Image(.kangkung)
+                        .resizable()
+                        .scaledToFit()
+                        .frame(maxWidth: .infinity)
+                    
+                    HStack {
+                        Spacer()
+                        if let phase = GrowPhase.phase(for: currentDay) {
+                            PhaseDetail(phase: phase, dayNumber: currentDay)
+                        }
+                    }
                 }
-                .padding(.trailing, 20)
-
-                // Progress Bar
+                
                 ProgressBarView(
-                    CurrProgress: $currentPhase,
-                    labels: ["Persiapan", "Semai", "Bibit", "Tumbuh", "Rimbun", "Panen"]
+                    CurrProgress: $step,
+                    labels: ["Persiapan", "Benih", "Semai", "Tumbuh", "Rimbun", "Panen"]
                 )
-                .padding(.horizontal)
-
-                // Panduan Section
-                VStack(alignment: .leading, spacing: 8) {
-                    HStack {
-                        Text("Panduan")
-                            .font(.BodyMediumSemibold)
-                            .foregroundColor(Color.SurfacePrimaryBlack)
-                        Spacer()
-                    }
-                    .padding(.horizontal)
-
-                    StepComponent(steps: GrowPhase.faseTumbuh.steps)
-                        .padding(.horizontal)
+                .padding(.vertical, 8)
+                
+                HStack {
+                    Text("Panduan")
+                        .font(.BodyMediumSemibold)
+                        .foregroundColor(Color.SurfacePrimaryBlack)
+                    Spacer()
                 }
-
-                // Informasi Section
-                VStack(alignment: .leading, spacing: 8) {
-                    HStack {
-                        Text("Informasi")
-                            .font(.BodyMediumSemibold)
-                            .foregroundColor(Color.SurfacePrimaryBlack)
-                        Spacer()
-                        Text("0/3")
-                            .font(.CaptionLarge)
-                            .foregroundColor(Color.NeutralDisabledText)
-                    }
-                    .padding(.horizontal)
-
-                    ChecklistComponent(items: $informasiItems)
-                        .padding(.horizontal)
+                
+                StepComponent(steps: GrowPhase.faseTumbuh.steps)
+                
+                HStack {
+                    Text("Informasi")
+                        .font(.BodyMediumSemibold)
+                        .foregroundColor(Color.SurfacePrimaryBlack)
+                    Spacer()
                 }
-
-                // Reminder Aktif Section
+                
+                VStack {
+                    ChecklistComponent(items: $items)
+                }
+                .onAppear {
+                    items = selectedPhase.checklistTemplates.map { ChecklistItem(template: $0) }
+                }
+                
                 ReminderList(reminders: $reminders)
-
-                // Bottom Button
-                Button(action: {}) {
-                    Text("Lanjut ke Fase Rimbun")
-                        .primaryButton(isEnabled: isAllChecked)
-                }
-                .padding(.horizontal)
             }
-            .padding(.vertical)
+            .padding()
         }
-        .navigationTitle("Fase Tumbuh")
-        .navigationBarTitleDisplayMode(.inline)
     }
 }
 
