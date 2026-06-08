@@ -24,33 +24,6 @@ struct StepComponent<Item: StepComponentItem>: View {
 
     var body: some View {
         ZStack {
-            RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                .fill(
-                    LinearGradient(
-                        colors: [
-                            Color.white.opacity(0.98),
-                            Color.white.opacity(0.94)
-                        ],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    )
-                )
-            
-            RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                .fill(
-                    RadialGradient(
-                        colors: [
-                            Color.white.opacity(0.95),
-                            Color.BrandSecondaryGreen.opacity(0.08),
-                            Color.clear
-                        ],
-                        center: .topLeading,
-                        startRadius: 10,
-                        endRadius: 260
-                    )
-                )
-                .blur(radius: 12)
-            
             VStack(alignment: .leading, spacing: 0) {
                 ForEach(Array(steps.enumerated()), id: \.offset) { index, step in
                     StepRowView(step: step)
@@ -64,28 +37,16 @@ struct StepComponent<Item: StepComponentItem>: View {
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 18)
+            .background(.ultraThinMaterial)
+            .cornerRadius(24)
+            .shadow(color: Color.black.opacity(0.2), radius: 15, x: 5, y: 10)
+            .overlay(
+                RoundedRectangle(cornerRadius: 24)
+                    .stroke(Color.white.opacity(0.3), lineWidth: 1)
+            )
         }
         .frame(width: width, alignment: .topLeading)
         .fixedSize(horizontal: false, vertical: true)
-        .background(
-            RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                .fill(Color.white.opacity(0.90))
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                .stroke(
-                    LinearGradient(
-                        colors: [
-                            Color.white.opacity(1.0),
-                            Color.BrandPrimaryGreen.opacity(0.12)
-                        ],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    ),
-                    lineWidth: 1
-                )
-        )
-        .shadow(color: Color.BrandPrimaryGreen.opacity(0.06), radius: 16, x: 0, y: 8)
     }
 }
 
