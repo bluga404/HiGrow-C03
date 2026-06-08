@@ -18,6 +18,10 @@ struct FasePanenView: View {
     @State private var selectedPhase: GrowPhase = .fasePanen
     @State private var items: [ChecklistItem] = []
     
+    private var isAllChecked: Bool {
+        items.allSatisfy { $0.isChecked }
+    }
+    
     var body: some View {
         ScrollView {
             VStack (spacing: 24) {
@@ -71,10 +75,10 @@ struct FasePanenView: View {
                     items = selectedPhase.checklistTemplates.map { ChecklistItem(template: $0) }
                 }
                 
-                HStack {
-                    Text("Reminder Aktif")
-                        .font(Font.BodyMediumSemibold)
-                    Spacer()
+                // Bottom Button
+                Button(action: {}) {
+                    Text("Panen")
+                        .primaryButton(isEnabled: isAllChecked)
                 }
             }
             .padding()

@@ -21,9 +21,13 @@ struct FaseRimbunView: View {
     
     // reminder
     @State private var reminders: [Reminder] = [
-        Reminder(title: "Cek Kondisi Air"),
+        Reminder(title: "Cek Nutrisi"),
         Reminder(title: "Cek Kondisi Air")
     ]
+    
+    private var isAllChecked: Bool {
+        items.allSatisfy { $0.isChecked }
+    }
     
     var body: some View {
         ScrollView {
@@ -79,6 +83,12 @@ struct FaseRimbunView: View {
                 }
                 
                 ReminderList(reminders: $reminders)
+                
+                // Bottom Button
+                Button(action: {}) {
+                    Text("Panen")
+                        .primaryButton(isEnabled: isAllChecked)
+                }
             }
             .padding()
         }
