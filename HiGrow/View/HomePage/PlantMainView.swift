@@ -1,35 +1,66 @@
-//
-//  PlantMainView.swift
-//  HiGrow
-//
-//  Created by Jon on 07/06/26.
-//
-
 import SwiftUI
 
 struct PlantMainView: View {
     let plantName: String
     @State private var currentPhase = 0
+    @State private var selectedDetail: DetailScreen?
 
     private let phases = GrowPhase.allCases
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    plantHeader
-                    ProgressCardView(
-                        currentPhase: $currentPhase,
-                        phases: phases,
-                        onViewDetail: nil
-                    )
-                    .padding(.horizontal, 24)
-                    .padding(.bottom, 20)
-                    statCards
-                }
-                .padding(.bottom, 24)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                plantHeader
+                ProgressCardView(
+                    currentPhase: $currentPhase,
+                    phases: phases,
+                    onViewDetail: {
+                        selectedDetail = detailScreen(for: phases[currentPhase])
+                    }
+                )
+                .padding(.horizontal, 24)
+                .padding(.bottom, 20)
+                statCards
             }
-            .background(Color.NeutralDisabledBackground.opacity(0.3))
+            .padding(.bottom, 24)
+        }
+        .background(Color.NeutralDisabledBackground.opacity(0.3))
+        .navigationDestination(item: $selectedDetail) { screen in
+            switch screen {
+            case .fasePersiapanAlat:
+                FasePersiapanAlatBahanView()
+            case .fasePersiapanBenih1:
+                FasePersiapanBenih1View()
+            case .fasePersiapanBenih2:
+                FasePersiapanBenih2View()
+            case .fasePersiapanBenih3:
+                FasePersiapanBenih3View()
+            case .faseSemai:
+                FaseSemaiView()
+            case .faseTumbuh:
+                FaseTumbuhView()
+            case .faseRimbun:
+                FaseRimbunView()
+            case .fasePanen:
+                FasePanenView()
+            }
+        }
+    }
+
+    private func detailScreen(for phase: GrowPhase) -> DetailScreen {
+        switch phase {
+        case .persiapanAlat:
+            return .fasePersiapanAlat
+        case .persiapanBenih:
+            return .fasePersiapanBenih1
+        case .faseSemai:
+            return .faseSemai
+        case .faseTumbuh:
+            return .faseTumbuh
+        case .faseRimbun:
+            return .faseRimbun
+        case .fasePanen:
+            return .fasePanen
         }
     }
 
@@ -78,5 +109,7 @@ struct PlantMainView: View {
 }
 
 #Preview {
-    PlantMainView(plantName: "Si Kecil Hijau")
+    NavigationStack {
+        PlantMainView(plantName: "Si Kecil Hijau")
+    }
 }
