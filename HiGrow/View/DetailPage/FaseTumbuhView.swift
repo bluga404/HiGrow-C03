@@ -29,114 +29,112 @@ struct FaseTumbuhView: View {
     }
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 24) {
-                    // Plant Image
-                    Image(.kangkung)
-                        .resizable()
-                        .scaledToFit()
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 120)
-                        .padding(.horizontal)
-
-                    // Day Badge
-                    HStack {
-                        Spacer()
-                        PhaseDetail(phase: GrowPhase.faseTumbuh, dayNumber: 8)
-                    }
-                    .padding(.trailing, 20)
-
-                    // Progress Bar
-                    ProgressBarView(
-                        CurrProgress: $currentPhase,
-                        labels: ["Persiapan", "Semai", "Bibit", "Tumbuh", "Rimbun", "Panen"]
-                    )
+        ScrollView {
+            VStack(alignment: .leading, spacing: 24) {
+                // Plant Image
+                Image(.kangkung)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 120)
                     .padding(.horizontal)
 
-                    // Panduan Section
-                    VStack(alignment: .leading, spacing: 8) {
-                        HStack {
-                            Text("Panduan")
-                                .font(.BodyMediumSemibold)
-                                .foregroundColor(Color.SurfacePrimaryBlack)
-                            Spacer()
-                        }
-                        .padding(.horizontal)
+                // Day Badge
+                HStack {
+                    Spacer()
+                    PhaseDetail(phase: GrowPhase.faseTumbuh, dayNumber: 8)
+                }
+                .padding(.trailing, 20)
 
-                        StepComponent(steps: GrowPhase.faseTumbuh.steps)
-                            .padding(.horizontal)
-                    }
+                // Progress Bar
+                ProgressBarView(
+                    CurrProgress: $currentPhase,
+                    labels: ["Persiapan", "Semai", "Bibit", "Tumbuh", "Rimbun", "Panen"]
+                )
+                .padding(.horizontal)
 
-                    // Informasi Section
-                    VStack(alignment: .leading, spacing: 8) {
-                        HStack {
-                            Text("Informasi")
-                                .font(.BodyMediumSemibold)
-                                .foregroundColor(Color.SurfacePrimaryBlack)
-                            Spacer()
-                            Text("0/3")
-                                .font(.CaptionLarge)
-                                .foregroundColor(Color.NeutralDisabledText)
-                        }
-                        .padding(.horizontal)
-
-                        ChecklistComponent(items: $informasiItems)
-                            .padding(.horizontal)
-                    }
-
-                    // Reminder Aktif Section
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text("Reminder Aktif")
+                // Panduan Section
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack {
+                        Text("Panduan")
                             .font(.BodyMediumSemibold)
                             .foregroundColor(Color.SurfacePrimaryBlack)
-                            .padding(.horizontal)
-
-                        ForEach(0..<reminders.count, id: \.self) { index in
-                            Button {
-                                selectedReminderIndex = index
-                                isTimeOn = reminders[index].isTimeOn
-                                selectedDate = reminders[index].time
-                                repeatOption = reminders[index].repeatOption
-                                showReminderModal = true
-                            } label: {
-                                ReminderRow(reminder: reminders[index])
-                            }
-                            .buttonStyle(.plain)
-                        }
-                        .padding(.horizontal)
+                        Spacer()
                     }
+                    .padding(.horizontal)
 
-                    // Bottom Button
-                    Button(action: {}) {
-                        Text("Lanjut ke Fase Tumbuh")
-                            .primaryButton(isEnabled: isAllChecked)
+                    StepComponent(steps: GrowPhase.faseTumbuh.steps)
+                        .padding(.horizontal)
+                }
+
+                // Informasi Section
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack {
+                        Text("Informasi")
+                            .font(.BodyMediumSemibold)
+                            .foregroundColor(Color.SurfacePrimaryBlack)
+                        Spacer()
+                        Text("0/3")
+                            .font(.CaptionLarge)
+                            .foregroundColor(Color.NeutralDisabledText)
+                    }
+                    .padding(.horizontal)
+
+                    ChecklistComponent(items: $informasiItems)
+                        .padding(.horizontal)
+                }
+
+                // Reminder Aktif Section
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("Reminder Aktif")
+                        .font(.BodyMediumSemibold)
+                        .foregroundColor(Color.SurfacePrimaryBlack)
+                        .padding(.horizontal)
+
+                    ForEach(0..<reminders.count, id: \.self) { index in
+                        Button {
+                            selectedReminderIndex = index
+                            isTimeOn = reminders[index].isTimeOn
+                            selectedDate = reminders[index].time
+                            repeatOption = reminders[index].repeatOption
+                            showReminderModal = true
+                        } label: {
+                            ReminderRow(reminder: reminders[index])
+                        }
+                        .buttonStyle(.plain)
                     }
                     .padding(.horizontal)
                 }
-                .padding(.vertical)
+
+                // Bottom Button
+                Button(action: {}) {
+                    Text("Lanjut ke Fase Rimbun")
+                        .primaryButton(isEnabled: isAllChecked)
+                }
+                .padding(.horizontal)
             }
-            .navigationTitle("Fase Tumbuh")
-            .navigationBarTitleDisplayMode(.inline)
-            .sheet(isPresented: $showReminderModal) {
-                NavigationStack {
-                    ReminderSettingModal(
-                        isTimeOn: $isTimeOn,
-                        selectedDate: $selectedDate,
-                        repeatOption: $repeatOption
-                    )
-                    .navigationTitle("Reminder Settings")
-                    .navigationBarTitleDisplayMode(.inline)
-                    .toolbar {
-                        ToolbarItem(placement: .confirmationAction) {
-                            Button("Done") {
-                                if let index = selectedReminderIndex {
-                                    reminders[index].isTimeOn = isTimeOn
-                                    reminders[index].time = selectedDate
-                                    reminders[index].repeatOption = repeatOption
-                                }
-                                showReminderModal = false
+            .padding(.vertical)
+        }
+        .navigationTitle("Fase Tumbuh")
+        .navigationBarTitleDisplayMode(.inline)
+        .sheet(isPresented: $showReminderModal) {
+            NavigationStack {
+                ReminderSettingModal(
+                    isTimeOn: $isTimeOn,
+                    selectedDate: $selectedDate,
+                    repeatOption: $repeatOption
+                )
+                .navigationTitle("Reminder Settings")
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button("Done") {
+                            if let index = selectedReminderIndex {
+                                reminders[index].isTimeOn = isTimeOn
+                                reminders[index].time = selectedDate
+                                reminders[index].repeatOption = repeatOption
                             }
+                            showReminderModal = false
                         }
                     }
                 }
