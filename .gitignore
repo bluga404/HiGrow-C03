@@ -29,3 +29,6 @@ Package.resolved
 
 # CocoaPods
 Pods/
+
+# Local config
+HiGrow/Info.plist
