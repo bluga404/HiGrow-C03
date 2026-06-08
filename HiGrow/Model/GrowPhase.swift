@@ -7,6 +7,19 @@
 
 import Foundation
 
+struct PhaseStep: Identifiable {
+    let id = UUID()
+    let number: Int
+    let title: String
+    let description: String
+}
+
+protocol StepComponentItem {
+    var number: Int { get }
+    var title: String { get }
+    var description: String { get }
+}
+
 enum GrowPhase: String, CaseIterable, Codable {
     case persiapanAlat   // Tool preparation
     case persiapanBenih  // Seed preparation — Day_Zero set here
@@ -169,19 +182,60 @@ enum GrowPhase: String, CaseIterable, Codable {
             ]
         }
     }
-}
 
-struct PhaseStep: Identifiable {
-    let id = UUID()
-    let number: Int
-    let title: String
-    let description: String
-}
+    var checklistTemplates: [ChecklistTemplate] {
+        switch self {
+        case .persiapanAlat:
+            return [
+                ChecklistTemplate(imageName: "Bitmap", title: "Benih Kangkung", description: "Desc"),
+                ChecklistTemplate(imageName: "Bitmap", title: "Media Tanam", description: "Desc"),
+                ChecklistTemplate(imageName: "Bitmap", title: "Keranjang", description: "Desc"),
+                ChecklistTemplate(imageName: "Bitmap", title: "Wadah Air", description: "Desc"),
+                ChecklistTemplate(imageName: "Bitmap", title: "Pinset", description: "Desc"),
+                ChecklistTemplate(imageName: "Bitmap", title: "Air Bersih", description: "Desc")
+            ]
 
-protocol StepComponentItem {
-    var number: Int { get }
-    var title: String { get }
-    var description: String { get }
+        case .persiapanBenih:
+            return [
+                ChecklistTemplate(imageName: nil, title: "Nutrisi", description: "Desc"),
+                ChecklistTemplate(imageName: nil, title: "Rockwool", description: "Desc"),
+                ChecklistTemplate(imageName: nil, title: "Wadah Rendam", description: "Desc"),
+                ChecklistTemplate(imageName: nil, title: "Air Bersih", description: "Desc"),
+                ChecklistTemplate(imageName: nil, title: "Pinset", description: "Desc")
+            ]
+
+        case .faseSemai:
+            return [
+                ChecklistTemplate(imageName: nil, title: "Benih Kangkung", description: "Desc"),
+                ChecklistTemplate(imageName: nil, title: "Media Tanam", description: "Desc"),
+                ChecklistTemplate(imageName: nil, title: "Keranjang", description: "Desc"),
+                ChecklistTemplate(imageName: nil, title: "Wadah Air", description: "Desc"),
+                ChecklistTemplate(imageName: nil, title: "Air Bersih", description: "Desc")
+            ]
+
+        case .faseTumbuh:
+            return [
+                ChecklistTemplate(imageName: nil, title: "Air Nutrisi", description: "Desc"),
+                ChecklistTemplate(imageName: nil, title: "PPM Meter", description: "Desc"),
+                ChecklistTemplate(imageName: nil, title: "Wadah Air", description: "Desc"),
+                ChecklistTemplate(imageName: nil, title: "Akar Tanaman", description: "Desc")
+            ]
+
+        case .faseRimbun:
+            return [
+                ChecklistTemplate(imageName: nil, title: "Pemantauan Daun", description: "Desc"),
+                ChecklistTemplate(imageName: nil, title: "Air Nutrisi", description: "Desc"),
+                ChecklistTemplate(imageName: nil, title: "Wadah Air", description: "Desc")
+            ]
+
+        case .fasePanen:
+            return [
+                ChecklistTemplate(imageName: nil, title: "Pisau/Gunting", description: "Desc"),
+                ChecklistTemplate(imageName: nil, title: "Keranjang Panen", description: "Desc"),
+                ChecklistTemplate(imageName: nil, title: "Tanaman Siap Panen", description: "Desc")
+            ]
+        }
+    }
 }
 
 extension PhaseStep: StepComponentItem {}
