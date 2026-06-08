@@ -19,6 +19,12 @@ struct FaseRimbunView: View {
     @State private var selectedPhase: GrowPhase = .faseRimbun
     @State private var items: [ChecklistItem] = []
     
+    // reminder
+    @State private var reminders: [Reminder] = [
+        Reminder(title: "Cek Kondisi Air"),
+        Reminder(title: "Cek Kondisi Air")
+    ]
+    
     var body: some View {
         ScrollView {
             VStack (spacing: 24) {
@@ -71,11 +77,7 @@ struct FaseRimbunView: View {
                     items = selectedPhase.checklistTemplates.map { ChecklistItem(template: $0) }
                 }
                 
-                HStack {
-                    Text("Reminder Aktif")
-                        .font(Font.BodyMediumSemibold)
-                    Spacer()
-                }
+                ReminderList(reminders: $reminders)
             }
             .padding()
         }
