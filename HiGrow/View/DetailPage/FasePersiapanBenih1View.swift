@@ -76,7 +76,7 @@ struct FasePersiapanBenih1View: View {
                 }
                 
                 // Bottom Button
-                Button(action: {}) {
+                NavigationLink(destination: FasePersiapanBenih2View()) {
                     Text("Mulai Timer Perendaman")
                         .primaryButton(isEnabled: isAllChecked)
                 }
@@ -87,5 +87,7 @@ struct FasePersiapanBenih1View: View {
 }
 
 #Preview {
-    FasePersiapanBenih1View()
+    NavigationStack {
+        FasePersiapanBenih1View()
+    }
 }

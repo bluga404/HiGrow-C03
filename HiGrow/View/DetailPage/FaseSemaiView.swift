@@ -70,7 +70,7 @@ struct FaseSemaiView: View {
                 }
                 
                 // Bottom Button
-                Button(action: {}) {
+                NavigationLink(destination: FaseTumbuhView()) {
                     Text("Lanjut ke Fase Tumbuh")
                         .primaryButton(isEnabled: isAllChecked)
                 }
@@ -81,5 +81,7 @@ struct FaseSemaiView: View {
 }
 
 #Preview {
-    FaseSemaiView()
+    NavigationStack {
+        FaseSemaiView()
+    }
 }

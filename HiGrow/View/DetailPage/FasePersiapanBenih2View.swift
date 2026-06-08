@@ -22,6 +22,7 @@ struct FasePersiapanBenih2View: View {
     @State private var isTimerRunning = false
     @State private var isTimerComplete = false
     @State private var timerID = UUID()
+    @State private var isNavigating = false
     
     private var isAllChecked: Bool {
         items.allSatisfy { $0.isChecked }
@@ -99,11 +100,15 @@ struct FasePersiapanBenih2View: View {
                     }
                     .disabled(!isTimerComplete)
                     
-                    Button(action: {}) {
-                        Text("Siap Semai")
-                            .secondaryButton(isEnabled: isTimerComplete)
+                    NavigationLink(destination: FasePersiapanBenih3View(), isActive: $isNavigating) {
+                        Button(action: {
+                            isNavigating = true
+                        }) {
+                            Text("Siap Semai")
+                                .secondaryButton(isEnabled: isTimerComplete)
+                        }
+                        .disabled(!isTimerComplete)
                     }
-                    .disabled(!isTimerComplete)
                 }
             }
             .padding()
@@ -112,5 +117,7 @@ struct FasePersiapanBenih2View: View {
 }
 
 #Preview {
-    FasePersiapanBenih2View()
+    NavigationStack {
+        FasePersiapanBenih2View()
+    }
 }

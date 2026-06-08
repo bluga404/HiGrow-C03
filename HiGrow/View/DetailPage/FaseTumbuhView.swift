@@ -78,7 +78,7 @@ struct FaseTumbuhView: View {
                 ReminderList(reminders: $reminders)
                 
                 // Bottom Button
-                Button(action: {}) {
+                NavigationLink(destination: FaseRimbunView()) {
                     Text("Lanjut ke Fase Rimbun")
                         .primaryButton(isEnabled: isAllChecked)
                 }
@@ -89,5 +89,7 @@ struct FaseTumbuhView: View {
 }
 
 #Preview {
-    FaseTumbuhView()
+    NavigationStack {
+        FaseTumbuhView()
+    }
 }

@@ -64,7 +64,7 @@ struct FasePersiapanAlatBahanView: View {
                 }
                 
                 // Bottom Button
-                Button(action: {}) {
+                NavigationLink(destination: FasePersiapanBenih1View()) {
                     Text("Mulai Perjalanan")
                         .primaryButton(isEnabled: isAllChecked)
                 }
@@ -75,5 +75,7 @@ struct FasePersiapanAlatBahanView: View {
 }
 
 #Preview {
-    FasePersiapanAlatBahanView()
+    NavigationStack {
+        FasePersiapanAlatBahanView()
+    }
 }
