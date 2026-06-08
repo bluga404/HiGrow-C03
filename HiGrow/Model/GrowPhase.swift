@@ -163,7 +163,32 @@ enum GrowPhase: String, CaseIterable, Codable {
             ]
             
         case .faseRimbun:
-            return []
+            return [
+                PhaseStep(
+                    number: 1,
+                    title: "Siapkan air nutrisi",
+                    description: "Siapkan air nutrisi tahap kedua: 800 PPM = 1 liter air + 5 ml AB Mix (Toleransi: ±50 PPM).",
+                    
+                ),
+                PhaseStep(
+                    number: 2,
+                    title: "Ganti air wadah",
+                    description: "Ganti air yang ada di wadah plastik dengan air nutrisi yang baru diracik tersebut.",
+                    
+                ),
+                PhaseStep(
+                    number: 3,
+                    title: "Atur jarak udara",
+                    description: "Pastikan air mengenai akar dan ada jarak udara 2–5 cm antara permukaan air dan pangkal batang yang tidak terendam.",
+                    
+                ),
+                PhaseStep(
+                    number: 4,
+                    title: "Pantau kadar PPM",
+                    description: "Pastikan kadar PPM tetap on point dan stabil sesuai target setiap harinya.",
+                    
+                )
+            ]
             
         case .fasePanen:
             return [
