@@ -124,7 +124,7 @@ struct FaseTumbuhView: View {
                     selectedDate: $selectedDate,
                     repeatOption: $repeatOption
                 )
-                .navigationTitle("Reminder Settings")
+                .navigationTitle("Reminder Aktif")
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .confirmationAction) {
