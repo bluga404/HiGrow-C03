@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct OnBoardingView: View {
-    @Environment(\.dismiss) private var dismiss
+    @Binding var phase: AppPhase
     @State private var currentPage = 0
 
     var body: some View {
@@ -16,7 +16,7 @@ struct OnBoardingView: View {
             HStack {
                 Spacer()
                 Button("Lewati") {
-                    // TODO: navigate to main
+                    phase = .home
                 }
                 .font(.BodyMedium)
                 .foregroundStyle(Color.NeutralPrimaryBlack)
@@ -56,17 +56,15 @@ struct OnBoardingView: View {
                         currentPage = 1
                     }
                 } else {
-                    // TODO: navigate to main
+                    phase = .home
                 }
             }
             .primaryButton()
         }
         .padding(16)
     }
-
-
 }
 
 #Preview {
-    OnBoardingView()
+    OnBoardingView(phase: .constant(.onboarding))
 }

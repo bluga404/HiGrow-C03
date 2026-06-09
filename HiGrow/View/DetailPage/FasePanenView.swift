@@ -8,6 +8,8 @@
 import SwiftUI
 
 struct FasePanenView: View {
+    @Environment(\.dismiss) private var dismiss
+
     // phase detail
     let currentDay = 22
     
@@ -17,6 +19,10 @@ struct FasePanenView: View {
     // checklist component
     @State private var selectedPhase: GrowPhase = .fasePanen
     @State private var items: [ChecklistItem] = []
+    
+    private var isAllChecked: Bool {
+        items.allSatisfy { $0.isChecked }
+    }
     
     var body: some View {
         ScrollView {
@@ -71,10 +77,10 @@ struct FasePanenView: View {
                     items = selectedPhase.checklistTemplates.map { ChecklistItem(template: $0) }
                 }
                 
-                HStack {
-                    Text("Reminder Aktif")
-                        .font(Font.BodyMediumSemibold)
-                    Spacer()
+                // Bottom Button
+                NavigationLink(destination: InputPlantNameView()) {
+                    Text("Panen")
+                        .primaryButton(isEnabled: isAllChecked)
                 }
             }
             .padding()
@@ -83,5 +89,7 @@ struct FasePanenView: View {
 }
 
 #Preview {
-    FasePanenView()
+    NavigationStack {
+        FasePanenView()
+    }
 }
