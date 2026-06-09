@@ -28,13 +28,15 @@ struct PlantMainView: View {
         .navigationDestination(item: $selectedDetail) { screen in
             switch screen {
             case .fasePersiapanAlat:
-                FasePersiapanAlatBahanView()
+                FasePersiapanAlatView()
             case .fasePersiapanBenih1:
                 FasePersiapanBenih1View()
             case .fasePersiapanBenih2:
                 FasePersiapanBenih2View()
             case .fasePersiapanBenih3:
                 FasePersiapanBenih3View()
+            case .fasePersiapanBenih4:
+                FasePersiapanBenih4View()
             case .faseSemai:
                 FaseSemaiView()
             case .faseTumbuh:
