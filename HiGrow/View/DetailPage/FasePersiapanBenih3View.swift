@@ -1,5 +1,5 @@
 //
-//  FasePersiapanView.swift
+//  FasePersiapanBenih3View.swift
 //  HiGrow
 //
 //  Created by Yusuf Dwi Kurniawan on 08/06/26.
@@ -8,11 +8,15 @@
 import SwiftUI
 
 struct FasePersiapanBenih3View: View {
-    private let phase: GrowPhase = .persiapanBenih
+    // phase detail
+    let currentDay = 3
     
-    @State private var currentProgress = 1
+    // progress bar
+    @State var step = 1
     
-    @State private var informasiItems: [ChecklistItem] = [
+    // checklist component
+    @State private var selectedPhase: GrowPhase = .persiapanBenih
+    @State private var items: [ChecklistItem] = [
         ChecklistItem(
             title: "Semua Biji Mengapung Sudah Dibuang",
             description: "Kondisi Biji",
@@ -25,82 +29,74 @@ struct FasePersiapanBenih3View: View {
         )
     ]
     
-    private var phaseLabels: [String] {
-        GrowPhase.allCases.map { $0.shortName }
-    }
-    
-    private var checkedCount: Int {
-        informasiItems.filter { $0.isChecked }.count
-    }
-    
-    private var isReady: Bool {
-        informasiItems.allSatisfy { $0.isChecked }
+    private var isAllChecked: Bool {
+        items.allSatisfy { $0.isChecked }
     }
     
     var body: some View {
-        VStack(spacing: 0) {
-            ScrollView(showsIndicators: false) {
-                VStack(alignment: .leading, spacing: 24) {
-                    
-                    Image("Kangkung")
+        ScrollView {
+            VStack (spacing: 24) {
+                // Kangkung Image
+                VStack(spacing: 12) {
+                    Image(.kangkung)
                         .resizable()
                         .scaledToFit()
                         .frame(maxWidth: .infinity)
-                        .frame(height: 220)
-                    
-                    ProgressBarView(
-                        CurrProgress: $currentProgress,
-                        labels: phaseLabels
-                    )
                     
                     HStack {
                         Spacer()
-                        
-                        CountdownTimerView(
-                            TotalHours: 0,
-                            Width: 230,
-                            Height: 230
-                        )
-                        
-                        Spacer()
+                        if let phase = GrowPhase.phase(for: currentDay) {
+                            PhaseDetail(phase: phase, dayNumber: currentDay)
+                        }
                     }
-                    
-                    VStack(alignment: .leading, spacing: 12) {
-                        Text("Panduan Persiapan Bibit")
-                            .font(.BodyMedium.weight(.semibold))
-                            .foregroundStyle(Color.SurfacePrimaryBlack)
-                        
-                        StepComponent(
-                            steps: Array(phase.steps.dropFirst(3).prefix(2))
-                        )
-                    }
-                    
-                    VStack(alignment: .leading, spacing: 12) {
-                        Text("Parameter yang perlu dicek sebelum tahap berikutnya")
-                            .font(.BodyMedium.weight(.semibold))
-                            .foregroundStyle(Color.SurfacePrimaryBlack)
-                        
-                        ChecklistComponent(
-                            items: $informasiItems,
-                            width: 370
-                        )
-                    }
-                    
-                    Button {
-                        
-                    } label: {
-                        Text("Lanjut ke Tahap Berikutnya")
-                    }
-                    .primaryButton(isEnabled: isReady)
-                    .disabled(!isReady)
                 }
-                .padding(.horizontal, 16)
-                .padding(.top, 16)
-                .padding(.bottom, 24)
+                
+                ProgressBarView(
+                    CurrProgress: $step,
+                    labels: ["Persiapan", "Benih", "Semai", "Tumbuh", "Rimbun", "Panen"]
+                )
+                .padding(.vertical, 8)
+                
+                HStack {
+                    Spacer()
+                    
+                    CountdownTimerView(
+                        TotalHours: 0,
+                        Width: 230,
+                        Height: 230
+                    )
+                    
+                    Spacer()
+                }
+                
+                HStack {
+                    Text("Panduan Persiapan Bibit")
+                        .font(.BodyMediumSemibold)
+                        .foregroundColor(Color.SurfacePrimaryBlack)
+                    Spacer()
+                }
+                
+                StepComponent(steps: Array(selectedPhase.steps.dropFirst(3).prefix(2)))
+                
+                HStack {
+                    Text("Parameter yang perlu dicek sebelum tahap berikutnya")
+                        .font(.BodyMediumSemibold)
+                        .foregroundColor(Color.SurfacePrimaryBlack)
+                    Spacer()
+                }
+                
+                VStack {
+                    ChecklistComponent(items: $items)
+                }
+                
+                // Bottom Button
+                NavigationLink(destination: FasePersiapanBenih4View()) {
+                    Text("Lanjut ke Tahap Berikutnya")
+                        .primaryButton(isEnabled: isAllChecked)
+                }
             }
+            .padding()
         }
-        .navigationTitle("Fase Benih - 3")
-        .navigationBarTitleDisplayMode(.inline)
     }
 }
 
