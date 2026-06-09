@@ -194,7 +194,7 @@ enum GrowPhase: String, CaseIterable, Codable {
             return [
                 PhaseStep(
                     number: 1,
-                    title: "Siap dipanen",
+                    title: "Tanaman siap dipanen",
                     description: "Kangkung kamu sudah siap dipanen! Kamu bisa panen sekarang atau menunggu hingga hari ke-28.",
                     
                 ),
@@ -203,6 +203,24 @@ enum GrowPhase: String, CaseIterable, Codable {
                     title: "Opsi menunda panen",
                     description: "Jika ingin menunda panen, kamu bisa tetap menjaga nutrisi di 1.200 PPM = 1 liter air + 7 ml AB Mix, namun ini tidak wajib.",
                     
+                ),
+                PhaseStep(
+                    number: 3,
+                    title: "Ganti air wadah",
+                    description: "Ganti air yang ada di wadah plastik dengan air nutrisi yang baru diracik tersebut.",
+                    
+                ),
+                PhaseStep(
+                    number: 4,
+                    title: "Atur jarak udara",
+                    description: "Pastikan air mengenai akar dan ada jarak udara 2–5 cm antara permukaan air dan pangkal batang yang tidak terendam.",
+                    
+                ),
+                PhaseStep(
+                    number: 5,
+                    title: "Pantau kadar PPM",
+                    description: "Pastikan kadar PPM tetap on point dan stabil sesuai target setiap harinya.",
+                    
                 )
             ]
         }
@@ -210,56 +228,56 @@ enum GrowPhase: String, CaseIterable, Codable {
 
     var checklistTemplates: [ChecklistTemplate] {
         switch self {
-        case .persiapanAlat:
-            return [
-                ChecklistTemplate(imageName: "Bitmap", title: "Benih Kangkung", description: "Desc"),
-                ChecklistTemplate(imageName: "Bitmap", title: "Media Tanam", description: "Desc"),
-                ChecklistTemplate(imageName: "Bitmap", title: "Keranjang", description: "Desc"),
-                ChecklistTemplate(imageName: "Bitmap", title: "Wadah Air", description: "Desc"),
-                ChecklistTemplate(imageName: "Bitmap", title: "Pinset", description: "Desc"),
-                ChecklistTemplate(imageName: "Bitmap", title: "Air Bersih", description: "Desc")
-            ]
+            case .persiapanAlat:
+                return [
+                    ChecklistTemplate(imageName: "apple.meditate", title: "Benih Kangkung", description: "Benih berkualitas tinggi dengan daya tumbuh di atas 80%"),
+                    ChecklistTemplate(imageName: "Bitmap", title: "Media Tanam", description: "Rockwool yang dipotong dadu ukuran 2 x 2 cm"),
+                    ChecklistTemplate(imageName: "Bitmap", title: "Keranjang", description: "Baki keranjang plastik berlubang kecil untuk sirkulasi air"),
+                    ChecklistTemplate(imageName: "Bitmap", title: "Wadah Air", description: "Baki plastik tanpa lubang sebagai penampung air di bawah keranjang"),
+                    ChecklistTemplate(imageName: "Bitmap", title: "Pinset", description: "Untuk memindahkan benih kangkung ke lubang tanam rockwool"),
+                    ChecklistTemplate(imageName: "Bitmap", title: "Air Bersih", description: "Air biasa (bukan nutrisi) dengan pH netral (6.0 - 7.0)")
+                ]
 
-        case .persiapanBenih:
-            return [
-                ChecklistTemplate(imageName: nil, title: "Nutrisi", description: "Desc"),
-                ChecklistTemplate(imageName: nil, title: "Rockwool", description: "Desc"),
-                ChecklistTemplate(imageName: nil, title: "Wadah Rendam", description: "Desc"),
-                ChecklistTemplate(imageName: nil, title: "Air Bersih", description: "Desc"),
-                ChecklistTemplate(imageName: nil, title: "Pinset", description: "Desc")
-            ]
+            case .persiapanBenih:
+                return [
+                    ChecklistTemplate(imageName: nil, title: "Nutrisi", description: "Nutrisi AB Mix khusus sayuran daun untuk fase pertumbuhan"),
+                    ChecklistTemplate(imageName: nil, title: "Rockwool", description: "Rockwool yang sudah dilubangi (9 lubang per dadu) dan dibasahi"),
+                    ChecklistTemplate(imageName: nil, title: "Wadah Rendam", description: "Wadah kecil untuk merendam benih guna memicu perkecambahan"),
+                    ChecklistTemplate(imageName: nil, title: "Air Bersih", description: "Air untuk merendam benih"),
+                    ChecklistTemplate(imageName: nil, title: "Pinset", description: "Alat bantu meletakkan benih ke dalam setiap lubang rockwool")
+                ]
 
-        case .faseSemai:
-            return [
-                ChecklistTemplate(imageName: nil, title: "Benih Kangkung", description: "Desc"),
-                ChecklistTemplate(imageName: nil, title: "Media Tanam", description: "Desc"),
-                ChecklistTemplate(imageName: nil, title: "Keranjang", description: "Desc"),
-                ChecklistTemplate(imageName: nil, title: "Wadah Air", description: "Desc"),
-                ChecklistTemplate(imageName: nil, title: "Air Bersih", description: "Desc")
-            ]
+            case .faseSemai:
+                return [
+                    ChecklistTemplate(imageName: nil, title: "Benih Kangkung", description: "Benih yang sudah pecah (sprout) dan siap dikenakan sinar matahari"),
+                    ChecklistTemplate(imageName: nil, title: "Media Tanam", description: "Rockwool yang dijaga kelembapannya agar tidak kering"),
+                    ChecklistTemplate(imageName: nil, title: "Keranjang", description: "Wadah pembesaran semaian agar akar mulai tumbuh ke bawah"),
+                    ChecklistTemplate(imageName: nil, title: "Wadah Air", description: "Tempat menampung air dasar tanpa nutrisi di awal semai"),
+                    ChecklistTemplate(imageName: nil, title: "Air Bersih", description: "Air untuk menjaga rockwool tetap basah sebelum akar menyentuh air bawah")
+                ]
 
-        case .faseTumbuh:
-            return [
-                ChecklistTemplate(imageName: nil, title: "Air Nutrisi", description: "Desc"),
-                ChecklistTemplate(imageName: nil, title: "PPM Meter", description: "Desc"),
-                ChecklistTemplate(imageName: nil, title: "Wadah Air", description: "Desc"),
-                ChecklistTemplate(imageName: nil, title: "Akar Tanaman", description: "Desc")
-            ]
+            case .faseTumbuh:
+                return [
+                    ChecklistTemplate(imageName: nil, title: "Air Nutrisi", description: "Larutan AB Mix dengan kepekatan awal sekitar 400 - 600 PPM"),
+                    ChecklistTemplate(imageName: nil, title: "TDS / PPM Meter", description: "Alat untuk mengukur dan memastikan kepekatan nutrisi air sesuai"),
+                    ChecklistTemplate(imageName: nil, title: "Wadah Air", description: "Baki penampung yang diisi larutan nutrisi hingga menyentuh dasar rockwool"),
+                    ChecklistTemplate(imageName: nil, title: "Akar Tanaman", description: "Pastikan akar sudah menembus keranjang dan terendam air nutrisi")
+                ]
 
-        case .faseRimbun:
-            return [
-                ChecklistTemplate(imageName: nil, title: "Pemantauan Daun", description: "Desc"),
-                ChecklistTemplate(imageName: nil, title: "Air Nutrisi", description: "Desc"),
-                ChecklistTemplate(imageName: nil, title: "Wadah Air", description: "Desc")
-            ]
+            case .faseRimbun:
+                return [
+                    ChecklistTemplate(imageName: nil, title: "Pemantauan Daun", description: "Periksa gejala daun menguning atau hama; pastikan daun hijau segar"),
+                    ChecklistTemplate(imageName: nil, title: "Air Nutrisi", description: "Tingkatkan kepekatan nutrisi menjadi 800 - 1000 PPM seiring pertumbuhan"),
+                    ChecklistTemplate(imageName: nil, title: "Wadah Air", description: "Pantau volume air; kangkung rimbun menyerap air lebih cepat")
+                ]
 
-        case .fasePanen:
-            return [
-                ChecklistTemplate(imageName: nil, title: "Pisau/Gunting", description: "Desc"),
-                ChecklistTemplate(imageName: nil, title: "Keranjang Panen", description: "Desc"),
-                ChecklistTemplate(imageName: nil, title: "Tanaman Siap Panen", description: "Desc")
-            ]
-        }
+            case .fasePanen:
+                return [
+                    ChecklistTemplate(imageName: nil, title: "Pisau/Gunting", description: "Alat tajam dan bersih untuk memotong kangkung di atas akar (sisakan 2 cm)"),
+                    ChecklistTemplate(imageName: nil, title: "Keranjang Panen", description: "Wadah bersih untuk menampung hasil panen kangkung segar"),
+                    ChecklistTemplate(imageName: nil, title: "Tanaman Siap Panen", description: "Kangkung berumur 21-25 hari setelah semai dengan tinggi optimal")
+                ]
+            }
     }
 }
 
