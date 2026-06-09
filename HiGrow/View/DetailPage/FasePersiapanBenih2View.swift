@@ -1,118 +1,115 @@
 //
-//  FasePersiapanBenih2View.swift
+//  FasePersiapanView.swift
 //  HiGrow
 //
-//  Created by Jon on 08/06/26.
+//  Created by Yusuf Dwi Kurniawan on 08/06/26.
 //
 
 import SwiftUI
 
 struct FasePersiapanBenih2View: View {
-    // phase detail
-    let currentDay = 0
+    private let phase: GrowPhase = .persiapanBenih
     
-    // progress bar
-    @State var step = 1
+    @State private var currentProgress = 1
     
-    // checklist component
-    @State private var selectedPhase: GrowPhase = .persiapanBenih
-    @State private var items: [ChecklistItem] = []
+    @State private var informasiItems: [ChecklistItem] = [
+        ChecklistItem(
+            title: "Saya sudah memahami & membasuh biji",
+            description: "Kondisi Biji",
+            isChecked: false
+        )
+    ]
     
-    // timer state
-    @State private var isTimerRunning = false
-    @State private var isTimerComplete = false
-    @State private var timerID = UUID()
-    @State private var isNavigating = false
+    private var phaseLabels: [String] {
+        GrowPhase.allCases.map { $0.shortName }
+    }
     
-    private var isAllChecked: Bool {
-        items.allSatisfy { $0.isChecked }
+    private var checkedCount: Int {
+        informasiItems.filter { $0.isChecked }.count
+    }
+    
+    private var isReady: Bool {
+        informasiItems.allSatisfy { $0.isChecked }
     }
     
     var body: some View {
-        ScrollView {
-            VStack(spacing: 24) {
-                // Kangkung Image
-                VStack(spacing: 12) {
-                    Image(.kangkung)
+        VStack(spacing: 0) {
+            ScrollView(showsIndicators: false) {
+                VStack(alignment: .leading, spacing: 24) {
+                    
+                    Image("Kangkung")
                         .resizable()
                         .scaledToFit()
                         .frame(maxWidth: .infinity)
-                }
-                
-                ProgressBarView(
-                    CurrProgress: $step,
-                    labels: ["Persiapan", "Benih", "Semai", "Tumbuh", "Rimbun", "Panen"]
-                )
-                .padding(.vertical, 8)
-                
-                // Timer Section
-                VStack(spacing: 16) {
-                    CountdownTimerView(
-                        TotalSeconds: 10,
-                        Width: 280,
-                        Height: 280,
-                        onComplete: {
-                            isTimerRunning = false
-                            isTimerComplete = true
-                        }
+                        .frame(height: 220)
+                    
+                    ProgressBarView(
+                        CurrProgress: $currentProgress,
+                        labels: phaseLabels
                     )
-                    .id(timerID)
-                }
-                
-                // Panduan Persiapan Bibit
-                VStack(alignment: .leading, spacing: 8) {
+                    
                     HStack {
-                        Text("Panduan Persiapan Bibit")
-                            .font(.BodyMediumSemibold)
-                            .foregroundColor(Color.SurfacePrimaryBlack)
                         Spacer()
-                    }
-                    
-                    StepComponent(steps: selectedPhase.steps.suffix(2))
-                }
-                
-                // Parameter Checklist
-                VStack(alignment: .leading, spacing: 8) {
-                    HStack {
-                        Text("Parameter yang perlu dicek sebelum tahap berikutnya")
-                            .font(.BodyMediumSemibold)
-                            .foregroundColor(Color.SurfacePrimaryBlack)
-                        Spacer()
-                    }
-                    
-                    VStack {
-                        ChecklistComponent(items: $items)
-                    }
-                    .onAppear {
-                        items = selectedPhase.checklistTemplates.map { ChecklistItem(template: $0) }
-                    }
-                }
-                
-                // Bottom Buttons
-                HStack(spacing: 12) {
-                    Button(action: {
-                        timerID = UUID()
-                        isTimerRunning = false
-                        isTimerComplete = false
-                    }) {
-                        Text("Ulangi Rendam")
-                            .secondaryButton(isEnabled: isTimerComplete)
-                    }
-                    .disabled(!isTimerComplete)
-                    
-                    NavigationLink(destination: FasePersiapanBenih3View(), isActive: $isNavigating) {
-                        Button(action: {
-                            isNavigating = true
-                        }) {
-                            Text("Siap Semai")
-                                .secondaryButton(isEnabled: isTimerComplete)
+                        
+                        CountdownTimerView(
+                            TotalHours: 1,
+                            Width: 200,
+                            Height: 200
+                        ) {
+                            print("Timer selesai")
                         }
-                        .disabled(!isTimerComplete)
+                        
+                        Spacer()
                     }
+                    
+                    VStack(alignment: .leading, spacing: 12) {
+                        Text("Panduan Persiapan Bibit")
+                            .font(.BodyMedium.weight(.semibold))
+                            .foregroundStyle(Color.SurfacePrimaryBlack)
+                        
+                        StepComponent(
+                            steps: Array(phase.steps.dropFirst(3).prefix(5))
+                        )
+                    }
+                    
+                    VStack(alignment: .leading, spacing: 12) {
+                        HStack {
+                            Text("Informasi")
+                                .font(.BodyMedium.weight(.semibold))
+                                .foregroundStyle(Color.SurfacePrimaryBlack)
+                            
+                            Spacer()
+                            
+                            Text("\(checkedCount)/\(informasiItems.count)")
+                                .font(.CaptionMedium)
+                                .foregroundStyle(Color.BrandPrimaryGreen)
+                                .padding(.horizontal, 12)
+                                .padding(.vertical, 6)
+                                .background(Color.BrandPrimaryGreen.opacity(0.15))
+                                .clipShape(Capsule())
+                        }
+                        
+                        ChecklistComponent(
+                            items: $informasiItems,
+                            width: 370
+                        )
+                    }
+                    
+                    Button {
+                        
+                    } label: {
+                        Text("Siap ke fase rockwool")
+                    }
+                    .primaryButton(isEnabled: isReady)
+                    .disabled(!isReady)
                 }
+                .padding(.horizontal, 16)
+                .padding(.top, 16)
+                .padding(.bottom, 24)
             }
-            .padding()
         }
+        .navigationTitle("Fase Benih - 2")
+        .navigationBarTitleDisplayMode(.inline)
     }
 }
 
