@@ -11,6 +11,7 @@ enum DetailScreen: Hashable {
     case fasePersiapanBenih1
     case fasePersiapanBenih2
     case fasePersiapanBenih3
+    case fasePersiapanBenih4
     case faseSemai
     case faseTumbuh
     case faseRimbun
