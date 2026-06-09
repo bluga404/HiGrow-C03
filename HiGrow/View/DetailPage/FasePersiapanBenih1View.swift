@@ -2,32 +2,37 @@
 //  FasePersiapanBenih1View.swift
 //  HiGrow
 //
-//  Created by Jon on 08/06/26.
+//  Created by Yusuf Dwi Kurniawan on 08/06/26.
 //
 
 import SwiftUI
 
 struct FasePersiapanBenih1View: View {
+    let plantName: String
+    
     // phase detail
-    let currentDay = 0
+    let currentDay = 1
     
     // progress bar
     @State var step = 1
     
     // checklist component
     @State private var selectedPhase: GrowPhase = .persiapanBenih
-    @State private var items = [
-        ChecklistItem(title: "Saya sudah memahami & membasuh biji" , description: "Kondisi Biji")
+    @State private var items: [ChecklistItem] = [
+        ChecklistItem(
+            title: "Saya sudah memahami & membasuh biji",
+            description: "Kondisi Biji",
+            isChecked: false
+        )
     ]
     
     private var isAllChecked: Bool {
         items.allSatisfy { $0.isChecked }
     }
     
-    
     var body: some View {
         ScrollView {
-            VStack(spacing: 24) {
+            VStack (spacing: 24) {
                 // Kangkung Image
                 VStack(spacing: 12) {
                     Image(.kangkung)
@@ -50,16 +55,13 @@ struct FasePersiapanBenih1View: View {
                 .padding(.vertical, 8)
                 
                 HStack {
-                    Text("Panduan")
+                    Text("Panduan Persiapan Bibit")
                         .font(.BodyMediumSemibold)
                         .foregroundColor(Color.SurfacePrimaryBlack)
                     Spacer()
-                    Text("0/\(selectedPhase.steps.count)")
-                        .font(.CaptionLarge)
-                        .foregroundColor(Color.NeutralDisabledText)
                 }
                 
-                StepComponent(steps: selectedPhase.steps)
+                StepComponent(steps: Array(selectedPhase.steps.prefix(3)))
                 
                 HStack {
                     Text("Informasi")
@@ -76,8 +78,8 @@ struct FasePersiapanBenih1View: View {
                 }
                 
                 // Bottom Button
-                NavigationLink(destination: FasePersiapanBenih2View()) {
-                    Text("Mulai Timer Perendaman")
+                NavigationLink(destination: FasePersiapanBenih2View(plantName: plantName)) {
+                    Text("Mulai Timer Peredaman")
                         .primaryButton(isEnabled: isAllChecked)
                 }
             }
@@ -88,6 +90,6 @@ struct FasePersiapanBenih1View: View {
 
 #Preview {
     NavigationStack {
-        FasePersiapanBenih1View()
+        FasePersiapanBenih1View(plantName: "Si Kecil Hijau")
     }
 }

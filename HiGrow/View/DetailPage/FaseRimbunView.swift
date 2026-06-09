@@ -8,6 +8,8 @@
 import SwiftUI
 
 struct FaseRimbunView: View {
+    let plantName: String
+    
     // phase detail
     let currentDay = 15
     
@@ -84,7 +86,7 @@ struct FaseRimbunView: View {
                 ReminderList(reminders: $reminders)
                 
                 // Bottom Button
-                NavigationLink(destination: FasePanenView()) {
+                NavigationLink(destination: FasePanenView(plantName: plantName)) {
                     Text("Panen")
                         .primaryButton(isEnabled: isAllChecked)
                 }
@@ -96,6 +98,6 @@ struct FaseRimbunView: View {
 
 #Preview {
     NavigationStack {
-        FaseRimbunView()
+        FaseRimbunView(plantName: "Si Kecil Hijau")
     }
 }

@@ -1,13 +1,15 @@
 //
-//  FasePersiapanAlatBahanView.swift
+//  FasePersiapanAlatView.swift
 //  HiGrow
 //
-//  Created by Jon on 08/06/26.
+//  Created by Yusuf Dwi Kurniawan on 08/06/26.
 //
 
 import SwiftUI
 
-struct FasePersiapanAlatBahanView: View {
+struct FasePersiapanAlatView: View {
+    let plantName: String
+    
     // phase detail
     let currentDay = 0
     
@@ -24,7 +26,7 @@ struct FasePersiapanAlatBahanView: View {
     
     var body: some View {
         ScrollView {
-            VStack(spacing: 24) {
+            VStack (spacing: 24) {
                 // Kangkung Image
                 VStack(spacing: 12) {
                     Image(.kangkung)
@@ -64,7 +66,7 @@ struct FasePersiapanAlatBahanView: View {
                 }
                 
                 // Bottom Button
-                NavigationLink(destination: FasePersiapanBenih1View()) {
+                NavigationLink(destination: FasePersiapanBenih1View(plantName: plantName)) {
                     Text("Mulai Perjalanan")
                         .primaryButton(isEnabled: isAllChecked)
                 }
@@ -76,6 +78,6 @@ struct FasePersiapanAlatBahanView: View {
 
 #Preview {
     NavigationStack {
-        FasePersiapanAlatBahanView()
+        FasePersiapanAlatView(plantName: "Si Kecil Hijau")
     }
 }

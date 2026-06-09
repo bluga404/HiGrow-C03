@@ -2,27 +2,29 @@
 //  FasePersiapanBenih2View.swift
 //  HiGrow
 //
-//  Created by Jon on 08/06/26.
+//  Created by Yusuf Dwi Kurniawan on 08/06/26.
 //
 
 import SwiftUI
 
 struct FasePersiapanBenih2View: View {
+    let plantName: String
+    
     // phase detail
-    let currentDay = 0
+    let currentDay = 2
     
     // progress bar
     @State var step = 1
     
     // checklist component
     @State private var selectedPhase: GrowPhase = .persiapanBenih
-    @State private var items: [ChecklistItem] = []
-    
-    // timer state
-    @State private var isTimerRunning = false
-    @State private var isTimerComplete = false
-    @State private var timerID = UUID()
-    @State private var isNavigating = false
+    @State private var items: [ChecklistItem] = [
+        ChecklistItem(
+            title: "Saya sudah memahami & membasuh biji",
+            description: "Kondisi Biji",
+            isChecked: false
+        )
+    ]
     
     private var isAllChecked: Bool {
         items.allSatisfy { $0.isChecked }
@@ -30,13 +32,20 @@ struct FasePersiapanBenih2View: View {
     
     var body: some View {
         ScrollView {
-            VStack(spacing: 24) {
+            VStack (spacing: 24) {
                 // Kangkung Image
                 VStack(spacing: 12) {
                     Image(.kangkung)
                         .resizable()
                         .scaledToFit()
                         .frame(maxWidth: .infinity)
+                    
+                    HStack {
+                        Spacer()
+                        if let phase = GrowPhase.phase(for: currentDay) {
+                            PhaseDetail(phase: phase, dayNumber: currentDay)
+                        }
+                    }
                 }
                 
                 ProgressBarView(
@@ -45,70 +54,47 @@ struct FasePersiapanBenih2View: View {
                 )
                 .padding(.vertical, 8)
                 
-                // Timer Section
-                VStack(spacing: 16) {
+                HStack {
+                    Spacer()
+                    
                     CountdownTimerView(
-                        TotalSeconds: 10,
-                        Width: 280,
-                        Height: 280,
-                        onComplete: {
-                            isTimerRunning = false
-                            isTimerComplete = true
-                        }
-                    )
-                    .id(timerID)
-                }
-                
-                // Panduan Persiapan Bibit
-                VStack(alignment: .leading, spacing: 8) {
-                    HStack {
-                        Text("Panduan Persiapan Bibit")
-                            .font(.BodyMediumSemibold)
-                            .foregroundColor(Color.SurfacePrimaryBlack)
-                        Spacer()
+                        TotalHours: 1,
+                        Width: 200,
+                        Height: 200
+                    ) {
+                        print("Timer selesai")
                     }
                     
-                    StepComponent(steps: selectedPhase.steps.suffix(2))
+                    Spacer()
                 }
                 
-                // Parameter Checklist
-                VStack(alignment: .leading, spacing: 8) {
-                    HStack {
-                        Text("Parameter yang perlu dicek sebelum tahap berikutnya")
-                            .font(.BodyMediumSemibold)
-                            .foregroundColor(Color.SurfacePrimaryBlack)
-                        Spacer()
-                    }
-                    
-                    VStack {
-                        ChecklistComponent(items: $items)
-                    }
-                    .onAppear {
-                        items = selectedPhase.checklistTemplates.map { ChecklistItem(template: $0) }
-                    }
+                HStack {
+                    Text("Panduan Persiapan Bibit")
+                        .font(.BodyMediumSemibold)
+                        .foregroundColor(Color.SurfacePrimaryBlack)
+                    Spacer()
                 }
                 
-                // Bottom Buttons
-                HStack(spacing: 12) {
-                    Button(action: {
-                        timerID = UUID()
-                        isTimerRunning = false
-                        isTimerComplete = false
-                    }) {
-                        Text("Ulangi Rendam")
-                            .secondaryButton(isEnabled: isTimerComplete)
-                    }
-                    .disabled(!isTimerComplete)
-                    
-                    NavigationLink(destination: FasePersiapanBenih3View(), isActive: $isNavigating) {
-                        Button(action: {
-                            isNavigating = true
-                        }) {
-                            Text("Siap Semai")
-                                .secondaryButton(isEnabled: isTimerComplete)
-                        }
-                        .disabled(!isTimerComplete)
-                    }
+                StepComponent(steps: Array(selectedPhase.steps.dropFirst(3).prefix(5)))
+                
+                HStack {
+                    Text("Informasi")
+                        .font(.BodyMediumSemibold)
+                        .foregroundColor(Color.SurfacePrimaryBlack)
+                    Spacer()
+                    Text("\(items.filter(\.isChecked).count)/\(items.count)")
+                        .font(.CaptionLarge)
+                        .foregroundColor(Color.NeutralDisabledText)
+                }
+                
+                VStack {
+                    ChecklistComponent(items: $items)
+                }
+                
+                // Bottom Button
+                NavigationLink(destination: FasePersiapanBenih3View(plantName: plantName)) {
+                    Text("Siap ke fase rockwool")
+                        .primaryButton(isEnabled: isAllChecked)
                 }
             }
             .padding()
@@ -118,6 +104,6 @@ struct FasePersiapanBenih2View: View {
 
 #Preview {
     NavigationStack {
-        FasePersiapanBenih2View()
+        FasePersiapanBenih2View(plantName: "Si Kecil Hijau")
     }
 }
