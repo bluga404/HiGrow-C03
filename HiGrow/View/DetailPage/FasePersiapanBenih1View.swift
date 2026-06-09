@@ -8,6 +8,8 @@
 import SwiftUI
 
 struct FasePersiapanBenih1View: View {
+    let plantName: String
+    
     // phase detail
     let currentDay = 1
     
@@ -76,7 +78,7 @@ struct FasePersiapanBenih1View: View {
                 }
                 
                 // Bottom Button
-                NavigationLink(destination: FasePersiapanBenih2View()) {
+                NavigationLink(destination: FasePersiapanBenih2View(plantName: plantName)) {
                     Text("Mulai Timer Peredaman")
                         .primaryButton(isEnabled: isAllChecked)
                 }
@@ -88,6 +90,6 @@ struct FasePersiapanBenih1View: View {
 
 #Preview {
     NavigationStack {
-        FasePersiapanBenih1View()
+        FasePersiapanBenih1View(plantName: "Si Kecil Hijau")
     }
 }
