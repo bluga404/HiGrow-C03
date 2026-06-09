@@ -1,5 +1,5 @@
 //
-//  FasePersiapanView.swift
+//  FasePersiapanAlatView.swift
 //  HiGrow
 //
 //  Created by Yusuf Dwi Kurniawan on 08/06/26.
@@ -8,85 +8,68 @@
 import SwiftUI
 
 struct FasePersiapanAlatView: View {
-    private let phase: GrowPhase = .persiapanAlat
+    // phase detail
+    let currentDay = 0
     
-    @State private var currentProgress = 0
-    @State private var checklistItems: [ChecklistItem] = []
+    // progress bar
+    @State var step = 0
     
-    private var phaseLabels: [String] {
-        GrowPhase.allCases.map { $0.shortName }
-    }
+    // checklist component
+    @State private var selectedPhase: GrowPhase = .persiapanAlat
+    @State private var items: [ChecklistItem] = []
     
-    private var checkedCount: Int {
-        checklistItems.filter { $0.isChecked }.count
-    }
-    
-    private var isReady: Bool {
-        checkedCount == checklistItems.count && !checklistItems.isEmpty
+    private var isAllChecked: Bool {
+        items.allSatisfy { $0.isChecked }
     }
     
     var body: some View {
-        VStack(spacing: 0) {
-            ScrollView(showsIndicators: false) {
-                VStack(spacing: 24) {
-                    
-                    Image("Kangkung")
+        ScrollView {
+            VStack (spacing: 24) {
+                // Kangkung Image
+                VStack(spacing: 12) {
+                    Image(.kangkung)
                         .resizable()
                         .scaledToFit()
-                        .frame(height: 180)
+                        .frame(maxWidth: .infinity)
                     
-                    ProgressBarView(
-                        CurrProgress: $currentProgress,
-                        labels: phaseLabels
-                    )
-                    
-                    VStack(alignment: .leading, spacing: 12) {
-                        HStack {
-                            Text("Alat dan Bahan")
-                                .font(.BodyMedium.weight(.semibold))
-                                .foregroundStyle(Color.SurfacePrimaryBlack)
-                            
-                            Spacer()
-                            
-                            Text("\(checkedCount)/\(checklistItems.count)")
-                                .font(.CaptionMedium)
-                                .foregroundStyle(Color.BrandPrimaryGreen)
-                                .padding(.horizontal, 12)
-                                .padding(.vertical, 6)
-                                .background(Color.BrandPrimaryGreen.opacity(0.15))
-                                .clipShape(Capsule())
+                    HStack {
+                        Spacer()
+                        if let phase = GrowPhase.phase(for: currentDay) {
+                            PhaseDetail(phase: phase, dayNumber: currentDay)
                         }
-                        
-                        ChecklistComponent(
-                            items: $checklistItems,
-                            width: 370
-                        )
                     }
-                    
-                    Button {
-                        
-                    } label: {
-                        Text("Mulai Perjalanan")
-                    }
-                    .primaryButton(isEnabled: isReady)
-                    .disabled(!isReady)
                 }
-                .padding(.horizontal, 16)
-                .padding(.top, 16)
-                .padding(.bottom, 24)
-            }
-        }
-        .navigationTitle(phase.displayName)
-        .navigationBarTitleDisplayMode(.inline)
-        .onAppear {
-            checklistItems = phase.checklistTemplates.map {
-                ChecklistItem(
-                    imageName: $0.imageName,
-                    title: $0.title,
-                    description: $0.description,
-                    isChecked: false
+                
+                ProgressBarView(
+                    CurrProgress: $step,
+                    labels: ["Persiapan", "Benih", "Semai", "Tumbuh", "Rimbun", "Panen"]
                 )
+                .padding(.vertical, 8)
+                
+                HStack {
+                    Text("Alat dan Bahan")
+                        .font(.BodyMediumSemibold)
+                        .foregroundColor(Color.SurfacePrimaryBlack)
+                    Spacer()
+                    Text("\(items.filter(\.isChecked).count)/\(items.count)")
+                        .font(.CaptionLarge)
+                        .foregroundColor(Color.NeutralDisabledText)
+                }
+                
+                VStack {
+                    ChecklistComponent(items: $items)
+                }
+                .onAppear {
+                    items = selectedPhase.checklistTemplates.map { ChecklistItem(template: $0) }
+                }
+                
+                // Bottom Button
+                NavigationLink(destination: FasePersiapanBenih1View()) {
+                    Text("Mulai Perjalanan")
+                        .primaryButton(isEnabled: isAllChecked)
+                }
             }
+            .padding()
         }
     }
 }
