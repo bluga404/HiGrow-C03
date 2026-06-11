@@ -93,6 +93,7 @@ struct FaseRimbunView: View {
             }
             .padding()
         }
+        .navigationBarBackButtonHidden(true)
     }
 }
 

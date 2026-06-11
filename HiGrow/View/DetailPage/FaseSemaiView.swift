@@ -79,6 +79,7 @@ struct FaseSemaiView: View {
             }
             .padding()
         }
+        .navigationBarBackButtonHidden(true)
     }
 }
 

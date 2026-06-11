@@ -85,6 +85,7 @@ struct FasePersiapanBenih1View: View {
             }
             .padding()
         }
+        .navigationBarBackButtonHidden(true)
     }
 }
 

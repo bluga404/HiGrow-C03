@@ -87,6 +87,7 @@ struct FaseTumbuhView: View {
             }
             .padding()
         }
+        .navigationBarBackButtonHidden(true)
     }
 }
 

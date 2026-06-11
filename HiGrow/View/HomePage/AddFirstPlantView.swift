@@ -39,7 +39,7 @@ struct AddFirstPlantView: View {
 
             Spacer()
 
-            NavigationLink(destination: InputPlantNameView()) {
+            NavigationLink(destination: FasePersiapanAlatView(plantName: "Tanaman").navigationBarBackButtonHidden(true)) {
                 Text("+ Mulai Tanaman")
                     .primaryButton()
             }

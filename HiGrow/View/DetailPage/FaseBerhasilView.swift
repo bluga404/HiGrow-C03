@@ -63,13 +63,14 @@ struct FaseBerhasilView: View {
                 }
                 
                 // Bottom Button
-                NavigationLink(destination: InputPlantNameView()) {
+                NavigationLink(destination: AddFirstPlantView().navigationBarBackButtonHidden(true)) {
                     Text("Mulai Siklus Baru")
                         .primaryButton()
                 }
             }
             .padding()
         }
+        .navigationBarBackButtonHidden(true)
     }
     
     private func summaryRow(label: String, value: String) -> some View {

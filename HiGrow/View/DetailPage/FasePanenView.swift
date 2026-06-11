@@ -89,6 +89,7 @@ struct FasePanenView: View {
             }
             .padding()
         }
+        .navigationBarBackButtonHidden(true)
     }
 }
 
