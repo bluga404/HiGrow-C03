@@ -37,34 +37,16 @@ struct TimerComponent: View {
                 Text(manager.timer.formattedTime)
                     .font(.system(size: 30, weight: .bold, design: .monospaced))
                     .foregroundColor(Color.BrandPrimaryGreen)
-
-                HStack(spacing: 16) {
-                    Button(action: {
-                        if manager.timer.isRunning {
-                            manager.pause()
-                        } else {
-                            manager.start()
-                        }
-                    }) {
-                        Image(systemName: manager.timer.isRunning ? "pause.fill" : "play.fill")
-                            .font(.title3)
-                            .foregroundColor(Color.BrandPrimaryGreen)
-                    }
-
-                    Button(action: {
-                        manager.reset()
-                    }) {
-                        Image(systemName: "arrow.counterclockwise")
-                            .font(.title3)
-                            .foregroundColor(Color.BrandPrimaryGreen)
-                    }
-                }
-                .padding(.top, 4)
+                
             }
         }
         .padding(20)
-        .background(Color.BrandSecondaryGreen)
+        .background(Color.WarningSurfaceYellow.opacity(0.2))
         .cornerRadius(16)
+        .overlay(
+            RoundedRectangle(cornerRadius: 16)
+                .stroke(Color.WarningPrimaryYellow, lineWidth: 2)
+        )
     }
 }
 

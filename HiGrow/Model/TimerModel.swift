@@ -23,7 +23,7 @@ struct TimerModel: Identifiable {
 
     var progress: Double {
         guard totalDuration > 0 else { return 0 }
-        return 1 - (remainingTime / totalDuration)
+        return 1-(remainingTime / totalDuration)
     }
 
     var formattedTime: String {
