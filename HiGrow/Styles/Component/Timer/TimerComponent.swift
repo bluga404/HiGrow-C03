@@ -31,8 +31,9 @@ struct TimerComponent: View {
             VStack(alignment: .leading, spacing: 8) {
                 Text(manager.timer.title)
                     .font(.BodyMedium)
+                    .fontWeight(.bold)
                     .foregroundColor(Color.NeutralPrimaryBlack)
-                    .lineLimit(2)
+                    .lineLimit(3)
 
                 Text(manager.timer.formattedTime)
                     .font(.system(size: 30, weight: .bold, design: .monospaced))
@@ -41,12 +42,8 @@ struct TimerComponent: View {
             }
         }
         .padding(20)
-        .background(Color.WarningSurfaceYellow.opacity(0.2))
+        .background(Color.BrandSecondaryGreen)
         .cornerRadius(16)
-        .overlay(
-            RoundedRectangle(cornerRadius: 16)
-                .stroke(Color.WarningPrimaryYellow, lineWidth: 2)
-        )
     }
 }
 
