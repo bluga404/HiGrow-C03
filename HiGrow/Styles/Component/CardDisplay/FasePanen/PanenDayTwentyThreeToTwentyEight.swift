@@ -32,9 +32,7 @@ struct PanenDayTwentyThreeToTwentyEight: View {
                 }
             }
         }
-        .background(Color.SurfacePrimaryWhite)
-        .cornerRadius(16)
-        .shadow(color: Color.black.opacity(0.05), radius: 4, x: 0, y: 2)
+        .cardDisplay()
     }
 }
 
@@ -51,12 +49,7 @@ struct PanenDayTwentyThreeToTwentyEightRow: View {
 
             Spacer()
 
-            Button(action: onToggle) {
-                Image(systemName: isChecked ? "checkmark.square.fill" : "square")
-                    .resizable()
-                    .frame(width: 24, height: 24)
-                    .foregroundColor(isChecked ? Color.BrandPrimaryGreen : Color.gray.opacity(0.4))
-            }
+            .checkboxButton(isChecked: isChecked, onToggle: onToggle)
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 14)
