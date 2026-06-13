@@ -1,0 +1,72 @@
+//
+//  SemaiDayOneToSix.swift
+//  HiGrow
+//
+//  Created by Walker Valentinus Simanjuntak on 12/06/26.
+//
+
+import SwiftUI
+
+struct SemaiDayOneToSix: View {
+    let items: [checklistTodo]
+    @Binding var checkedItems: Set<UUID>
+
+    var body: some View {
+        VStack(spacing: 0) {
+            ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
+                SemaiDayOneToSixRow(
+                    item: item,
+                    isChecked: checkedItems.contains(item.id)
+                ) {
+                    if checkedItems.contains(item.id) {
+                        checkedItems.remove(item.id)
+                    } else {
+                        checkedItems.insert(item.id)
+                    }
+                }
+
+                if index < items.count - 1 {
+                    Divider()
+                        .background(Color.gray.opacity(0.2))
+                        .padding(.leading, 16)
+                }
+            }
+        }
+        .cardDisplay()
+    }
+}
+
+struct SemaiDayOneToSixRow: View {
+    let item: checklistTodo
+    let isChecked: Bool
+    let onToggle: () -> Void
+
+    var body: some View {
+        HStack(spacing: 16) {
+            Text(item.desc)
+                .font(.BodyMedium)
+                .foregroundColor(Color.NeutralPrimaryBlack)
+
+            Spacer()
+
+            .checkboxButton(isChecked: isChecked, onToggle: onToggle)
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 14)
+    }
+}
+
+#Preview {
+    SemaiDayOneToSix_Preview()
+}
+
+struct SemaiDayOneToSix_Preview: View {
+    @State private var checkedItems = Set<UUID>()
+    var body: some View {
+        SemaiDayOneToSix(
+            items: Array(ChecklistData.faseSemai[4..<5]),
+            checkedItems: $checkedItems
+        )
+        .padding()
+    }
+}
