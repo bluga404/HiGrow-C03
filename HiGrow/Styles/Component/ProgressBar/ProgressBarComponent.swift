@@ -8,20 +8,18 @@
 import SwiftUI
 
 struct ProgressBarComponent: View {
-    let progress: Double
-    let total: Int
-    let completed: Int
+    let phaseProgress: PhaseProgress
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack {
-                Text("Progress")
+                Text(phaseProgress.phase.displayName)
                     .font(.BodyMediumSemibold)
                     .foregroundColor(Color.NeutralPrimaryBlack)
 
                 Spacer()
 
-                Text("\(completed)/\(total)")
+                Text("\(phaseProgress.checkedCount)/\(phaseProgress.totalItems)")
                     .font(.BodyMediumSemibold)
                     .foregroundColor(Color.NeutralPrimaryBlack)
             }
@@ -34,8 +32,8 @@ struct ProgressBarComponent: View {
 
                     RoundedRectangle(cornerRadius: 8)
                         .fill(Color.BrandPrimaryGreen)
-                        .frame(width: geometry.size.width * min(max(progress, 0), 1), height: 10)
-                        .animation(.easeInOut(duration: 0.3), value: progress)
+                        .frame(width: geometry.size.width * min(max(phaseProgress.progress, 0), 1), height: 10)
+                        .animation(.easeInOut(duration: 0.3), value: phaseProgress.progress)
                 }
             }
             .frame(height: 10)
@@ -45,9 +43,9 @@ struct ProgressBarComponent: View {
 
 #Preview {
     VStack(spacing: 24) {
-        ProgressBarComponent(progress: 0.0, total: 8, completed: 0)
-        ProgressBarComponent(progress: 0.5, total: 8, completed: 4)
-        ProgressBarComponent(progress: 1.0, total: 8, completed: 8)
+        ProgressBarComponent(phaseProgress: PhaseProgress(phase: .persiapanAlat, checkedItems: []))
+        ProgressBarComponent(phaseProgress: PhaseProgress(phase: .faseSemai, checkedItems: Set(ChecklistData.faseSemai.prefix(3).map(\.id))))
+        ProgressBarComponent(phaseProgress: PhaseProgress(phase: .faseTumbuh, checkedItems: Set(ChecklistData.faseTumbuh.map(\.id))))
     }
     .padding()
 }
