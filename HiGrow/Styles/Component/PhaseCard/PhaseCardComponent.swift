@@ -13,17 +13,19 @@ enum PhaseState {
     case locked
 }
 
-struct PhaseCardComponent: View {
+struct PhaseCardComponent<Destination: View>: View {
     let phase: GrowPhase
     let state: PhaseState
     let index: Int
     let isLast: Bool
+    let destination: Destination
 
-    init(phase: GrowPhase, state: PhaseState, index: Int, isLast: Bool = false) {
+    init(phase: GrowPhase, state: PhaseState, index: Int, isLast: Bool = false, @ViewBuilder destination: () -> Destination) {
         self.phase = phase
         self.state = state
         self.index = index
         self.isLast = isLast
+        self.destination = destination()
     }
 
     var body: some View {
@@ -51,21 +53,14 @@ struct PhaseCardComponent: View {
                 }
             }
 
-            HStack {
-                Text(phase.displayName)
-                    .font(state == .active ? .BodyMediumSemibold : .BodyMedium)
-                    .foregroundColor(titleColor)
-
-                Spacer()
-
+            Group {
                 if state == .locked {
-                    Image(systemName: "lock.fill")
-                        .foregroundColor(Color.NeutralDisabledText)
-                        .font(.BodySmall)
+                    lockedCard
                 } else {
-                    Image(systemName: "chevron.right")
-                        .foregroundColor(Color.NeutralDisabledText)
-                        .font(.BodySmall)
+                    NavigationLink(destination: destination) {
+                        activeCard
+                    }
+                    .buttonStyle(.plain)
                 }
             }
             .padding(.horizontal, 16)
@@ -76,6 +71,34 @@ struct PhaseCardComponent: View {
                 RoundedRectangle(cornerRadius: 12)
                     .stroke(cardBorderColor, lineWidth: state == .active ? 2 : 0)
             )
+        }
+    }
+
+    private var activeCard: some View {
+        HStack {
+            Text(phase.displayName)
+                .font(state == .active ? .BodyMediumSemibold : .BodyMedium)
+                .foregroundColor(titleColor)
+
+            Spacer()
+
+            Image(systemName: "chevron.right")
+                .foregroundColor(Color.NeutralDisabledText)
+                .font(.BodySmall)
+        }
+    }
+
+    private var lockedCard: some View {
+        HStack {
+            Text(phase.displayName)
+                .font(.BodyMedium)
+                .foregroundColor(Color.NeutralDisabledText)
+
+            Spacer()
+
+            Image(systemName: "lock.fill")
+                .foregroundColor(Color.NeutralDisabledText)
+                .font(.BodySmall)
         }
     }
 
@@ -120,9 +143,16 @@ struct PhaseCardComponent: View {
     }
 }
 
-struct PhaseCardListView: View {
+struct PhaseCardListView<Destination: View>: View {
     let currentPhase: GrowPhase
     let completedPhases: Set<GrowPhase>
+    let destination: (GrowPhase) -> Destination
+
+    init(currentPhase: GrowPhase, completedPhases: Set<GrowPhase>, @ViewBuilder destination: @escaping (GrowPhase) -> Destination) {
+        self.currentPhase = currentPhase
+        self.completedPhases = completedPhases
+        self.destination = destination
+    }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -132,7 +162,9 @@ struct PhaseCardListView: View {
                     state: stateFor(phase: phase),
                     index: index + 1,
                     isLast: index == GrowPhase.allCases.count - 1
-                )
+                ) {
+                    destination(phase)
+                }
             }
         }
     }
@@ -149,9 +181,13 @@ struct PhaseCardListView: View {
 }
 
 #Preview {
-    PhaseCardListView(
-        currentPhase: .persiapanBenih,
-        completedPhases: [.persiapanAlat]
-    )
-    .padding()
+    NavigationStack {
+        PhaseCardListView(
+            currentPhase: .persiapanBenih,
+            completedPhases: [.persiapanAlat]
+        ) { phase in
+            Text(phase.displayName)
+        }
+        .padding()
+    }
 }
