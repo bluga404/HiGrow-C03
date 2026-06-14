@@ -46,6 +46,8 @@ struct TumbuhDayEightRow: View {
             Text(item.desc)
                 .font(.BodyMedium)
                 .foregroundColor(Color.NeutralPrimaryBlack)
+            
+            Spacer()
 
             Button(action: onToggle) {
                 Image(systemName: isChecked ? "checkmark.square.fill" : "square")

@@ -47,6 +47,8 @@ struct SemaiDaySevenRow: View {
                 .font(.BodyMedium)
                 .foregroundColor(Color.NeutralPrimaryBlack)
 
+            Spacer()
+
             Button(action: onToggle) {
                 Image(systemName: isChecked ? "checkmark.square.fill" : "square")
                     .resizable()
