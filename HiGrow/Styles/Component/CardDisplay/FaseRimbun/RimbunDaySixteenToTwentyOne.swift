@@ -49,7 +49,13 @@ struct RimbunDaySixteenToTwentyOneRow: View {
 
             Spacer()
 
-            .checkboxButton(isChecked: isChecked, onToggle: onToggle)
+            Button(action: onToggle) {
+                Image(systemName: isChecked ? "checkmark.square.fill" : "square")
+                    .resizable()
+                    .frame(width: 24, height: 24)
+                    .foregroundColor(isChecked ? Color.BrandPrimaryGreen : Color.gray.opacity(0.4))
+            }
+            .buttonStyle(CheckboxButtonStyle(isChecked: isChecked))
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 14)
