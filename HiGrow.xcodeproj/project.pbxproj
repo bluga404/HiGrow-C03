@@ -61,7 +61,7 @@
 		9B58E8792FDFAF7C005C496C /* Exceptions for "HiGrowWidget" folder in "HiGrow" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
-				HiGrowWidgetView.swift,
+				LiveActivityUI/HiGrowWidgetView.swift,
 			);
 			target = 3331E91E2FD4128200D53963 /* HiGrow */;
 		};
@@ -400,7 +400,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = 4R57L8HR3Z;
+				DEVELOPMENT_TEAM = 6G7HXAL2A9;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
@@ -414,7 +414,7 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.jagoanucup.app.HiGrow;
+				PRODUCT_BUNDLE_IDENTIFIER = com.wvs.app.HiGrow;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
@@ -433,7 +433,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = 4R57L8HR3Z;
+				DEVELOPMENT_TEAM = 6G7HXAL2A9;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
@@ -447,7 +447,7 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.jagoanucup.app.HiGrow;
+				PRODUCT_BUNDLE_IDENTIFIER = com.wvs.app.HiGrow;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
@@ -466,7 +466,7 @@
 				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = 4R57L8HR3Z;
+				DEVELOPMENT_TEAM = 6G7HXAL2A9;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = HiGrowWidget/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = HiGrowWidget;
@@ -477,7 +477,7 @@
 					"@executable_path/../../Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.jagoanucup.app.HiGrow.HiGrowWidget;
+				PRODUCT_BUNDLE_IDENTIFIER = com.wvs.app.HiGrow.HiGrowWidget;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
@@ -496,7 +496,7 @@
 				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = 4R57L8HR3Z;
+				DEVELOPMENT_TEAM = 6G7HXAL2A9;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = HiGrowWidget/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = HiGrowWidget;
@@ -507,7 +507,7 @@
 					"@executable_path/../../Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.jagoanucup.app.HiGrow.HiGrowWidget;
+				PRODUCT_BUNDLE_IDENTIFIER = com.wvs.app.HiGrow.HiGrowWidget;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;

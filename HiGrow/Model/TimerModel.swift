@@ -60,6 +60,7 @@ struct TimerModel: Identifiable {
 class TimerManager: ObservableObject {
     @Published var timer: TimerModel
     private var timerTask: Timer?
+    private var actionPollTask: Timer?
     private var activity: Activity<TimerActivityAttributes>?
 
     init(title: String, duration: TimeInterval) {
@@ -100,6 +101,7 @@ class TimerManager: ObservableObject {
         timerTask?.invalidate()
         timerTask = nil
     }
+
 
     // MARK: - Live Activity
 
