@@ -1,0 +1,221 @@
+import SwiftUI
+
+enum PersiapanStep {
+    case rendamPhaseOne
+    case rendamTimer
+    case rendamPhaseTwo
+    case tempatGelapPhaseOne
+    case tempatGelapTimer
+    case tempatGelapPhaseTwo
+    case completed
+}
+
+enum ConfirmationType {
+    case rendam
+    case tempatGelap
+}
+
+struct PersiapanBenihView: View {
+    @State private var step: PersiapanStep = .rendamPhaseOne
+    @State private var checkedRendamSatu = Set<UUID>()
+    @State private var checkedRendamDua = Set<UUID>()
+    @State private var checkedGelapSatu = Set<UUID>()
+    @State private var checkedGelapDua = Set<UUID>()
+    @State private var activeConfirmation: ConfirmationType?
+    @State private var timerManager: TimerManager?
+
+    // Short durations for dev/testing. Change to 3600 / 86400 for production.
+    private let rendamDuration: TimeInterval = 10
+    private let tempatGelapDuration: TimeInterval = 10
+
+    private var allCheckedItems: Set<UUID> {
+        checkedRendamSatu.union(checkedRendamDua).union(checkedGelapSatu).union(checkedGelapDua)
+    }
+
+    private var progress: PhaseProgress {
+        PhaseProgress(phase: .persiapanBenih, checkedItems: allCheckedItems)
+    }
+
+    private func handleConfirmationAccept() {
+        switch activeConfirmation {
+        case .rendam:
+            let manager = TimerManager(
+                title: "Perendaman Benih akan berlangsung selama 1 jam",
+                duration: rendamDuration
+            )
+            timerManager = manager
+            step = .rendamTimer
+            manager.start()
+        case .tempatGelap:
+            let manager = TimerManager(
+                title: "Penyimpanan di tempat gelap selama 24 jam",
+                duration: tempatGelapDuration
+            )
+            timerManager = manager
+            step = .tempatGelapTimer
+            manager.start()
+        case .none:
+            break
+        }
+        activeConfirmation = nil
+    }
+
+    private func advanceFromTimer() {
+        timerManager = nil
+        switch step {
+        case .rendamTimer:
+            step = .rendamPhaseTwo
+        case .tempatGelapTimer:
+            step = .tempatGelapPhaseTwo
+        default:
+            break
+        }
+    }
+
+    var body: some View {
+        ZStack {
+            VStack(spacing: 0) {
+                ScrollView {
+                    VStack(spacing: 16) {
+                        if step == .rendamPhaseOne || step == .rendamPhaseTwo || step == .rendamTimer {
+                            Image(._0MascotHiGrowFasePersiapan)
+                                .resizable()
+                                .scaledToFit()
+                                .frame(height: 240)
+                        }
+                        else {
+                            Image(.mascotHiGrowBenih2)
+                                .resizable()
+                                .scaledToFit()
+                                .frame(height: 240)
+                        }
+
+                        ProgressBarComponent(phaseProgress: progress)
+
+                        phaseContent
+                    }
+                    .padding(.horizontal)
+                }
+
+                bottomButton
+                    .padding(.horizontal)
+                    .padding(.bottom)
+            }
+
+            confirmationOverlay
+        }
+        .animation(.easeInOut, value: step)
+    }
+
+    @ViewBuilder
+    private var phaseContent: some View {
+        switch step {
+        case .rendamPhaseOne:
+            CardRendamPhaseOne(
+                items: Array(ChecklistData.persiapanBenih[0...2]),
+                checkedItems: $checkedRendamSatu
+            )
+        case .rendamTimer:
+            if let manager = timerManager {
+                TimerComponent(manager: manager)
+                    .onReceive(manager.$timer) { timer in
+                        if !timer.isRunning && timer.remainingTime == 0 {
+                            advanceFromTimer()
+                        }
+                    }
+            }
+        case .rendamPhaseTwo:
+            CardRendamPhaseTwo(
+                items: Array(ChecklistData.persiapanBenih[3..<4]),
+                checkedItems: $checkedRendamDua
+            )
+        case .tempatGelapPhaseOne:
+            CardTempatGelapPhaseOne(
+                items: Array(ChecklistData.persiapanBenih[4...7]),
+                checkedItems: $checkedGelapSatu
+            )
+        case .tempatGelapTimer:
+            if let manager = timerManager {
+                TimerComponent(manager: manager)
+                    .onReceive(manager.$timer) { timer in
+                        if !timer.isRunning && timer.remainingTime == 0 {
+                            advanceFromTimer()
+                        }
+                    }
+            }
+        case .tempatGelapPhaseTwo:
+            CardTempatGelapPhaseTwo(
+                items: Array(ChecklistData.persiapanBenih[8..<9]),
+                checkedItems: $checkedGelapDua
+            )
+        case .completed:
+            EmptyView()
+        }
+    }
+
+    @ViewBuilder
+    private var bottomButton: some View {
+        switch step {
+        case .rendamPhaseOne:
+            let allChecked = checkedRendamSatu.count == 3
+            Button("Mulai Rendam") {
+                activeConfirmation = .rendam
+            }
+            .primaryButton(isEnabled: allChecked)
+
+        case .rendamPhaseTwo:
+            let allChecked = checkedRendamDua.count == 1
+            Button("Selanjutnya") {
+                step = .tempatGelapPhaseOne
+            }
+            .primaryButton(isEnabled: allChecked)
+
+        case .tempatGelapPhaseOne:
+            let allChecked = checkedGelapSatu.count == 4
+            Button("Mulai Timer") {
+                activeConfirmation = .tempatGelap
+            }
+            .primaryButton(isEnabled: allChecked)
+
+        case .tempatGelapPhaseTwo:
+            let allChecked = checkedGelapDua.count == 1
+            Button("Selanjutnya") {
+                // TODO: Navigate to FaseSemaiView
+            }
+            .primaryButton(isEnabled: allChecked)
+
+        case .rendamTimer, .tempatGelapTimer, .completed:
+            EmptyView()
+        }
+    }
+
+    @ViewBuilder
+    private var confirmationOverlay: some View {
+        if let confirmation = activeConfirmation {
+            switch confirmation {
+            case .rendam:
+                ConfirmationAlert(
+                    title: "Mulai Perendaman?",
+                    message: "Benih akan direndam selama 1 jam. Pastikan benih sudah masuk ke wadah air.",
+                    acceptText: "Mulai",
+                    declineText: "Cek Lagi",
+                    onAccept: { handleConfirmationAccept() },
+                    onDecline: { activeConfirmation = nil }
+                )
+            case .tempatGelap:
+                ConfirmationAlert(
+                    title: "Simpan di tempat gelap?",
+                    message: "Benih akan disimpan di tempat gelap selama 24 jam tanpa cahaya.",
+                    acceptText: "Mulai",
+                    declineText: "Cek Lagi",
+                    onAccept: { handleConfirmationAccept() },
+                    onDecline: { activeConfirmation = nil }
+                )
+            }
+        }
+    }
+}
+
+#Preview {
+    PersiapanBenihView()
+}

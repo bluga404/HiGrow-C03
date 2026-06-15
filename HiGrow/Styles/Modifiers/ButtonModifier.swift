@@ -33,9 +33,41 @@ struct PrimaryButtonModifier: ViewModifier {
     }
 }
 
+struct DeclineButtonModifier: ViewModifier {
+    func body(content: Content) -> some View {
+        content
+            .font(.ButtonCTA)
+            .foregroundColor(Color.NeutralPrimaryBlack)
+            .frame(maxWidth: .infinity)
+            .padding(16)
+            .background(Color.NeutralDisabledBackground)
+            .clipShape(RoundedRectangle(cornerRadius: 100))
+    }
+}
+
+struct AcceptButtonModifier: ViewModifier {
+    func body(content: Content) -> some View {
+        content
+            .font(.ButtonCTA)
+            .foregroundColor(Color.SurfacePrimaryWhite)
+            .frame(maxWidth: .infinity)
+            .padding(16)
+            .background(Color.BrandPrimaryGreen)
+            .clipShape(RoundedRectangle(cornerRadius: 100))
+            .shadow(color: Color.BrandPrimaryGreen.opacity(0.4), radius: 8, x: 0, y: 4)
+    }
+}
+
 extension View {
     func primaryButton(isEnabled: Bool = true) -> some View {
         modifier(PrimaryButtonModifier(isEnabled: isEnabled))
     }
 
+    func declineButton() -> some View {
+        modifier(DeclineButtonModifier())
+    }
+
+    func acceptButton() -> some View {
+        modifier(AcceptButtonModifier())
+    }
 }

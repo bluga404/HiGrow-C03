@@ -98,7 +98,7 @@ struct CardTempatGelapPhaseTwoCheckbox_Preview: View {
     @State private var checkedItems = Set<UUID>()
     var body: some View {
         CardTempatGelapPhaseTwo(
-            items: Array(ChecklistData.persiapanBenih[7..<8]),
+            items: Array(ChecklistData.persiapanBenih[8..<9]),
             checkedItems: $checkedItems
         )
         .padding()
