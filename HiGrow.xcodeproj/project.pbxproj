@@ -6,14 +6,74 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		33EBAB932FDF008D00F7E577 /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 33EBAB922FDF008D00F7E577 /* WidgetKit.framework */; };
+		33EBAB952FDF008D00F7E577 /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 33EBAB942FDF008D00F7E577 /* SwiftUI.framework */; };
+		33EBABA62FDF008E00F7E577 /* HiGrowLiveActivityExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 33EBAB902FDF008D00F7E577 /* HiGrowLiveActivityExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		33EBABA42FDF008E00F7E577 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 3331E9172FD4128200D53963 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 33EBAB8F2FDF008D00F7E577;
+			remoteInfo = HiGrowLiveActivityExtension;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		33EBABAB2FDF008E00F7E577 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				33EBABA62FDF008E00F7E577 /* HiGrowLiveActivityExtension.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
 		3331E91F2FD4128200D53963 /* HiGrow.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = HiGrow.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		33EBAB902FDF008D00F7E577 /* HiGrowLiveActivityExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = HiGrowLiveActivityExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		33EBAB922FDF008D00F7E577 /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = System/Library/Frameworks/WidgetKit.framework; sourceTree = SDKROOT; };
+		33EBAB942FDF008D00F7E577 /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
 /* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		33EBABA72FDF008E00F7E577 /* Exceptions for "HiGrowLiveActivity" folder in "HiGrowLiveActivityExtension" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = 33EBAB8F2FDF008D00F7E577 /* HiGrowLiveActivityExtension */;
+		};
+		33EBABAC2FDF00AD00F7E577 /* Exceptions for "HiGrowLiveActivity" folder in "HiGrow" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				TimerLiveActivity.swift,
+				TimerLiveActivityView.swift,
+			);
+			target = 3331E91E2FD4128200D53963 /* HiGrow */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		3331E9212FD4128200D53963 /* HiGrow */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = HiGrow;
+			sourceTree = "<group>";
+		};
+		33EBAB962FDF008D00F7E577 /* HiGrowLiveActivity */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				33EBABAC2FDF00AD00F7E577 /* Exceptions for "HiGrowLiveActivity" folder in "HiGrow" target */,
+				33EBABA72FDF008E00F7E577 /* Exceptions for "HiGrowLiveActivity" folder in "HiGrowLiveActivityExtension" target */,
+			);
+			path = HiGrowLiveActivity;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -26,6 +86,15 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		33EBAB8D2FDF008D00F7E577 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				33EBAB952FDF008D00F7E577 /* SwiftUI.framework in Frameworks */,
+				33EBAB932FDF008D00F7E577 /* WidgetKit.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -33,6 +102,8 @@
 			isa = PBXGroup;
 			children = (
 				3331E9212FD4128200D53963 /* HiGrow */,
+				33EBAB962FDF008D00F7E577 /* HiGrowLiveActivity */,
+				33EBAB912FDF008D00F7E577 /* Frameworks */,
 				3331E9202FD4128200D53963 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -41,8 +112,18 @@
 			isa = PBXGroup;
 			children = (
 				3331E91F2FD4128200D53963 /* HiGrow.app */,
+				33EBAB902FDF008D00F7E577 /* HiGrowLiveActivityExtension.appex */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		33EBAB912FDF008D00F7E577 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				33EBAB922FDF008D00F7E577 /* WidgetKit.framework */,
+				33EBAB942FDF008D00F7E577 /* SwiftUI.framework */,
+			);
+			name = Frameworks;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -55,10 +136,12 @@
 				3331E91B2FD4128200D53963 /* Sources */,
 				3331E91C2FD4128200D53963 /* Frameworks */,
 				3331E91D2FD4128200D53963 /* Resources */,
+				33EBABAB2FDF008E00F7E577 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				33EBABA52FDF008E00F7E577 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				3331E9212FD4128200D53963 /* HiGrow */,
@@ -69,6 +152,28 @@
 			productName = HiGrow;
 			productReference = 3331E91F2FD4128200D53963 /* HiGrow.app */;
 			productType = "com.apple.product-type.application";
+		};
+		33EBAB8F2FDF008D00F7E577 /* HiGrowLiveActivityExtension */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 33EBABA82FDF008E00F7E577 /* Build configuration list for PBXNativeTarget "HiGrowLiveActivityExtension" */;
+			buildPhases = (
+				33EBAB8C2FDF008D00F7E577 /* Sources */,
+				33EBAB8D2FDF008D00F7E577 /* Frameworks */,
+				33EBAB8E2FDF008D00F7E577 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				33EBAB962FDF008D00F7E577 /* HiGrowLiveActivity */,
+			);
+			name = HiGrowLiveActivityExtension;
+			packageProductDependencies = (
+			);
+			productName = HiGrowLiveActivityExtension;
+			productReference = 33EBAB902FDF008D00F7E577 /* HiGrowLiveActivityExtension.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
 
@@ -81,6 +186,9 @@
 				LastUpgradeCheck = 2650;
 				TargetAttributes = {
 					3331E91E2FD4128200D53963 = {
+						CreatedOnToolsVersion = 26.5;
+					};
+					33EBAB8F2FDF008D00F7E577 = {
 						CreatedOnToolsVersion = 26.5;
 					};
 				};
@@ -100,12 +208,20 @@
 			projectRoot = "";
 			targets = (
 				3331E91E2FD4128200D53963 /* HiGrow */,
+				33EBAB8F2FDF008D00F7E577 /* HiGrowLiveActivityExtension */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
 		3331E91D2FD4128200D53963 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		33EBAB8E2FDF008D00F7E577 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -122,7 +238,22 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		33EBAB8C2FDF008D00F7E577 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		33EBABA52FDF008E00F7E577 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 33EBAB8F2FDF008D00F7E577 /* HiGrowLiveActivityExtension */;
+			targetProxy = 33EBABA42FDF008E00F7E577 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		3331E9282FD4128300D53963 /* Debug */ = {
@@ -251,11 +382,13 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = HiGrow/HiGrow.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = 6G7HXAL2A9;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -283,11 +416,13 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = HiGrow/HiGrow.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = 6G7HXAL2A9;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -303,6 +438,68 @@
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		33EBABA92FDF008E00F7E577 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
+				CODE_SIGN_ENTITLEMENTS = HiGrowLiveActivity/HiGrowLiveActivity.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 6G7HXAL2A9;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = HiGrowLiveActivity/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = HiGrowLiveActivity;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.wvs.app.HiGrow.HiGrowLiveActivity;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		33EBABAA2FDF008E00F7E577 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 6G7HXAL2A9;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = HiGrowLiveActivity/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = HiGrowLiveActivity;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.wvs.app.HiGrow.HiGrowLiveActivity;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
@@ -327,6 +524,15 @@
 			buildConfigurations = (
 				3331E92B2FD4128300D53963 /* Debug */,
 				3331E92C2FD4128300D53963 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		33EBABA82FDF008E00F7E577 /* Build configuration list for PBXNativeTarget "HiGrowLiveActivityExtension" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				33EBABA92FDF008E00F7E577 /* Debug */,
+				33EBABAA2FDF008E00F7E577 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
