@@ -84,7 +84,7 @@ struct FaseTumbuhView: View {
         VStack(spacing: 0) {
             ScrollView {
                 VStack(spacing: 16) {
-                    Image(.vege)
+                    Image(.mascotHiGrowTumbuh)
                         .resizable()
                         .scaledToFit()
                         .frame(height: 240)

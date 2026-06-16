@@ -119,7 +119,7 @@ struct FaseSemaiView: View {
             ScrollView {
                 VStack(spacing: 16) {
 
-                    Image(.vege)
+                    Image(.mascotHiGrowSemai)
                         .resizable()
                         .scaledToFit()
                         .frame(height: 240)

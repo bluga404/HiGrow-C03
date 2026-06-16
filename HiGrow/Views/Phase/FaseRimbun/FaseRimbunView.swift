@@ -83,7 +83,7 @@ struct FaseRimbunView: View {
         VStack(spacing: 0) {
             ScrollView {
                 VStack(spacing: 16) {
-                    Image(.vege)
+                    Image(.mascotHiGrowRimbun)
                         .resizable()
                         .scaledToFit()
                         .frame(height: 240)
