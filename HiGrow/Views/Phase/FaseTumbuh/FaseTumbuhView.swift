@@ -11,12 +11,14 @@ enum TumbuhDay: Equatable {
 struct FaseTumbuhView: View {
     @AppStorage("tumbuhStartDate") private var startDate: Double = 0
     @AppStorage("tumbuhLastCompletedDay") private var lastCompletedDay: Int = -1
+    @AppStorage("globalStartDate") private var globalStartDate: Double = 0
 
     @State private var currentDay: TumbuhDay = .dayZero
     @State private var checkedDayZero = Set<UUID>()
     @State private var checkedDayOneToSix = Set<UUID>()
     @State private var checkedDaySeven = Set<UUID>()
     @State private var timerManager: TimerManager?
+    @State private var showReminder = false
 
     private let dayDuration: TimeInterval = 10
 
@@ -24,6 +26,12 @@ struct FaseTumbuhView: View {
         guard startDate > 0 else { return 0 }
         let elapsed = Date().timeIntervalSince1970 - startDate
         return Int(elapsed / dayDuration)
+    }
+
+    private var globalDay: Int {
+        guard globalStartDate > 0 else { return 0 }
+        let elapsed = Date().timeIntervalSince1970 - globalStartDate
+        return Int(elapsed / dayDuration) + 1
     }
 
     private var timeUntilNextDay: TimeInterval {
@@ -96,14 +104,25 @@ struct FaseTumbuhView: View {
         VStack(spacing: 0) {
             ScrollView {
                 VStack(spacing: 16) {
-                    HStack {
-                        Spacer()
-
-                        Button("Reset") {
-                            resetPhase()
+                    HStack{
+                        VStack(alignment: .leading){
+                            Text("Tanaman Aktif")
+                                .foregroundStyle(Color.NeutralDisabledText)
+                                .font(.BodyMedium)
+                                .padding(.bottom, 1)
+                            Text("Hari ke - \(globalDay)")
+                                .foregroundStyle(Color.NeutralPrimaryBlack)
+                                .font(.BodyLarge)
                         }
-                        .font(.caption)
-                        .foregroundColor(.red)
+                        Spacer()
+                        
+                        Button {
+                            showReminder = true
+                        } label: {
+                            Image(systemName: "bell")
+                                .font(.system(size: 24))
+                                .foregroundColor(.NeutralPrimaryBlack)
+                        }
                     }
 
                     Image(.vege)
@@ -127,6 +146,12 @@ struct FaseTumbuhView: View {
             restoreState()
         }
         .animation(.easeInOut, value: currentDay)
+        .sheet(isPresented: $showReminder) {
+            ReminderModal(
+                title: "Atur Pengingat",
+                isPresented: $showReminder
+            )
+        }
     }
 
     private var dayProgressView: some View {
@@ -212,11 +237,14 @@ struct FaseTumbuhView: View {
     private var bottomButton: some View {
         switch currentDay {
         case .dayZero:
-            Button("Mulai Perjalanan!") {
-                startDate = Date().timeIntervalSince1970
-                lastCompletedDay = 0
-                startTimerAndLock()
-            }
+                        Button("Mulai Perjalanan!") {
+                                if globalStartDate == 0 {
+                                    globalStartDate = Date().timeIntervalSince1970
+                                }
+                                startDate = Date().timeIntervalSince1970
+                                lastCompletedDay = 0
+                                startTimerAndLock()
+                            }
             .primaryButton(isEnabled: checkedDayZero.count == 3)
 
         case .dayOneToSix:

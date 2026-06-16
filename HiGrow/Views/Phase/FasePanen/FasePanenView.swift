@@ -7,11 +7,14 @@ struct FasePanenView: View {
     @AppStorage("tumbuhLastCompletedDay") private var tumbuhLastDay: Int = -1
     @AppStorage("rimbunStartDate") private var rimbunStartDate: Double = 0
     @AppStorage("rimbunLastCompletedDay") private var rimbunLastDay: Int = -1
+    @AppStorage("globalStartDate") private var globalStartDate: Double = 0
+
+    private let dayDuration: TimeInterval = 10
 
     private var totalDays: Int {
-        guard semaiStartDate > 0 else { return 0 }
-        let elapsed = Date().timeIntervalSince1970 - semaiStartDate
-        return Int(elapsed / 86400) + 1
+        guard globalStartDate > 0 else { return 0 }
+        let elapsed = Date().timeIntervalSince1970 - globalStartDate
+        return Int(elapsed / dayDuration) + 1
     }
 
     private var harvestDate: String {
@@ -87,6 +90,7 @@ struct FasePanenView: View {
     }
 
     private func resetAllPhases() {
+        globalStartDate = 0
         semaiStartDate = 0
         semaiLastDay = -1
         tumbuhStartDate = 0

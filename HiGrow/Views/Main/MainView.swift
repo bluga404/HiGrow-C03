@@ -10,6 +10,7 @@ import SwiftUI
 struct MainView: View {
     @State private var currentPhase: GrowPhase = .persiapanAlat
     @State private var completedPhases: Set<GrowPhase> = []
+    @State private var showReminder = false
 
     var body: some View {
         NavigationStack {
@@ -18,7 +19,7 @@ struct MainView: View {
                     HStack {
                         Spacer()
                         Button {
-                            // TODO: openmodal
+                            showReminder = true
                         } label: {
                             Image(systemName: "bell")
                                 .font(.system(size: 24))
@@ -67,6 +68,12 @@ struct MainView: View {
                     }
                     .padding(.horizontal)
                 }
+            }
+            .sheet(isPresented: $showReminder) {
+                ReminderModal(
+                    title: "Atur Pengingat",
+                    isPresented: $showReminder
+                )
             }
         }
     }
