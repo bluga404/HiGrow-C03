@@ -54,21 +54,31 @@ struct PhaseCardComponent: View {
             Group {
                 if state == .locked {
                     lockedCard
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 14)
+                        .background(cardBackgroundColor)
+                        .cornerRadius(12)
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 12)
+                                .stroke(cardBorderColor, lineWidth: state == .active ? 2 : 0)
+                        )
                 } else {
                     NavigationLink(value: phase) {
                         activeCard
+                            .padding(.horizontal, 16)
+                            .padding(.vertical, 14)
+                            .frame(maxWidth: .infinity)
+                            .background(cardBackgroundColor)
+                            .cornerRadius(12)
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 12)
+                                    .stroke(cardBorderColor, lineWidth: state == .active ? 2 : 0)
+                            )
+                            .contentShape(RoundedRectangle(cornerRadius: 12))
                     }
                     .buttonStyle(.plain)
                 }
             }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 14)
-            .background(cardBackgroundColor)
-            .cornerRadius(12)
-            .overlay(
-                RoundedRectangle(cornerRadius: 12)
-                    .stroke(cardBorderColor, lineWidth: state == .active ? 2 : 0)
-            )
         }
     }
 
