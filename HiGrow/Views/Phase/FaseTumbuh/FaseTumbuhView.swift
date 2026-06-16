@@ -3,43 +3,39 @@ import SwiftUI
 enum TumbuhDay: Equatable {
     case dayZero
     case locked
-    case dayOneToSix(Int)
-    case daySeven
+    case daily(Int)
     case completed
 }
 
 struct FaseTumbuhView: View {
+    var onComplete: (() -> Void)?
+
     @AppStorage("tumbuhStartDate") private var startDate: Double = 0
     @AppStorage("tumbuhLastCompletedDay") private var lastCompletedDay: Int = -1
 
     @State private var currentDay: TumbuhDay = .dayZero
     @State private var checkedDayZero = Set<UUID>()
-    @State private var checkedDayOneToSix = Set<UUID>()
-    @State private var checkedDaySeven = Set<UUID>()
+    @State private var checkedDaily = Set<UUID>()
     @State private var timerManager: TimerManager?
 
-    private let dayDuration: TimeInterval = 10
+    private let dayOrdinals = ["", "Pertama", "Kedua", "Ketiga", "Keempat", "Kelima", "Keenam", "Ketujuh", "Kedelapan", "Kesembilan", "Kesepuluh", "Kesebelas", "Kedua Belas", "Ketiga Belas", "Keempat Belas"]
 
-    private var calculatedDay: Int {
-        guard startDate > 0 else { return 0 }
-        let elapsed = Date().timeIntervalSince1970 - startDate
-        return Int(elapsed / dayDuration)
-    }
+    private let dayDuration: TimeInterval = 5
 
-    private var timeUntilNextDay: TimeInterval {
-        guard startDate > 0 else { return dayDuration }
-        let elapsed = Date().timeIntervalSince1970 - startDate
-        let progress = elapsed.truncatingRemainder(dividingBy: dayDuration)
-        return dayDuration - progress
-    }
-
-    private var daysCompleted: Int {
+    private var totalChecked: Int {
+        let dayZeroDone = checkedDayZero.count
         switch currentDay {
-        case .completed: return 8
-        case .daySeven: return 7
-        case .dayOneToSix(let day): return day
-        case .locked: return lastCompletedDay + 1
-        case .dayZero: return 0
+        case .dayZero:
+            return dayZeroDone
+        case .locked:
+            if lastCompletedDay >= 6 {
+                return dayZeroDone + 6 * 2 + checkedDaily.count
+            }
+            return dayZeroDone + lastCompletedDay * 2
+        case .daily(let day):
+            return dayZeroDone + (day - 1) * 2 + checkedDaily.count
+        case .completed:
+            return 15
         }
     }
 
@@ -48,11 +44,10 @@ struct FaseTumbuhView: View {
             currentDay = .dayZero
             return
         }
-        let day = calculatedDay
+        let day = lastCompletedDay
         switch day {
-        case 0: currentDay = .dayZero
-        case 1...6: currentDay = .dayOneToSix(day)
-        case 7: currentDay = .daySeven
+        case -1, 0: currentDay = .dayZero
+        case 1...6: currentDay = .daily(day)
         default: currentDay = .completed
         }
     }
@@ -60,7 +55,7 @@ struct FaseTumbuhView: View {
     private func startTimerAndLock() {
         let manager = TimerManager(
             title: "Menuju hari berikutnya",
-            duration: timeUntilNextDay
+            duration: dayDuration
         )
         timerManager = manager
         currentDay = .locked
@@ -75,37 +70,17 @@ struct FaseTumbuhView: View {
         switch nextDay {
         case 0: currentDay = .dayZero
         case 1...6:
-            checkedDayOneToSix = Set<UUID>()
-            currentDay = .dayOneToSix(nextDay)
-        case 7: currentDay = .daySeven
-        default: currentDay = .completed
+            checkedDaily = Set<UUID>()
+            currentDay = .daily(nextDay)
+        default:
+            currentDay = .completed
         }
-    }
-
-    private func resetPhase() {
-        startDate = 0
-        lastCompletedDay = -1
-        currentDay = .dayZero
-        checkedDayZero = Set<UUID>()
-        checkedDayOneToSix = Set<UUID>()
-        checkedDaySeven = Set<UUID>()
-        timerManager = nil
     }
 
     var body: some View {
         VStack(spacing: 0) {
             ScrollView {
                 VStack(spacing: 16) {
-                    HStack {
-                        Spacer()
-
-                        Button("Reset") {
-                            resetPhase()
-                        }
-                        .font(.caption)
-                        .foregroundColor(.red)
-                    }
-
                     Image(.vege)
                         .resizable()
                         .scaledToFit()
@@ -138,7 +113,7 @@ struct FaseTumbuhView: View {
 
                 Spacer()
 
-                Text("\(daysCompleted)/8 selesai")
+                Text("\(totalChecked)/15 selesai")
                     .font(.BodyMediumSemibold)
                     .foregroundColor(Color.NeutralPrimaryBlack)
             }
@@ -151,8 +126,8 @@ struct FaseTumbuhView: View {
 
                     RoundedRectangle(cornerRadius: 8)
                         .fill(Color.BrandPrimaryGreen)
-                        .frame(width: geometry.size.width * min(max(Double(daysCompleted) / 8.0, 0), 1), height: 10)
-                        .animation(.easeInOut(duration: 0.3), value: daysCompleted)
+                        .frame(width: geometry.size.width * min(max(Double(totalChecked) / 15.0, 0), 1), height: 10)
+                        .animation(.easeInOut(duration: 0.3), value: totalChecked)
                 }
             }
             .frame(height: 10)
@@ -187,24 +162,19 @@ struct FaseTumbuhView: View {
                 .padding()
             }
 
-        case .dayOneToSix:
+        case .daily:
             VStack(alignment: .leading, spacing: 12) {
                 TumbuhDaily(
                     items: Array(ChecklistData.faseTumbuh[3...4]),
-                    checkedItems: $checkedDayOneToSix
-                )
-            }
-
-        case .daySeven:
-            VStack(alignment: .leading, spacing: 12) {
-                TumbuhDaily(
-                    items: Array(ChecklistData.faseTumbuh[3...4]),
-                    checkedItems: $checkedDaySeven
+                    checkedItems: $checkedDaily
                 )
             }
 
         case .completed:
-            EmptyView()
+            NavigationLink(value: GrowPhase.faseRimbun) {
+                EmptyView()
+            }
+            .hidden()
         }
     }
 
@@ -212,25 +182,32 @@ struct FaseTumbuhView: View {
     private var bottomButton: some View {
         switch currentDay {
         case .dayZero:
-            Button("Mulai Perjalanan!") {
+            Button("Lanjut ke Hari Kesembilan") {
                 startDate = Date().timeIntervalSince1970
-                lastCompletedDay = 0
-                startTimerAndLock()
+                lastCompletedDay = 1
+                currentDay = .daily(1)
             }
             .primaryButton(isEnabled: checkedDayZero.count == 3)
 
-        case .dayOneToSix:
-            Button("Selesai") {
-                lastCompletedDay = calculatedDay
-                startTimerAndLock()
+        case .daily(let day):
+            if day == 6 {
+                let allChecked = checkedDaily.count == 2
+                if allChecked {
+                    Button("Mulai Fase Rimbun") {
+                        onComplete?()
+                    }
+                    .primaryButton()
+                } else {
+                    Button("Mulai Fase Rimbun") { }
+                        .primaryButton(isEnabled: false)
+                }
+            } else {
+                Button("Lanjut ke Hari \(dayOrdinals[day + 8])") {
+                    lastCompletedDay = day
+                    startTimerAndLock()
+                }
+                .primaryButton(isEnabled: checkedDaily.count == 2)
             }
-            .primaryButton(isEnabled: checkedDayOneToSix.count == 2)
-
-        case .daySeven:
-            Button("Selesai") {
-                currentDay = .completed
-            }
-            .primaryButton(isEnabled: checkedDaySeven.count == 2)
 
         case .locked, .completed:
             EmptyView()

@@ -8,6 +8,8 @@
 import SwiftUI
 
 struct StarterView: View {
+    let onComplete: () -> Void
+
     var body: some View {
         VStack (spacing: 24) {
             Spacer()
@@ -31,7 +33,7 @@ struct StarterView: View {
             Spacer()
             
             Button {
-                // TO DO: Add navigation to starter phase
+                onComplete()
             } label: {
                 Text("+ Mulai Tanam")
             }
@@ -42,5 +44,5 @@ struct StarterView: View {
 }
 
 #Preview {
-    StarterView()
+    StarterView(onComplete: { })
 }

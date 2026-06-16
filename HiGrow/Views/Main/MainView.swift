@@ -1,24 +1,27 @@
-//
-//  MainView.swift
-//  HiGrow
-//
-//  Created by Jon on 15/06/26.
-//
-
 import SwiftUI
 
 struct MainView: View {
     @State private var currentPhase: GrowPhase = .persiapanAlat
     @State private var completedPhases: Set<GrowPhase> = []
+    @State private var navPath = NavigationPath()
+
+    private func completePhase(_ phase: GrowPhase) {
+        completedPhases.insert(phase)
+        if let index = GrowPhase.allCases.firstIndex(of: phase),
+           index + 1 < GrowPhase.allCases.count {
+            currentPhase = GrowPhase.allCases[index + 1]
+        }
+        navPath = NavigationPath()
+    }
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $navPath) {
             ZStack {
                 VStack(spacing: 0) {
+                    
                     HStack {
                         Spacer()
                         Button {
-                            // TODO: openmodal
                         } label: {
                             Image(systemName: "bell")
                                 .font(.system(size: 24))
@@ -38,54 +41,43 @@ struct MainView: View {
                             Spacer()
                         }
                         HStack {
-                            Text("Ayo kerjakan task di fase persiapan!")
+                            Text("Ayo kerjakan task di fase saat ini!")
                                 .foregroundStyle(Color.NeutralDisabledText)
                                 .font(.BodyMedium)
                         }
                     }
                     .padding(.horizontal)
-                    .padding(.bottom, 12)
-
-                    VStack(alignment: .leading) {
-                        HStack {
-                            Text("Fase Tanam")
-                                .foregroundStyle(Color.NeutralPrimaryBlack)
-                                .font(.BodyLargeBold)
-                            Spacer()
-                        }
-                    }
-                    .padding(.horizontal)
-                    .padding(.bottom, 12)
+                    .padding(.bottom, 15)
 
                     ScrollView {
                         PhaseCardListView(
                             currentPhase: currentPhase,
                             completedPhases: completedPhases
-                        ) { phase in
-                            phaseDestination(for: phase)
-                        }
+                        )
                     }
                     .padding(.horizontal)
                 }
             }
-        }
-    }
-
-    @ViewBuilder
-    private func phaseDestination(for phase: GrowPhase) -> some View {
-        switch phase {
-        case .persiapanAlat:
-            PersiapanAlatView()
-        case .persiapanBenih:
-            PersiapanBenihView()
-        case .faseSemai:
-            FaseSemaiView()
-        case .faseTumbuh:
-            FaseTumbuhView()
-        case .faseRimbun:
-            FaseRimbunView()
-        case .fasePanen:
-            FasePanenView()
+            .navigationDestination(for: GrowPhase.self) { phase in
+                switch phase {
+                case .persiapanAlat:
+                    PersiapanAlatView(onComplete: { completePhase(.persiapanAlat) })
+                case .persiapanBenih:
+                    PersiapanBenihView(onComplete: { completePhase(.persiapanBenih) })
+                case .faseSemai:
+                    FaseSemaiView(onComplete: { completePhase(.faseSemai) })
+                case .faseTumbuh:
+                    FaseTumbuhView(onComplete: { completePhase(.faseTumbuh) })
+                case .faseRimbun:
+                    FaseRimbunView(onComplete: { completePhase(.faseRimbun) })
+                case .fasePanen:
+                    FasePanenView(onComplete: {
+                        completedPhases = []
+                        currentPhase = .persiapanAlat
+                        navPath = NavigationPath()
+                    })
+                }
+            }
         }
     }
 }

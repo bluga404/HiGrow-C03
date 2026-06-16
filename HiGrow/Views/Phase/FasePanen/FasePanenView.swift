@@ -1,6 +1,8 @@
 import SwiftUI
 
 struct FasePanenView: View {
+    var onComplete: (() -> Void)?
+
     @AppStorage("semaiStartDate") private var semaiStartDate: Double = 0
     @AppStorage("semaiLastCompletedDay") private var semaiLastDay: Int = -1
     @AppStorage("tumbuhStartDate") private var tumbuhStartDate: Double = 0
@@ -62,6 +64,7 @@ struct FasePanenView: View {
 
             Button("Mulai Siklus Baru") {
                 resetAllPhases()
+                onComplete?()
             }
             .acceptButton()
             .padding(.horizontal)

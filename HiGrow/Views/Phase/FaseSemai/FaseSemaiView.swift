@@ -9,6 +9,8 @@ enum SemaiDay: Equatable {
 }
 
 struct FaseSemaiView: View {
+    var onComplete: (() -> Void)?
+
     @AppStorage("semaiStartDate") private var startDate: Double = 0
     @AppStorage("semaiLastCompletedDay") private var lastCompletedDay: Int = -1
 
@@ -18,7 +20,9 @@ struct FaseSemaiView: View {
     @State private var checkedDaySeven = Set<UUID>()
     @State private var timerManager: TimerManager?
 
-    private let dayDuration: TimeInterval = 10
+    private let dayOrdinals = ["", "Pertama", "Kedua", "Ketiga", "Keempat", "Kelima", "Keenam", "Ketujuh"]
+
+    private let dayDuration: TimeInterval = 5
 
     private var calculatedDay: Int {
         guard startDate > 0 else { return 0 }
@@ -33,13 +37,22 @@ struct FaseSemaiView: View {
         return dayDuration - progress
     }
 
-    private var daysCompleted: Int {
+    private var totalChecked: Int {
+        let dayZeroDone = checkedDayZero.count
         switch currentDay {
-        case .completed: return 8
-        case .daySeven: return 7
-        case .dayOneToSix(let day): return day
-        case .locked: return lastCompletedDay + 1
-        case .dayZero: return 0
+        case .dayZero:
+            return dayZeroDone
+        case .locked:
+            if lastCompletedDay >= 7 {
+                return dayZeroDone + 6 + checkedDaySeven.count
+            }
+            return dayZeroDone + lastCompletedDay
+        case .dayOneToSix(let day):
+            return dayZeroDone + (day - 1) + checkedDayOneToSix.count
+        case .daySeven:
+            return dayZeroDone + 6 + checkedDaySeven.count
+        case .completed:
+            return 12
         }
     }
 
@@ -48,9 +61,9 @@ struct FaseSemaiView: View {
             currentDay = .dayZero
             return
         }
-        let day = calculatedDay
+        let day = lastCompletedDay
         switch day {
-        case 0: currentDay = .dayZero
+        case -1, 0: currentDay = .dayZero
         case 1...6: currentDay = .dayOneToSix(day)
         case 7: currentDay = .daySeven
         default: currentDay = .completed
@@ -60,7 +73,7 @@ struct FaseSemaiView: View {
     private func startTimerAndLock() {
         let manager = TimerManager(
             title: "Menuju hari berikutnya",
-            duration: timeUntilNextDay
+            duration: dayDuration
         )
         timerManager = manager
         currentDay = .locked
@@ -72,13 +85,18 @@ struct FaseSemaiView: View {
         let nextDay = lastCompletedDay + 1
         lastCompletedDay = nextDay
 
+        if nextDay >= 8 {
+            onComplete?()
+            return
+        }
+
         switch nextDay {
         case 0: currentDay = .dayZero
         case 1...6:
             checkedDayOneToSix = Set<UUID>()
             currentDay = .dayOneToSix(nextDay)
         case 7: currentDay = .daySeven
-        default: currentDay = .completed
+        default: break
         }
     }
 
@@ -96,15 +114,6 @@ struct FaseSemaiView: View {
         VStack(spacing: 0) {
             ScrollView {
                 VStack(spacing: 16) {
-                    HStack {
-                        Spacer()
-
-                        Button("Reset") {
-                            resetPhase()
-                        }
-                        .font(.caption)
-                        .foregroundColor(.red)
-                    }
 
                     Image(.vege)
                         .resizable()
@@ -138,7 +147,7 @@ struct FaseSemaiView: View {
 
                 Spacer()
 
-                Text("\(daysCompleted)/8 selesai")
+                Text("\(totalChecked)/12 selesai")
                     .font(.BodyMediumSemibold)
                     .foregroundColor(Color.NeutralPrimaryBlack)
             }
@@ -151,8 +160,8 @@ struct FaseSemaiView: View {
 
                     RoundedRectangle(cornerRadius: 8)
                         .fill(Color.BrandPrimaryGreen)
-                        .frame(width: geometry.size.width * min(max(Double(daysCompleted) / 8.0, 0), 1), height: 10)
-                        .animation(.easeInOut(duration: 0.3), value: daysCompleted)
+                        .frame(width: geometry.size.width * min(max(Double(totalChecked) / 12.0, 0), 1), height: 10)
+                        .animation(.easeInOut(duration: 0.3), value: totalChecked)
                 }
             }
             .frame(height: 10)
@@ -214,21 +223,22 @@ struct FaseSemaiView: View {
         case .dayZero:
             Button("Mulai Perjalanan!") {
                 startDate = Date().timeIntervalSince1970
-                lastCompletedDay = 0
-                startTimerAndLock()
+                lastCompletedDay = 1
+                currentDay = .dayOneToSix(1)
             }
             .primaryButton(isEnabled: checkedDayZero.count == 4)
 
-        case .dayOneToSix:
-            Button("Selesai") {
-                lastCompletedDay = calculatedDay
+        case .dayOneToSix(let day):
+            Button("Lanjut ke Hari \(dayOrdinals[day + 1])") {
+                lastCompletedDay = day
                 startTimerAndLock()
             }
             .primaryButton(isEnabled: checkedDayOneToSix.count == 1)
 
         case .daySeven:
-            Button("Selesai") {
-                currentDay = .completed
+            Button("Mulai Fase Tumbuh") {
+                lastCompletedDay = 7
+                startTimerAndLock()
             }
             .primaryButton(isEnabled: checkedDaySeven.count == 2)
 

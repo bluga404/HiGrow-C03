@@ -13,19 +13,17 @@ enum PhaseState {
     case locked
 }
 
-struct PhaseCardComponent<Destination: View>: View {
+struct PhaseCardComponent: View {
     let phase: GrowPhase
     let state: PhaseState
     let index: Int
     let isLast: Bool
-    let destination: Destination
 
-    init(phase: GrowPhase, state: PhaseState, index: Int, isLast: Bool = false, @ViewBuilder destination: () -> Destination) {
+    init(phase: GrowPhase, state: PhaseState, index: Int, isLast: Bool = false) {
         self.phase = phase
         self.state = state
         self.index = index
         self.isLast = isLast
-        self.destination = destination()
     }
 
     var body: some View {
@@ -57,7 +55,7 @@ struct PhaseCardComponent<Destination: View>: View {
                 if state == .locked {
                     lockedCard
                 } else {
-                    NavigationLink(destination: destination) {
+                    NavigationLink(value: phase) {
                         activeCard
                     }
                     .buttonStyle(.plain)
@@ -143,15 +141,13 @@ struct PhaseCardComponent<Destination: View>: View {
     }
 }
 
-struct PhaseCardListView<Destination: View>: View {
+struct PhaseCardListView: View {
     let currentPhase: GrowPhase
     let completedPhases: Set<GrowPhase>
-    let destination: (GrowPhase) -> Destination
 
-    init(currentPhase: GrowPhase, completedPhases: Set<GrowPhase>, @ViewBuilder destination: @escaping (GrowPhase) -> Destination) {
+    init(currentPhase: GrowPhase, completedPhases: Set<GrowPhase>) {
         self.currentPhase = currentPhase
         self.completedPhases = completedPhases
-        self.destination = destination
     }
 
     var body: some View {
@@ -162,9 +158,7 @@ struct PhaseCardListView<Destination: View>: View {
                     state: stateFor(phase: phase),
                     index: index + 1,
                     isLast: index == GrowPhase.allCases.count - 1
-                ) {
-                    destination(phase)
-                }
+                )
             }
         }
     }
@@ -185,9 +179,7 @@ struct PhaseCardListView<Destination: View>: View {
         PhaseCardListView(
             currentPhase: .persiapanBenih,
             completedPhases: [.persiapanAlat]
-        ) { phase in
-            Text(phase.displayName)
-        }
+        )
         .padding()
     }
 }

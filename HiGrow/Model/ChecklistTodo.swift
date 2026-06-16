@@ -9,14 +9,14 @@ import Foundation
 
 struct ChecklistData {
     static let persiapanAlat: [checklistTodo] = [
-        checklistTodo(imageName: "leaf.fill", title: "Benih Kangkung", desc: "Benih berkualitas tinggi dengan daya tumbuh di atas 80%"),
-        checklistTodo(imageName: "leaf.fill", title: "Media Tanam", desc: "Rockwool yang dipotong dadu ukuran 2 x 2 cm"),
-        checklistTodo(imageName: "leaf.fill", title: "Wadah Rockwool", desc: "Baki keranjang plastik berlubang kecil untuk sirkulasi air"),
-        checklistTodo(imageName: "leaf.fill", title: "Wadah Air", desc: "Baki plastik tanpa lubang sebagai penampung air di bawah keranjang"),
-        checklistTodo(imageName: "leaf.fill", title: "Wadah Kecil", desc: "Untuk merendam benih kangkung"),
-        checklistTodo(imageName: "leaf.fill", title: "Pinset", desc: "Untuk memindahkan benih kangkung ke lubang tanam rockwool"),
-        checklistTodo(imageName: "leaf.fill", title: "Gergaji Kecil", desc: "Alat untuk membagi rockwool"),
-        checklistTodo(imageName: "leaf.fill", title: "Air Bersih", desc: "Air biasa (bukan nutrisi) dengan pH netral (6.0 - 7.0)")
+        checklistTodo(imageName: "benih", title: "Benih Kangkung", desc: "Benih kangkung"),
+        checklistTodo(imageName: "rockwool", title: "Media Tanam", desc: "Rockwool yang dipotong dadu ukuran 2 x 2 cm"),
+        checklistTodo(imageName: "keranjangJaring", title: "Wadah Rockwool", desc: "Baki keranjang plastik berlubang kecil untuk sirkulasi air"),
+        checklistTodo(imageName: "wadahAir", title: "Wadah Air", desc: "Baki plastik tanpa lubang sebagai penampung air di bawah keranjang"),
+        checklistTodo(imageName: "wadahKecil", title: "Wadah Kecil", desc: "Untuk merendam benih kangkung"),
+        checklistTodo(imageName: "pinset", title: "Pinset", desc: "Untuk memindahkan benih kangkung ke lubang tanam rockwool"),
+        checklistTodo(imageName: "gergajiKecil", title: "Gergaji Kecil", desc: "Alat untuk membagi rockwool"),
+        checklistTodo(imageName: "drop.fill", title: "Air Bersih", desc: "Air biasa (bukan nutrisi) dengan pH netral (6.0 - 7.0)")
     ]
 
     static let persiapanBenih: [checklistTodo] = [

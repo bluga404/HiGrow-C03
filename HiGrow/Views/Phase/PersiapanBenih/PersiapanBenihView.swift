@@ -16,6 +16,8 @@ enum ConfirmationType {
 }
 
 struct PersiapanBenihView: View {
+    var onComplete: (() -> Void)?
+
     @State private var step: PersiapanStep = .rendamPhaseOne
     @State private var checkedRendamSatu = Set<UUID>()
     @State private var checkedRendamDua = Set<UUID>()
@@ -123,6 +125,15 @@ struct PersiapanBenihView: View {
                             advanceFromTimer()
                         }
                     }
+
+                TipCardComponent(
+                    tip: TipCardModel(
+                        title: "Sembari Menunggu",
+                        subtitle: "Yang bisa kamu lakukan",
+                        description: "Bagi rockwool menjadi kotak-kotak kecil berukuran +-2x2 cm sebagai media tanam benih-benih nantinya",
+                        imageName: "rockwool"
+                    )
+                )
             }
         case .rendamPhaseTwo:
             CardRendamPhaseTwo(
@@ -142,6 +153,15 @@ struct PersiapanBenihView: View {
                             advanceFromTimer()
                         }
                     }
+                
+                TipCardComponent(
+                    tip: TipCardModel(
+                        title: "Sembari Menunggu",
+                        subtitle: "Yang bisa kamu lakukan",
+                        description: "Cari tempat yan tidak terkena sinar matahari langsung, tapi masih mendapatkan cahaya matahari (contoh: teras rumah, di dekat jendela, dll)",
+                        imageName: "vege"
+                    )
+                )
             }
         case .tempatGelapPhaseTwo:
             CardTempatGelapPhaseTwo(
@@ -179,10 +199,15 @@ struct PersiapanBenihView: View {
 
         case .tempatGelapPhaseTwo:
             let allChecked = checkedGelapDua.count == 1
-            Button("Selanjutnya") {
-                // TODO: Navigate to FaseSemaiView
+            if allChecked {
+                Button("Selanjutnya") {
+                    onComplete?()
+                }
+                .primaryButton()
+            } else {
+                Button("Selanjutnya") { }
+                    .primaryButton(isEnabled: false)
             }
-            .primaryButton(isEnabled: allChecked)
 
         case .rendamTimer, .tempatGelapTimer, .completed:
             EmptyView()

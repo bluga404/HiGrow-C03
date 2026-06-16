@@ -22,7 +22,21 @@ struct ContentView: View {
     @State private var phase: AppPhase = .splash
 
     var body: some View {
-        Text("Hello")
+        switch phase {
+        case .splash:
+            SplashScreen()
+                .onAppear {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
+                        withAnimation { phase = .onboarding }
+                    }
+                }
+        case .onboarding:
+            StarterView(onComplete: {
+                withAnimation { phase = .home }
+            })
+        case .home:
+            MainView()
+        }
     }
 }
 

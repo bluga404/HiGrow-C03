@@ -1,6 +1,8 @@
 import SwiftUI
 
 struct PersiapanAlatView: View {
+    var onComplete: (() -> Void)?
+
     @State private var checkedItems: Set<UUID> = []
     private var isEnabled: Bool { checkedItems.count == items.count }
 
@@ -25,10 +27,16 @@ struct PersiapanAlatView: View {
                 CardDisplayAlatBahan(items: items, checkedItems: $checkedItems)
 
                 Spacer()
-                
-                Button("Selanjutnya"){
-                   // TODO: Next Phase
-                }.primaryButton(isEnabled: isEnabled)
+
+                if isEnabled {
+                    Button("Selanjutnya") {
+                        onComplete?()
+                    }
+                    .primaryButton()
+                } else {
+                    Button("Selanjutnya") { }
+                        .primaryButton(isEnabled: false)
+                }
             }.padding(.horizontal)
         }
     }
