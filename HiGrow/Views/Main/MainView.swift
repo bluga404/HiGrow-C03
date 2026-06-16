@@ -1,16 +1,27 @@
 import SwiftUI
 
 struct MainView: View {
-    @State private var currentPhase: GrowPhase = .persiapanAlat
-    @State private var completedPhases: Set<GrowPhase> = []
+    @AppStorage("currentPhase") private var currentPhaseRaw: String = GrowPhase.persiapanAlat.rawValue
+    @AppStorage("completedPhases") private var completedPhasesRaw: String = ""
+
+    private var currentPhase: GrowPhase {
+        GrowPhase(rawValue: currentPhaseRaw) ?? .persiapanAlat
+    }
+
+    private var completedPhases: Set<GrowPhase> {
+        Set(completedPhasesRaw.split(separator: ",").compactMap { GrowPhase(rawValue: String($0)) })
+    }
+
     @State private var navPath = NavigationPath()
     @State private var showReminder = false
 
     private func completePhase(_ phase: GrowPhase) {
-        completedPhases.insert(phase)
+        var phases = completedPhases
+        phases.insert(phase)
+        completedPhasesRaw = phases.map(\.rawValue).joined(separator: ",")
         if let index = GrowPhase.allCases.firstIndex(of: phase),
            index + 1 < GrowPhase.allCases.count {
-            currentPhase = GrowPhase.allCases[index + 1]
+            currentPhaseRaw = GrowPhase.allCases[index + 1].rawValue
         }
         navPath = NavigationPath()
     }
@@ -85,8 +96,8 @@ struct MainView: View {
                     FaseRimbunView(onComplete: { completePhase(.faseRimbun) })
                 case .fasePanen:
                     FasePanenView(onComplete: {
-                        completedPhases = []
-                        currentPhase = .persiapanAlat
+                        completedPhasesRaw = ""
+                        currentPhaseRaw = GrowPhase.persiapanAlat.rawValue
                         navPath = NavigationPath()
                     })
                 }
