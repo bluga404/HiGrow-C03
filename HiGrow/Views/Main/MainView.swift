@@ -4,6 +4,7 @@ struct MainView: View {
     @State private var currentPhase: GrowPhase = .persiapanAlat
     @State private var completedPhases: Set<GrowPhase> = []
     @State private var navPath = NavigationPath()
+    @State private var showReminder = false
 
     private func completePhase(_ phase: GrowPhase) {
         completedPhases.insert(phase)
@@ -18,10 +19,11 @@ struct MainView: View {
         NavigationStack(path: $navPath) {
             ZStack {
                 VStack(spacing: 0) {
-                    
+
                     HStack {
                         Spacer()
                         Button {
+                            showReminder = true
                         } label: {
                             Image(systemName: "bell")
                                 .font(.system(size: 24))
@@ -35,19 +37,30 @@ struct MainView: View {
 
                     VStack(alignment: .leading, spacing: 4) {
                         HStack {
-                            Text("Fase Persiapan")
+                            Text(currentPhase.displayName)
                                 .foregroundStyle(Color.BrandPrimaryGreen)
                                 .font(.DisplayLarge)
                             Spacer()
                         }
                         HStack {
-                            Text("Ayo kerjakan task di fase saat ini!")
+                            Text("Ayo kerjakan task di fase ini!")
                                 .foregroundStyle(Color.NeutralDisabledText)
                                 .font(.BodyMedium)
                         }
                     }
                     .padding(.horizontal)
-                    .padding(.bottom, 15)
+                    .padding(.bottom, 12)
+
+                    VStack(alignment: .leading) {
+                        HStack {
+                            Text("Fase Tanam")
+                                .foregroundStyle(Color.NeutralPrimaryBlack)
+                                .font(.BodyLargeBold)
+                            Spacer()
+                        }
+                    }
+                    .padding(.horizontal)
+                    .padding(.bottom, 12)
 
                     ScrollView {
                         PhaseCardListView(
@@ -77,6 +90,12 @@ struct MainView: View {
                         navPath = NavigationPath()
                     })
                 }
+            }
+            .sheet(isPresented: $showReminder) {
+                ReminderModal(
+                    title: "Atur Pengingat",
+                    isPresented: $showReminder
+                )
             }
         }
     }
