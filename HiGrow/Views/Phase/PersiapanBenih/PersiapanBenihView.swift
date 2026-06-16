@@ -26,6 +26,11 @@ struct PersiapanBenihView: View {
     @State private var activeConfirmation: ConfirmationType?
     @State private var timerManager: TimerManager?
 
+    private var rendamSatuIds: Set<UUID> { Set(ChecklistData.persiapanBenih[0...2].map { $0.id }) }
+    private var rendamDuaIds: Set<UUID> { Set(ChecklistData.persiapanBenih[3..<4].map { $0.id }) }
+    private var gelapSatuIds: Set<UUID> { Set(ChecklistData.persiapanBenih[4...7].map { $0.id }) }
+    private var gelapDuaIds: Set<UUID> { Set(ChecklistData.persiapanBenih[8..<9].map { $0.id }) }
+
     // Short durations for dev/testing. Change to 3600 / 86400 for production.
     private let rendamDuration: TimeInterval = 10
     private let tempatGelapDuration: TimeInterval = 10
@@ -107,6 +112,12 @@ struct PersiapanBenihView: View {
             confirmationOverlay
         }
         .animation(.easeInOut, value: step)
+        .onAppear {
+            checkedRendamSatu = checkedRendamSatu.intersection(rendamSatuIds)
+            checkedRendamDua = checkedRendamDua.intersection(rendamDuaIds)
+            checkedGelapSatu = checkedGelapSatu.intersection(gelapSatuIds)
+            checkedGelapDua = checkedGelapDua.intersection(gelapDuaIds)
+        }
     }
 
     @ViewBuilder
@@ -177,28 +188,28 @@ struct PersiapanBenihView: View {
     private var bottomButton: some View {
         switch step {
         case .rendamPhaseOne:
-            let allChecked = checkedRendamSatu.count == 3
+            let allChecked = ChecklistData.persiapanBenih[0...2].allSatisfy { checkedRendamSatu.contains($0.id) }
             Button("Mulai Rendam") {
                 activeConfirmation = .rendam
             }
             .primaryButton(isEnabled: allChecked)
 
         case .rendamPhaseTwo:
-            let allChecked = checkedRendamDua.count == 1
+            let allChecked = ChecklistData.persiapanBenih[3..<4].allSatisfy { checkedRendamDua.contains($0.id) }
             Button("Selanjutnya") {
                 step = .tempatGelapPhaseOne
             }
             .primaryButton(isEnabled: allChecked)
 
         case .tempatGelapPhaseOne:
-            let allChecked = checkedGelapSatu.count == 4
+            let allChecked = ChecklistData.persiapanBenih[4...7].allSatisfy { checkedGelapSatu.contains($0.id) }
             Button("Mulai Timer") {
                 activeConfirmation = .tempatGelap
             }
             .primaryButton(isEnabled: allChecked)
 
         case .tempatGelapPhaseTwo:
-            let allChecked = checkedGelapDua.count == 1
+            let allChecked = ChecklistData.persiapanBenih[8..<9].allSatisfy { checkedGelapDua.contains($0.id) }
             if allChecked {
                 Button("Selanjutnya") {
                     onComplete?()

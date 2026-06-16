@@ -20,6 +20,10 @@ struct FaseSemaiView: View {
     @PersistedSet("semai_checkedDaySeven") var checkedDaySeven = Set<UUID>()
     @State private var timerManager: TimerManager?
 
+    private var dayZeroIds: Set<UUID> { Set(ChecklistData.faseSemai[0...3].map { $0.id }) }
+    private var dayOneToSixIds: Set<UUID> { Set(ChecklistData.faseSemai[4..<5].map { $0.id }) }
+    private var daySevenIds: Set<UUID> { Set(ChecklistData.faseSemai[4...5].map { $0.id }) }
+
     private let dayOrdinals = ["", "Pertama", "Kedua", "Ketiga", "Keempat", "Kelima", "Keenam", "Ketujuh"]
 
     private let dayDuration: TimeInterval = 5
@@ -134,6 +138,9 @@ struct FaseSemaiView: View {
         }
         .onAppear {
             restoreState()
+            checkedDayZero = checkedDayZero.intersection(dayZeroIds)
+            checkedDayOneToSix = checkedDayOneToSix.intersection(dayOneToSixIds)
+            checkedDaySeven = checkedDaySeven.intersection(daySevenIds)
         }
         .animation(.easeInOut, value: currentDay)
     }
@@ -226,21 +233,21 @@ struct FaseSemaiView: View {
                 lastCompletedDay = 1
                 currentDay = .dayOneToSix(1)
             }
-            .primaryButton(isEnabled: checkedDayZero.count == 4)
+            .primaryButton(isEnabled: ChecklistData.faseSemai[0...3].allSatisfy { checkedDayZero.contains($0.id) })
 
         case .dayOneToSix(let day):
             Button("Lanjut ke Hari \(dayOrdinals[day + 1])") {
                 lastCompletedDay = day
                 startTimerAndLock()
             }
-            .primaryButton(isEnabled: checkedDayOneToSix.count == 1)
+            .primaryButton(isEnabled: ChecklistData.faseSemai[4..<5].allSatisfy { checkedDayOneToSix.contains($0.id) })
 
         case .daySeven:
             Button("Mulai Fase Tumbuh") {
                 lastCompletedDay = 7
                 startTimerAndLock()
             }
-            .primaryButton(isEnabled: checkedDaySeven.count == 2)
+            .primaryButton(isEnabled: ChecklistData.faseSemai[4...5].allSatisfy { checkedDaySeven.contains($0.id) })
 
         case .locked, .completed:
             EmptyView()

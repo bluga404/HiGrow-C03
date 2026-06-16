@@ -18,6 +18,9 @@ struct FaseRimbunView: View {
     @PersistedSet("rimbun_checkedDaily") var checkedDaily = Set<UUID>()
     @State private var timerManager: TimerManager?
 
+    private var dayZeroIds: Set<UUID> { Set(ChecklistData.faseRimbun[0...2].map { $0.id }) }
+    private var dailyIds: Set<UUID> { Set(ChecklistData.faseRimbun[3...4].map { $0.id }) }
+
     private let dayOrdinals = ["", "Pertama", "Kedua", "Ketiga", "Keempat", "Kelima", "Keenam", "Ketujuh", "Kedelapan", "Kesembilan", "Kesepuluh", "Kesebelas", "Kedua Belas", "Ketiga Belas", "Keempat Belas", "Kelima Belas", "Keenam Belas", "Ketujuh Belas", "Kedelapan Belas", "Kesembilan Belas", "Kedua Puluh", "Kedua Puluh Satu"]
 
     private let dayDuration: TimeInterval = 5
@@ -99,6 +102,8 @@ struct FaseRimbunView: View {
         }
         .onAppear {
             restoreState()
+            checkedDayZero = checkedDayZero.intersection(dayZeroIds)
+            checkedDaily = checkedDaily.intersection(dailyIds)
         }
         .animation(.easeInOut, value: currentDay)
     }
@@ -183,11 +188,11 @@ struct FaseRimbunView: View {
                 lastCompletedDay = 1
                 currentDay = .daily(1)
             }
-            .primaryButton(isEnabled: checkedDayZero.count == 3)
+            .primaryButton(isEnabled: ChecklistData.faseRimbun[0...2].allSatisfy { checkedDayZero.contains($0.id) })
 
         case .daily(let day):
             if day == 6 {
-                let allChecked = checkedDaily.count == 2
+                let allChecked = ChecklistData.faseRimbun[3...4].allSatisfy { checkedDaily.contains($0.id) }
                 if allChecked {
                     Button("Mulai Fase Panen") {
                         onComplete?()
@@ -202,7 +207,7 @@ struct FaseRimbunView: View {
                     lastCompletedDay = day
                     startTimerAndLock()
                 }
-                .primaryButton(isEnabled: checkedDaily.count == 2)
+                .primaryButton(isEnabled: ChecklistData.faseRimbun[3...4].allSatisfy { checkedDaily.contains($0.id) })
             }
 
         case .locked, .completed:

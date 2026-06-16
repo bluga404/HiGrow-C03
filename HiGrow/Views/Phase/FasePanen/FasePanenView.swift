@@ -26,6 +26,9 @@ struct FasePanenView: View {
     @State private var currentDay: PanenDay = .dayZero
     @State private var timerManager: TimerManager?
 
+    private var dayZeroIds: Set<UUID> { Set(ChecklistData.fasePanen[0...2].map { $0.id }) }
+    private var dailyIds: Set<UUID> { Set(ChecklistData.fasePanen[3...4].map { $0.id }) }
+
     private let dayOrdinals = ["", "Pertama", "Kedua", "Ketiga", "Keempat", "Kelima", "Keenam", "Ketujuh", "Kedelapan", "Kesembilan", "Kesepuluh", "Kesebelas", "Kedua Belas", "Ketiga Belas", "Keempat Belas", "Kelima Belas", "Keenam Belas", "Ketujuh Belas", "Kedelapan Belas", "Kesembilan Belas", "Kedua Puluh", "Kedua Puluh Satu", "Kedua Puluh Dua", "Kedua Puluh Tiga", "Kedua Puluh Empat", "Kedua Puluh Lima", "Kedua Puluh Enam", "Kedua Puluh Tujuh", "Kedua Puluh Delapan"]
 
     private let dayDuration: TimeInterval = 5
@@ -143,6 +146,8 @@ struct FasePanenView: View {
         }
         .onAppear {
             restoreState()
+            checkedDayZero = checkedDayZero.intersection(dayZeroIds)
+            checkedDaily = checkedDaily.intersection(dailyIds)
         }
         .animation(.easeInOut, value: currentDay)
     }
@@ -251,7 +256,7 @@ struct FasePanenView: View {
                 lastCompletedDay = 1
                 currentDay = .daily(1)
             }
-            .primaryButton(isEnabled: checkedDayZero.count == 3)
+            .primaryButton(isEnabled: ChecklistData.fasePanen[0...2].allSatisfy { checkedDayZero.contains($0.id) })
 
         case .daily(let day):
             if day == 6 {
@@ -270,7 +275,7 @@ struct FasePanenView: View {
                         lastCompletedDay = day
                         startTimerAndLock()
                     }
-                    .primaryButton(isEnabled: checkedDaily.count == 2)
+                    .primaryButton(isEnabled: ChecklistData.fasePanen[3...4].allSatisfy { checkedDaily.contains($0.id) })
                 }
             }
 

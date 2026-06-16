@@ -4,14 +4,16 @@ struct PersiapanAlatView: View {
     var onComplete: (() -> Void)?
 
     @PersistedSet("persiapanAlat_checkedItems") var checkedItems: Set<UUID> = []
-    private var isEnabled: Bool { checkedItems.count == items.count }
-
-    private var progress: PhaseProgress {
-        PhaseProgress(phase: .persiapanAlat, checkedItems: checkedItems)
-    }
 
     private var items: [checklistTodo] {
         GrowPhase.persiapanAlat.checklistItems
+    }
+
+    private var currentIds: Set<UUID> { Set(items.map { $0.id }) }
+    private var isEnabled: Bool { items.allSatisfy { checkedItems.contains($0.id) } }
+
+    private var progress: PhaseProgress {
+        PhaseProgress(phase: .persiapanAlat, checkedItems: checkedItems.intersection(currentIds))
     }
 
     var body: some View {
@@ -38,6 +40,9 @@ struct PersiapanAlatView: View {
                         .primaryButton(isEnabled: false)
                 }
             }.padding(.horizontal)
+        }
+        .onAppear {
+            checkedItems = checkedItems.intersection(currentIds)
         }
     }
 }
