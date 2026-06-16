@@ -21,7 +21,6 @@ enum DetailScreen: Hashable {
 struct ContentView: View {
     @AppStorage("hasStarted") private var hasStarted = false
     @State private var phase: AppPhase = .splash
-    @AppStorage("hasSeenOnboarding") private var hasSeenOnboarding = false
 
     var body: some View {
         if hasStarted {
@@ -36,10 +35,12 @@ struct ContentView: View {
                         }
                     }
             case .onboarding:
-                StarterView(onComplete: {
-                    hasStarted = true
-                    withAnimation { phase = .home }
-                })
+                OnBoardingView(phase: $phase)
+                    .onChange(of: phase) { _, newPhase in
+                        if newPhase == .home {
+                            hasStarted = true
+                        }
+                    }
             case .home:
                 MainView()
             }
