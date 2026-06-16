@@ -57,9 +57,10 @@ struct ChecklistData {
     ]
 
     static let fasePanen: [checklistTodo] = [
-        checklistTodo(desc: "Alat tajam dan bersih untuk memotong kangkung di atas akar (sisakan 2 cm)"),
-        checklistTodo(desc: "Wadah bersih untuk menampung hasil panen kangkung segar"),
-        checklistTodo(desc: "Kangkung berumur 21-25 hari setelah semai dengan tinggi optimal"),
+        checklistTodo(desc: "Siapkan air nutrisi tahapan pertama dengan takaran 1.200 PPM; 1.200 PPM = 1 liter air + 7,2 (7) ml AB Mix, dengan toleransi 50 PPM"),
+        checklistTodo(desc: "Ganti air yang ada di wadah plastik dengan air nutrisi tersebut"),
+        checklistTodo(desc: "Perhatikan ketersediaan air"),
+        checklistTodo(desc: "Ketepatan nutrisi tetap di 1.200 ppm"),
         checklistTodo(desc: "Wadah bersih untuk menampung hasil panen kangkung segar"),
         checklistTodo(desc: "Kangkung berumur 21-25 hari setelah semai dengan tinggi optimal")
     ]

@@ -1,5 +1,12 @@
 import SwiftUI
 
+enum PanenDay: Equatable {
+    case dayZero
+    case locked
+    case daily(Int)
+    case completed
+}
+
 struct FasePanenView: View {
     var onComplete: (() -> Void)?
 
@@ -9,6 +16,36 @@ struct FasePanenView: View {
     @AppStorage("tumbuhLastCompletedDay") private var tumbuhLastDay: Int = -1
     @AppStorage("rimbunStartDate") private var rimbunStartDate: Double = 0
     @AppStorage("rimbunLastCompletedDay") private var rimbunLastDay: Int = -1
+
+    @AppStorage("panenStartDate") private var startDate: Double = 0
+    @AppStorage("panenLastCompletedDay") private var lastCompletedDay: Int = -1
+
+    @PersistedSet("panen_checkedDayZero") var checkedDayZero = Set<UUID>()
+    @PersistedSet("panen_checkedDaily") var checkedDaily = Set<UUID>()
+
+    @State private var currentDay: PanenDay = .dayZero
+    @State private var timerManager: TimerManager?
+
+    private let dayOrdinals = ["", "Pertama", "Kedua", "Ketiga", "Keempat", "Kelima", "Keenam", "Ketujuh", "Kedelapan", "Kesembilan", "Kesepuluh", "Kesebelas", "Kedua Belas", "Ketiga Belas", "Keempat Belas", "Kelima Belas", "Keenam Belas", "Ketujuh Belas", "Kedelapan Belas", "Kesembilan Belas", "Kedua Puluh", "Kedua Puluh Satu", "Kedua Puluh Dua", "Kedua Puluh Tiga", "Kedua Puluh Empat", "Kedua Puluh Lima", "Kedua Puluh Enam", "Kedua Puluh Tujuh", "Kedua Puluh Delapan"]
+
+    private let dayDuration: TimeInterval = 5
+
+    private var totalChecked: Int {
+        let dayZeroDone = checkedDayZero.count
+        switch currentDay {
+        case .dayZero:
+            return dayZeroDone
+        case .locked:
+            if lastCompletedDay >= 6 {
+                return dayZeroDone + 6 * 2 + checkedDaily.count
+            }
+            return dayZeroDone + lastCompletedDay * 2
+        case .daily(let day):
+            return dayZeroDone + (day - 1) * 2 + checkedDaily.count
+        case .completed:
+            return 15
+        }
+    }
 
     private var totalDays: Int {
         guard semaiStartDate > 0 else { return 0 }
@@ -23,53 +60,259 @@ struct FasePanenView: View {
         return formatter.string(from: Date())
     }
 
+    private func restoreState() {
+        guard startDate > 0 else {
+            currentDay = .dayZero
+            return
+        }
+        let day = lastCompletedDay
+        switch day {
+        case -1, 0: currentDay = .dayZero
+        case 1...6: currentDay = .daily(day)
+        default: currentDay = .completed
+        }
+    }
+
+    private func startTimerAndLock() {
+        let manager = TimerManager(
+            title: "Menuju hari berikutnya",
+            duration: dayDuration
+        )
+        timerManager = manager
+        currentDay = .locked
+        manager.start()
+    }
+
+    private func advanceToNextDay() {
+        timerManager = nil
+        let nextDay = lastCompletedDay + 1
+        lastCompletedDay = nextDay
+
+        switch nextDay {
+        case 0: currentDay = .dayZero
+        case 1...6:
+            checkedDaily = Set<UUID>()
+            currentDay = .daily(nextDay)
+        default: break
+        }
+    }
+
+    private func clearPersistedSet(_ key: String) {
+        UserDefaults.standard.removeObject(forKey: key)
+    }
+
+    private func resetAllPhases() {
+        startDate = 0
+        lastCompletedDay = -1
+        semaiStartDate = 0
+        semaiLastDay = -1
+        tumbuhStartDate = 0
+        tumbuhLastDay = -1
+        rimbunStartDate = 0
+        rimbunLastDay = -1
+
+        clearPersistedSet("persiapanAlat_checkedItems")
+        clearPersistedSet("persiapanBenih_checkedRendamSatu")
+        clearPersistedSet("persiapanBenih_checkedRendamDua")
+        clearPersistedSet("persiapanBenih_checkedGelapSatu")
+        clearPersistedSet("persiapanBenih_checkedGelapDua")
+        clearPersistedSet("semai_checkedDayZero")
+        clearPersistedSet("semai_checkedDayOneToSix")
+        clearPersistedSet("semai_checkedDaySeven")
+        clearPersistedSet("tumbuh_checkedDayZero")
+        clearPersistedSet("tumbuh_checkedDaily")
+        clearPersistedSet("rimbun_checkedDayZero")
+        clearPersistedSet("rimbun_checkedDaily")
+        clearPersistedSet("panen_checkedDayZero")
+        clearPersistedSet("panen_checkedDaily")
+    }
+
     var body: some View {
         VStack(spacing: 0) {
             ScrollView {
+                VStack(spacing: 16) {
+                    phaseContent
+                }
+                .padding(.horizontal)
+            }
+
+            bottomButton
+                .padding(.horizontal)
+                .padding(.vertical, 16)
+                .background(Color(.systemBackground))
+        }
+        .onAppear {
+            restoreState()
+        }
+        .animation(.easeInOut, value: currentDay)
+    }
+
+    @ViewBuilder
+    private var phaseContent: some View {
+        switch currentDay {
+        case .dayZero:
+            Image(.panen)
+                .resizable()
+                .scaledToFit()
+                .frame(height: 240)
+
+            dayProgressView
+
+            PanenDayTwentyTwo(
+                items: Array(ChecklistData.fasePanen[0...2]),
+                checkedItems: $checkedDayZero
+            )
+
+        case .locked:
+            if let manager = timerManager {
                 VStack(spacing: 16) {
                     Image(.panen)
                         .resizable()
                         .scaledToFit()
                         .frame(height: 240)
 
-                    Text("Panen Berhasil!")
-                        .font(.DisplayLarge)
+                    Text("Menunggu hari berikutnya...")
+                        .font(.headline)
                         .foregroundColor(Color.NeutralPrimaryBlack)
 
-                    Text("Tanamanmu sudah dipanen nikmati hasil kebunmu!")
-                        .font(.BodyMedium)
-                        .foregroundColor(Color.NeutralDisabledText)
-                        .multilineTextAlignment(.center)
-
-                    VStack(alignment: .leading, spacing: 0) {
-                        Text("Ringkasan Panen")
-                            .font(.BodyLargeBold)
-                            .foregroundColor(Color.NeutralPrimaryBlack)
-                            .padding(.bottom, 12)
-
-                        VStack(spacing: 0) {
-                            summaryRow(label: "Total Hari Tanam", value: "\(totalDays) Hari")
-
-                            Divider()
-                                .background(Color.gray.opacity(0.2))
-                                .padding(.horizontal, 16)
-
-                            summaryRow(label: "Tanggal Panen", value: harvestDate)
+                    TimerComponent(manager: manager)
+                        .onReceive(manager.$timer) { timer in
+                            if !timer.isRunning && timer.remainingTime == 0 {
+                                advanceToNextDay()
+                            }
                         }
-                        .cardDisplay()
-                    }
                 }
-                .padding(.horizontal)
+                .padding()
             }
 
+        case .daily:
+            Image(.panen)
+                .resizable()
+                .scaledToFit()
+                .frame(height: 240)
+
+            dayProgressView
+
+            PanenDayTwentyThreeToTwentyEight(
+                items: Array(ChecklistData.fasePanen[3...4]),
+                checkedItems: $checkedDaily
+            )
+            
+            TipCardComponent(
+                tip: TipCardModel(
+                    title: "Waktu Panen",
+                    subtitle: "Kamu Bisa Memanen Mulai Hari Ini",
+                    description: "Pada fase ini, kangkung sudah dapat dipanen, namun jika ingin dipanen pada hari ke 28 tidak masalah",
+                    imageName: "panen"
+                )
+            )
+
+        case .completed:
+            Image(.panen)
+                .resizable()
+                .scaledToFit()
+                .frame(height: 240)
+
+            Text("Panen Berhasil!")
+                .font(.DisplayLarge)
+                .foregroundColor(Color.NeutralPrimaryBlack)
+
+            Text("Tanamanmu sudah dipanen nikmati hasil kebunmu!")
+                .font(.BodyMedium)
+                .foregroundColor(Color.NeutralDisabledText)
+                .multilineTextAlignment(.center)
+
+            VStack(alignment: .leading, spacing: 0) {
+                Text("Ringkasan Panen")
+                    .font(.BodyLargeBold)
+                    .foregroundColor(Color.NeutralPrimaryBlack)
+                    .padding(.bottom, 12)
+
+                VStack(spacing: 0) {
+                    summaryRow(label: "Total Hari Tanam", value: "\(totalDays) Hari")
+
+                    Divider()
+                        .background(Color.gray.opacity(0.2))
+                        .padding(.horizontal, 16)
+
+                    summaryRow(label: "Tanggal Panen", value: harvestDate)
+                }
+                .cardDisplay()
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var bottomButton: some View {
+        switch currentDay {
+        case .dayZero:
+            Button("Lanjut ke Hari \(dayOrdinals[23])") {
+                startDate = Date().timeIntervalSince1970
+                lastCompletedDay = 1
+                currentDay = .daily(1)
+            }
+            .primaryButton(isEnabled: checkedDayZero.count == 3)
+
+        case .daily(let day):
+            if day == 6 {
+                Button("Mulai Panen") {
+                    currentDay = .completed
+                }
+                .acceptButton()
+            } else {
+                VStack(spacing: 8) {
+                    Button("Mulai Panen") {
+                        currentDay = .completed
+                    }
+                    .acceptButton()
+
+                    Button("Lanjut ke Hari \(dayOrdinals[day + 22])") {
+                        lastCompletedDay = day
+                        startTimerAndLock()
+                    }
+                    .primaryButton(isEnabled: checkedDaily.count == 2)
+                }
+            }
+
+        case .locked:
+            EmptyView()
+
+        case .completed:
             Button("Mulai Siklus Baru") {
                 resetAllPhases()
                 onComplete?()
             }
             .acceptButton()
-            .padding(.horizontal)
-            .padding(.vertical, 16)
-            .background(Color(.systemBackground))
+        }
+    }
+
+    private var dayProgressView: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack {
+                Text("Fase Panen")
+                    .font(.BodyMediumSemibold)
+                    .foregroundColor(Color.NeutralPrimaryBlack)
+
+                Spacer()
+
+                Text("\(totalChecked)/15 selesai")
+                    .font(.BodyMediumSemibold)
+                    .foregroundColor(Color.NeutralPrimaryBlack)
+            }
+
+            GeometryReader { geometry in
+                ZStack(alignment: .leading) {
+                    RoundedRectangle(cornerRadius: 8)
+                        .fill(Color.NeutralDisabledBackground)
+                        .frame(height: 10)
+
+                    RoundedRectangle(cornerRadius: 8)
+                        .fill(Color.BrandPrimaryGreen)
+                        .frame(width: geometry.size.width * min(max(Double(totalChecked) / 15.0, 0), 1), height: 10)
+                        .animation(.easeInOut(duration: 0.3), value: totalChecked)
+                }
+            }
+            .frame(height: 10)
         }
     }
 
@@ -87,15 +330,6 @@ struct FasePanenView: View {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 14)
-    }
-
-    private func resetAllPhases() {
-        semaiStartDate = 0
-        semaiLastDay = -1
-        tumbuhStartDate = 0
-        tumbuhLastDay = -1
-        rimbunStartDate = 0
-        rimbunLastDay = -1
     }
 }
 

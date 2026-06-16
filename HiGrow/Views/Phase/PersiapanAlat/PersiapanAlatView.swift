@@ -3,7 +3,7 @@ import SwiftUI
 struct PersiapanAlatView: View {
     var onComplete: (() -> Void)?
 
-    @State private var checkedItems: Set<UUID> = []
+    @PersistedSet("persiapanAlat_checkedItems") var checkedItems: Set<UUID> = []
     private var isEnabled: Bool { checkedItems.count == items.count }
 
     private var progress: PhaseProgress {

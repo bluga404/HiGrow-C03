@@ -19,10 +19,10 @@ struct PersiapanBenihView: View {
     var onComplete: (() -> Void)?
 
     @State private var step: PersiapanStep = .rendamPhaseOne
-    @State private var checkedRendamSatu = Set<UUID>()
-    @State private var checkedRendamDua = Set<UUID>()
-    @State private var checkedGelapSatu = Set<UUID>()
-    @State private var checkedGelapDua = Set<UUID>()
+    @PersistedSet("persiapanBenih_checkedRendamSatu") var checkedRendamSatu = Set<UUID>()
+    @PersistedSet("persiapanBenih_checkedRendamDua") var checkedRendamDua = Set<UUID>()
+    @PersistedSet("persiapanBenih_checkedGelapSatu") var checkedGelapSatu = Set<UUID>()
+    @PersistedSet("persiapanBenih_checkedGelapDua") var checkedGelapDua = Set<UUID>()
     @State private var activeConfirmation: ConfirmationType?
     @State private var timerManager: TimerManager?
 

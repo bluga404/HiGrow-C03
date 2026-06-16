@@ -14,8 +14,8 @@ struct FaseRimbunView: View {
     @AppStorage("rimbunLastCompletedDay") private var lastCompletedDay: Int = -1
 
     @State private var currentDay: RimbunDay = .dayZero
-    @State private var checkedDayZero = Set<UUID>()
-    @State private var checkedDaily = Set<UUID>()
+    @PersistedSet("rimbun_checkedDayZero") var checkedDayZero = Set<UUID>()
+    @PersistedSet("rimbun_checkedDaily") var checkedDaily = Set<UUID>()
     @State private var timerManager: TimerManager?
 
     private let dayOrdinals = ["", "Pertama", "Kedua", "Ketiga", "Keempat", "Kelima", "Keenam", "Ketujuh", "Kedelapan", "Kesembilan", "Kesepuluh", "Kesebelas", "Kedua Belas", "Ketiga Belas", "Keempat Belas", "Kelima Belas", "Keenam Belas", "Ketujuh Belas", "Kedelapan Belas", "Kesembilan Belas", "Kedua Puluh", "Kedua Puluh Satu"]

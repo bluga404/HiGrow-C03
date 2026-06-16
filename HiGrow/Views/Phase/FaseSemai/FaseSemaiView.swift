@@ -15,9 +15,9 @@ struct FaseSemaiView: View {
     @AppStorage("semaiLastCompletedDay") private var lastCompletedDay: Int = -1
 
     @State private var currentDay: SemaiDay = .dayZero
-    @State private var checkedDayZero = Set<UUID>()
-    @State private var checkedDayOneToSix = Set<UUID>()
-    @State private var checkedDaySeven = Set<UUID>()
+    @PersistedSet("semai_checkedDayZero") var checkedDayZero = Set<UUID>()
+    @PersistedSet("semai_checkedDayOneToSix") var checkedDayOneToSix = Set<UUID>()
+    @PersistedSet("semai_checkedDaySeven") var checkedDaySeven = Set<UUID>()
     @State private var timerManager: TimerManager?
 
     private let dayOrdinals = ["", "Pertama", "Kedua", "Ketiga", "Keempat", "Kelima", "Keenam", "Ketujuh"]
