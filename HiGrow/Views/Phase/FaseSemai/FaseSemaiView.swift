@@ -15,6 +15,7 @@ struct FaseSemaiView: View {
     @AppStorage("semaiLastCompletedDay") private var lastCompletedDay: Int = -1
 
     @State private var currentDay: SemaiDay = .dayZero
+    @State private var showReminder = false
     @PersistedSet("semai_checkedDayZero") var checkedDayZero = Set<UUID>()
     @PersistedSet("semai_checkedDayOneToSix") var checkedDayOneToSix = Set<UUID>()
     @PersistedSet("semai_checkedDaySeven") var checkedDaySeven = Set<UUID>()
@@ -27,6 +28,12 @@ struct FaseSemaiView: View {
     private let dayOrdinals = ["", "Pertama", "Kedua", "Ketiga", "Keempat", "Kelima", "Keenam", "Ketujuh"]
 
     private let dayDuration: TimeInterval = 5
+
+    private var dayNumber: Int {
+        guard startDate > 0 else { return 1 }
+        let elapsed = Date().timeIntervalSince1970 - startDate
+        return Int(elapsed / 86400) + 1
+    }
 
     private var calculatedDay: Int {
         guard startDate > 0 else { return 0 }
@@ -118,6 +125,21 @@ struct FaseSemaiView: View {
         VStack(spacing: 0) {
             ScrollView {
                 VStack(spacing: 16) {
+                    HStack {
+                        Text("Hari ke - \(dayNumber)")
+                            .font(.BodyLarge)
+                            .foregroundColor(Color.NeutralPrimaryBlack)
+
+                        Spacer()
+
+                        Button {
+                            showReminder = true
+                        } label: {
+                            Image(systemName: "bell")
+                                .font(.system(size: 24))
+                                .foregroundColor(.NeutralPrimaryBlack)
+                        }
+                    }
 
                     Image(.mascotHiGrowSemai)
                         .resizable()
@@ -143,6 +165,12 @@ struct FaseSemaiView: View {
             checkedDaySeven = checkedDaySeven.intersection(daySevenIds)
         }
         .animation(.easeInOut, value: currentDay)
+        .sheet(isPresented: $showReminder) {
+            ReminderModal(
+                title: "Atur Pengingat",
+                isPresented: $showReminder
+            )
+        }
     }
 
     private var dayProgressView: some View {

@@ -10,10 +10,12 @@ enum TumbuhDay: Equatable {
 struct FaseTumbuhView: View {
     var onComplete: (() -> Void)?
 
+    @AppStorage("semaiStartDate") private var semaiStartDate: Double = 0
     @AppStorage("tumbuhStartDate") private var startDate: Double = 0
     @AppStorage("tumbuhLastCompletedDay") private var lastCompletedDay: Int = -1
 
     @State private var currentDay: TumbuhDay = .dayZero
+    @State private var showReminder = false
     @PersistedSet("tumbuh_checkedDayZero") var checkedDayZero = Set<UUID>()
     @PersistedSet("tumbuh_checkedDaily") var checkedDaily = Set<UUID>()
     @State private var timerManager: TimerManager?
@@ -24,6 +26,12 @@ struct FaseTumbuhView: View {
     private let dayOrdinals = ["", "Pertama", "Kedua", "Ketiga", "Keempat", "Kelima", "Keenam", "Ketujuh", "Kedelapan", "Kesembilan", "Kesepuluh", "Kesebelas", "Kedua Belas", "Ketiga Belas", "Keempat Belas"]
 
     private let dayDuration: TimeInterval = 5
+
+    private var dayNumber: Int {
+        guard semaiStartDate > 0 else { return 1 }
+        let elapsed = Date().timeIntervalSince1970 - semaiStartDate
+        return Int(elapsed / 86400) + 1
+    }
 
     private var totalChecked: Int {
         let dayZeroDone = checkedDayZero.count
@@ -84,6 +92,22 @@ struct FaseTumbuhView: View {
         VStack(spacing: 0) {
             ScrollView {
                 VStack(spacing: 16) {
+                    HStack {
+                        Text("Hari ke - \(dayNumber)")
+                            .font(.BodyLarge)
+                            .foregroundColor(Color.NeutralPrimaryBlack)
+
+                        Spacer()
+
+                        Button {
+                            showReminder = true
+                        } label: {
+                            Image(systemName: "bell")
+                                .font(.system(size: 24))
+                                .foregroundColor(.NeutralPrimaryBlack)
+                        }
+                    }
+
                     Image(.mascotHiGrowTumbuh)
                         .resizable()
                         .scaledToFit()
@@ -107,6 +131,12 @@ struct FaseTumbuhView: View {
             checkedDaily = checkedDaily.intersection(dailyIds)
         }
         .animation(.easeInOut, value: currentDay)
+        .sheet(isPresented: $showReminder) {
+            ReminderModal(
+                title: "Atur Pengingat",
+                isPresented: $showReminder
+            )
+        }
     }
 
     private var dayProgressView: some View {
