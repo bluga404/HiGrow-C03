@@ -127,7 +127,7 @@ struct FaseSemaiView: View {
                 VStack(spacing: 16) {
                     HStack {
                         Text("Hari ke - \(dayNumber)")
-                            .font(.BodyLargeBold)
+                            .font(.BodyLarge)
                             .foregroundColor(Color.NeutralPrimaryBlack)
 
                         Spacer()
