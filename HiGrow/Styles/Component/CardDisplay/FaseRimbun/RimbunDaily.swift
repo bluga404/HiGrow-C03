@@ -52,6 +52,8 @@ struct RimbunDailyRow: View {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 14)
+        .contentShape(Rectangle())
+        .onTapGesture { onToggle() }
     }
 }
 
