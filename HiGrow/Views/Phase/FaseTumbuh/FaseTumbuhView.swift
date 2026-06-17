@@ -110,33 +110,13 @@ struct FaseTumbuhView: View {
     }
 
     private var dayProgressView: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack {
-                Text("Fase Tumbuh")
-                    .font(.BodyMediumSemibold)
-                    .foregroundColor(Color.NeutralPrimaryBlack)
-
-                Spacer()
-
-                Text("\(totalChecked)/15 selesai")
-                    .font(.BodyMediumSemibold)
-                    .foregroundColor(Color.NeutralPrimaryBlack)
-            }
-
-            GeometryReader { geometry in
-                ZStack(alignment: .leading) {
-                    RoundedRectangle(cornerRadius: 8)
-                        .fill(Color.NeutralDisabledBackground)
-                        .frame(height: 10)
-
-                    RoundedRectangle(cornerRadius: 8)
-                        .fill(Color.BrandPrimaryGreen)
-                        .frame(width: geometry.size.width * min(max(Double(totalChecked) / 15.0, 0), 1), height: 10)
-                        .animation(.easeInOut(duration: 0.3), value: totalChecked)
-                }
-            }
-            .frame(height: 10)
-        }
+        ProgressBarComponent(
+            phaseProgress: PhaseProgress(
+                phase: .faseTumbuh,
+                totalItems: 15,
+                checkedCount: totalChecked
+            )
+        )
     }
 
     @ViewBuilder
