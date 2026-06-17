@@ -10,10 +10,12 @@ enum RimbunDay: Equatable {
 struct FaseRimbunView: View {
     var onComplete: (() -> Void)?
 
+    @AppStorage("semaiStartDate") private var semaiStartDate: Double = 0
     @AppStorage("rimbunStartDate") private var startDate: Double = 0
     @AppStorage("rimbunLastCompletedDay") private var lastCompletedDay: Int = -1
 
     @State private var currentDay: RimbunDay = .dayZero
+    @State private var showReminder = false
     @PersistedSet("rimbun_checkedDayZero") var checkedDayZero = Set<UUID>()
     @PersistedSet("rimbun_checkedDaily") var checkedDaily = Set<UUID>()
     @State private var timerManager: TimerManager?
@@ -24,6 +26,12 @@ struct FaseRimbunView: View {
     private let dayOrdinals = ["", "Pertama", "Kedua", "Ketiga", "Keempat", "Kelima", "Keenam", "Ketujuh", "Kedelapan", "Kesembilan", "Kesepuluh", "Kesebelas", "Kedua Belas", "Ketiga Belas", "Keempat Belas", "Kelima Belas", "Keenam Belas", "Ketujuh Belas", "Kedelapan Belas", "Kesembilan Belas", "Kedua Puluh", "Kedua Puluh Satu"]
 
     private let dayDuration: TimeInterval = 5
+
+    private var dayNumber: Int {
+        guard semaiStartDate > 0 else { return 1 }
+        let elapsed = Date().timeIntervalSince1970 - semaiStartDate
+        return Int(elapsed / 86400) + 1
+    }
 
     private var totalChecked: Int {
         let dayZeroDone = checkedDayZero.count
@@ -83,6 +91,22 @@ struct FaseRimbunView: View {
         VStack(spacing: 0) {
             ScrollView {
                 VStack(spacing: 16) {
+                    HStack {
+                        Text("Hari ke - \(dayNumber)")
+                            .font(.BodyLargeBold)
+                            .foregroundColor(Color.NeutralPrimaryBlack)
+
+                        Spacer()
+
+                        Button {
+                            showReminder = true
+                        } label: {
+                            Image(systemName: "bell")
+                                .font(.system(size: 24))
+                                .foregroundColor(.NeutralPrimaryBlack)
+                        }
+                    }
+
                     Image(.mascotHiGrowRimbun)
                         .resizable()
                         .scaledToFit()
@@ -106,6 +130,12 @@ struct FaseRimbunView: View {
             checkedDaily = checkedDaily.intersection(dailyIds)
         }
         .animation(.easeInOut, value: currentDay)
+        .sheet(isPresented: $showReminder) {
+            ReminderModal(
+                title: "Atur Pengingat",
+                isPresented: $showReminder
+            )
+        }
     }
 
     private var dayProgressView: some View {

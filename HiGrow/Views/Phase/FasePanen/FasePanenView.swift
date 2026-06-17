@@ -24,6 +24,7 @@ struct FasePanenView: View {
     @PersistedSet("panen_checkedDaily") var checkedDaily = Set<UUID>()
 
     @State private var currentDay: PanenDay = .dayZero
+    @State private var showReminder = false
     @State private var timerManager: TimerManager?
 
     private var dayZeroIds: Set<UUID> { Set(ChecklistData.fasePanen[0...2].map { $0.id }) }
@@ -32,6 +33,12 @@ struct FasePanenView: View {
     private let dayOrdinals = ["", "Pertama", "Kedua", "Ketiga", "Keempat", "Kelima", "Keenam", "Ketujuh", "Kedelapan", "Kesembilan", "Kesepuluh", "Kesebelas", "Kedua Belas", "Ketiga Belas", "Keempat Belas", "Kelima Belas", "Keenam Belas", "Ketujuh Belas", "Kedelapan Belas", "Kesembilan Belas", "Kedua Puluh", "Kedua Puluh Satu", "Kedua Puluh Dua", "Kedua Puluh Tiga", "Kedua Puluh Empat", "Kedua Puluh Lima", "Kedua Puluh Enam", "Kedua Puluh Tujuh", "Kedua Puluh Delapan"]
 
     private let dayDuration: TimeInterval = 5
+
+    private var dayNumber: Int {
+        guard semaiStartDate > 0 else { return 1 }
+        let elapsed = Date().timeIntervalSince1970 - semaiStartDate
+        return Int(elapsed / 86400) + 1
+    }
 
     private var totalChecked: Int {
         let dayZeroDone = checkedDayZero.count
@@ -134,6 +141,22 @@ struct FasePanenView: View {
         VStack(spacing: 0) {
             ScrollView {
                 VStack(spacing: 16) {
+                    HStack {
+                        Text("Hari ke - \(dayNumber)")
+                            .font(.BodyLargeBold)
+                            .foregroundColor(Color.NeutralPrimaryBlack)
+
+                        Spacer()
+
+                        Button {
+                            showReminder = true
+                        } label: {
+                            Image(systemName: "bell")
+                                .font(.system(size: 24))
+                                .foregroundColor(.NeutralPrimaryBlack)
+                        }
+                    }
+
                     phaseContent
                 }
                 .padding(.horizontal)
@@ -150,6 +173,12 @@ struct FasePanenView: View {
             checkedDaily = checkedDaily.intersection(dailyIds)
         }
         .animation(.easeInOut, value: currentDay)
+        .sheet(isPresented: $showReminder) {
+            ReminderModal(
+                title: "Atur Pengingat",
+                isPresented: $showReminder
+            )
+        }
     }
 
     @ViewBuilder
