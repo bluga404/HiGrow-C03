@@ -17,7 +17,7 @@ struct PersiapanAlatView: View {
     }
 
     var body: some View {
-        ScrollView{
+        ScrollView(.vertical, showsIndicators: false) {
             VStack(spacing: 16) {
                 Image(._0MascotHiGrowFasePersiapan)
                     .resizable()
@@ -27,6 +27,7 @@ struct PersiapanAlatView: View {
                 ProgressBarComponent(phaseProgress: progress)
 
                 CardDisplayAlatBahan(items: items, checkedItems: $checkedItems)
+                    .disabled(isEnabled)
 
                 Spacer()
 

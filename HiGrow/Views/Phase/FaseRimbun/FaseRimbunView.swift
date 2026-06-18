@@ -16,7 +16,7 @@ struct FaseRimbunView: View {
     @AppStorage("rimbunTimerEndTime") private var timerEndTime: Double = 0
 
     @State private var currentDay: RimbunDay = .dayZero
-    @State private var showReminder = false
+    @State private var navDayTitle: String = ""
     @PersistedSet("rimbun_checkedDayZero") var checkedDayZero = Set<UUID>()
     @PersistedSet("rimbun_checkedDaily") var checkedDaily = Set<UUID>()
     @State private var timerManager: TimerManager?
@@ -54,6 +54,7 @@ struct FaseRimbunView: View {
     private func restoreState() {
         guard startDate > 0 else {
             currentDay = .dayZero
+            updateNavTitle()
             return
         }
 
@@ -83,6 +84,7 @@ struct FaseRimbunView: View {
         case 1...6: currentDay = .daily(day)
         default: currentDay = .completed
         }
+        updateNavTitle()
     }
 
     private func startTimerAndLock() {
@@ -108,30 +110,16 @@ struct FaseRimbunView: View {
         case 1...6:
             checkedDaily = Set<UUID>()
             currentDay = .daily(nextDay)
-        default: break
+        default:
+            currentDay = .completed
         }
+        updateNavTitle()
     }
 
     var body: some View {
         VStack(spacing: 0) {
-            ScrollView {
+            ScrollView(.vertical, showsIndicators: false) {
                 VStack(spacing: 16) {
-                    HStack {
-                        Text("Hari ke - \(dayNumber)")
-                            .font(.BodyLarge)
-                            .foregroundColor(Color.NeutralPrimaryBlack)
-
-                        Spacer()
-
-                        Button {
-                            showReminder = true
-                        } label: {
-                            Image(systemName: "bell")
-                                .font(.system(size: 24))
-                                .foregroundColor(.NeutralPrimaryBlack)
-                        }
-                    }
-
                     Image(.mascotHiGrowRimbun)
                         .resizable()
                         .scaledToFit()
@@ -142,6 +130,7 @@ struct FaseRimbunView: View {
                     phaseContent
                 }
                 .padding(.horizontal)
+                .disabled(currentDay == .completed)
             }
 
             bottomButton
@@ -149,18 +138,15 @@ struct FaseRimbunView: View {
                 .padding(.vertical, 16)
                 .background(Color(.systemBackground))
         }
+        .navigationTitle(navDayTitle)
+        .navigationBarTitleDisplayMode(.inline)
         .onAppear {
             restoreState()
+            updateNavTitle()
             checkedDayZero = checkedDayZero.intersection(dayZeroIds)
             checkedDaily = checkedDaily.intersection(dailyIds)
         }
         .animation(.easeInOut, value: currentDay)
-        .sheet(isPresented: $showReminder) {
-            ReminderModal(
-                title: "Atur Pengingat",
-                isPresented: $showReminder
-            )
-        }
     }
 
     private var dayProgressView: some View {
@@ -210,7 +196,12 @@ struct FaseRimbunView: View {
             }
 
         case .completed:
-            EmptyView()
+            VStack(alignment: .leading, spacing: 12) {
+                RimbunDaily(
+                    items: Array(ChecklistData.faseRimbun[3...4]),
+                    checkedItems: $checkedDaily
+                )
+            }
         }
     }
 
@@ -222,6 +213,7 @@ struct FaseRimbunView: View {
                 startDate = Date().timeIntervalSince1970
                 lastCompletedDay = 1
                 currentDay = .daily(1)
+                updateNavTitle()
             }
             .primaryButton(isEnabled: ChecklistData.faseRimbun[0...2].allSatisfy { checkedDayZero.contains($0.id) })
 
@@ -230,7 +222,8 @@ struct FaseRimbunView: View {
                 let allChecked = ChecklistData.faseRimbun[3...4].allSatisfy { checkedDaily.contains($0.id) }
                 if allChecked {
                     Button("Mulai Fase Panen") {
-                        onComplete?()
+                        currentDay = .completed
+                        updateNavTitle()
                     }
                     .primaryButton()
                 } else {
@@ -245,8 +238,23 @@ struct FaseRimbunView: View {
                 .primaryButton(isEnabled: ChecklistData.faseRimbun[3...4].allSatisfy { checkedDaily.contains($0.id) })
             }
 
-        case .locked, .completed:
+        case .locked:
             EmptyView()
+
+        case .completed:
+            Button("Lanjut ke Fase Panen") {
+                onComplete?()
+            }
+            .primaryButton()
+        }
+    }
+
+    private func updateNavTitle() {
+        switch currentDay {
+        case .completed:
+            navDayTitle = "Fase Rimbun Selesai"
+        default:
+            navDayTitle = "Hari ke - \(dayNumber)"
         }
     }
 }

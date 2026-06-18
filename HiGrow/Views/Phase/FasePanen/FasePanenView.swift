@@ -25,8 +25,8 @@ struct FasePanenView: View {
     @PersistedSet("panen_checkedDaily") var checkedDaily = Set<UUID>()
 
     @State private var currentDay: PanenDay = .dayZero
-    @State private var showReminder = false
     @State private var timerManager: TimerManager?
+    @State private var navDayTitle: String = ""
 
     private var dayZeroIds: Set<UUID> { Set(ChecklistData.fasePanen[0...2].map { $0.id }) }
     private var dailyIds: Set<UUID> { Set(ChecklistData.fasePanen[3...4].map { $0.id }) }
@@ -74,6 +74,7 @@ struct FasePanenView: View {
     private func restoreState() {
         guard startDate > 0 else {
             currentDay = .dayZero
+            updateNavTitle()
             return
         }
 
@@ -103,6 +104,7 @@ struct FasePanenView: View {
         case 1...6: currentDay = .daily(day)
         default: currentDay = .completed
         }
+        updateNavTitle()
     }
 
     private func startTimerAndLock() {
@@ -130,6 +132,7 @@ struct FasePanenView: View {
             currentDay = .daily(nextDay)
         default: break
         }
+        updateNavTitle()
     }
 
     private func clearPersistedSet(_ key: String) {
@@ -169,27 +172,19 @@ struct FasePanenView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            ScrollView {
+            ScrollView(.vertical, showsIndicators: false) {
                 VStack(spacing: 16) {
-                    HStack {
-                        Text("Hari ke - \(dayNumber)")
-                            .font(.BodyLarge)
-                            .foregroundColor(Color.NeutralPrimaryBlack)
+                    Image(.panen)
+                        .resizable()
+                        .scaledToFit()
+                        .frame(height: 240)
 
-                        Spacer()
-
-                        Button {
-                            showReminder = true
-                        } label: {
-                            Image(systemName: "bell")
-                                .font(.system(size: 24))
-                                .foregroundColor(.NeutralPrimaryBlack)
-                        }
-                    }
+                    dayProgressView
 
                     phaseContent
                 }
                 .padding(.horizontal)
+                .disabled(currentDay == .completed)
             }
 
             bottomButton
@@ -197,17 +192,23 @@ struct FasePanenView: View {
                 .padding(.vertical, 16)
                 .background(Color(.systemBackground))
         }
+        .navigationTitle(navDayTitle)
+        .navigationBarTitleDisplayMode(.inline)
         .onAppear {
             restoreState()
+            updateNavTitle()
             checkedDayZero = checkedDayZero.intersection(dayZeroIds)
             checkedDaily = checkedDaily.intersection(dailyIds)
         }
         .animation(.easeInOut, value: currentDay)
-        .sheet(isPresented: $showReminder) {
-            ReminderModal(
-                title: "Atur Pengingat",
-                isPresented: $showReminder
-            )
+    }
+
+    private func updateNavTitle() {
+        switch currentDay {
+        case .completed:
+            navDayTitle = "Panen Selesai"
+        default:
+            navDayTitle = "Hari ke - \(dayNumber)"
         }
     }
 
@@ -215,13 +216,6 @@ struct FasePanenView: View {
     private var phaseContent: some View {
         switch currentDay {
         case .dayZero:
-            Image(.panen)
-                .resizable()
-                .scaledToFit()
-                .frame(height: 240)
-
-            dayProgressView
-
             PanenDayTwentyTwo(
                 items: Array(ChecklistData.fasePanen[0...2]),
                 checkedItems: $checkedDayZero
@@ -230,11 +224,6 @@ struct FasePanenView: View {
         case .locked:
             if let manager = timerManager {
                 VStack(spacing: 16) {
-                    Image(.panen)
-                        .resizable()
-                        .scaledToFit()
-                        .frame(height: 240)
-
                     Text("Menunggu hari berikutnya...")
                         .font(.headline)
                         .foregroundColor(Color.NeutralPrimaryBlack)
@@ -250,13 +239,6 @@ struct FasePanenView: View {
             }
 
         case .daily:
-            Image(.panen)
-                .resizable()
-                .scaledToFit()
-                .frame(height: 240)
-
-            dayProgressView
-
             PanenDayTwentyThreeToTwentyEight(
                 items: Array(ChecklistData.fasePanen[3...4]),
                 checkedItems: $checkedDaily
@@ -272,11 +254,6 @@ struct FasePanenView: View {
             )
 
         case .completed:
-            Image(.panen)
-                .resizable()
-                .scaledToFit()
-                .frame(height: 240)
-
             Text("Panen Berhasil!")
                 .font(.DisplayLarge)
                 .foregroundColor(Color.NeutralPrimaryBlack)
@@ -314,6 +291,7 @@ struct FasePanenView: View {
                 startDate = Date().timeIntervalSince1970
                 lastCompletedDay = 1
                 currentDay = .daily(1)
+                updateNavTitle()
             }
             .primaryButton(isEnabled: ChecklistData.fasePanen[0...2].allSatisfy { checkedDayZero.contains($0.id) })
 
@@ -322,6 +300,7 @@ struct FasePanenView: View {
                 Button("Mulai Panen") {
                     lastCompletedDay = 7
                     currentDay = .completed
+                    updateNavTitle()
                 }
                 .acceptButton()
             } else {
@@ -329,6 +308,7 @@ struct FasePanenView: View {
                     Button("Mulai Panen") {
                         lastCompletedDay = 7
                         currentDay = .completed
+                        updateNavTitle()
                     }
                     .acceptButton()
 

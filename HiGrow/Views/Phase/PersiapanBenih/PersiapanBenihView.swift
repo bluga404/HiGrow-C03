@@ -140,7 +140,7 @@ struct PersiapanBenihView: View {
     var body: some View {
         ZStack {
             VStack(spacing: 0) {
-                ScrollView {
+                ScrollView(.vertical, showsIndicators: false) {
                     VStack(spacing: 16) {
                         if step == .rendamPhaseOne || step == .rendamTimer {
                             Image(._0MascotHiGrowFasePersiapan)

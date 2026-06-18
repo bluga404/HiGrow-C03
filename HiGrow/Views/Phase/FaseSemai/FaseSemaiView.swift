@@ -16,7 +16,7 @@ struct FaseSemaiView: View {
     @AppStorage("semaiTimerEndTime") private var timerEndTime: Double = 0
 
     @State private var currentDay: SemaiDay = .dayZero
-    @State private var showReminder = false
+    @State private var navDayTitle: String = ""
     @PersistedSet("semai_checkedDayZero") var checkedDayZero = Set<UUID>()
     @PersistedSet("semai_checkedDayOneToSix") var checkedDayOneToSix = Set<UUID>()
     @PersistedSet("semai_checkedDaySeven") var checkedDaySeven = Set<UUID>()
@@ -71,6 +71,7 @@ struct FaseSemaiView: View {
     private func restoreState() {
         guard startDate > 0 else {
             currentDay = .dayZero
+            updateNavTitle()
             return
         }
 
@@ -101,6 +102,7 @@ struct FaseSemaiView: View {
         case 7: currentDay = .daySeven
         default: currentDay = .completed
         }
+        updateNavTitle()
     }
 
     private func startTimerAndLock() {
@@ -122,7 +124,8 @@ struct FaseSemaiView: View {
         lastCompletedDay = nextDay
 
         if nextDay >= 8 {
-            onComplete?()
+            currentDay = .completed
+            updateNavTitle()
             return
         }
 
@@ -134,6 +137,7 @@ struct FaseSemaiView: View {
         case 7: currentDay = .daySeven
         default: break
         }
+        updateNavTitle()
     }
 
     private func resetPhase() {
@@ -149,24 +153,8 @@ struct FaseSemaiView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            ScrollView {
+            ScrollView(.vertical, showsIndicators: false) {
                 VStack(spacing: 16) {
-                    HStack {
-                        Text("Hari ke - \(dayNumber)")
-                            .font(.BodyLarge)
-                            .foregroundColor(Color.NeutralPrimaryBlack)
-
-                        Spacer()
-
-                        Button {
-                            showReminder = true
-                        } label: {
-                            Image(systemName: "bell")
-                                .font(.system(size: 24))
-                                .foregroundColor(.NeutralPrimaryBlack)
-                        }
-                    }
-
                     Image(.mascotHiGrowSemai)
                         .resizable()
                         .scaledToFit()
@@ -177,6 +165,7 @@ struct FaseSemaiView: View {
                     phaseContent
                 }
                 .padding(.horizontal)
+                .disabled(currentDay == .completed)
             }
 
             bottomButton
@@ -184,19 +173,16 @@ struct FaseSemaiView: View {
                 .padding(.vertical, 16)
                 .background(Color(.systemBackground))
         }
+        .navigationTitle(navDayTitle)
+        .navigationBarTitleDisplayMode(.inline)
         .onAppear {
             restoreState()
+            updateNavTitle()
             checkedDayZero = checkedDayZero.intersection(dayZeroIds)
             checkedDayOneToSix = checkedDayOneToSix.intersection(dayOneToSixIds)
             checkedDaySeven = checkedDaySeven.intersection(daySevenIds)
         }
         .animation(.easeInOut, value: currentDay)
-        .sheet(isPresented: $showReminder) {
-            ReminderModal(
-                title: "Atur Pengingat",
-                isPresented: $showReminder
-            )
-        }
     }
 
     private var dayProgressView: some View {
@@ -254,7 +240,10 @@ struct FaseSemaiView: View {
             }
 
         case .completed:
-            EmptyView()
+            SemaiDaySeven(
+                items: Array(ChecklistData.faseSemai[4...5]),
+                checkedItems: $checkedDaySeven
+            )
         }
     }
 
@@ -266,6 +255,7 @@ struct FaseSemaiView: View {
                 startDate = Date().timeIntervalSince1970
                 lastCompletedDay = 1
                 currentDay = .dayOneToSix(1)
+                updateNavTitle()
             }
             .primaryButton(isEnabled: ChecklistData.faseSemai[0...3].allSatisfy { checkedDayZero.contains($0.id) })
 
@@ -283,8 +273,23 @@ struct FaseSemaiView: View {
             }
             .primaryButton(isEnabled: ChecklistData.faseSemai[4...5].allSatisfy { checkedDaySeven.contains($0.id) })
 
-        case .locked, .completed:
+        case .locked:
             EmptyView()
+
+        case .completed:
+            Button("Lanjut ke Fase Tumbuh") {
+                onComplete?()
+            }
+            .primaryButton()
+        }
+    }
+
+    private func updateNavTitle() {
+        switch currentDay {
+        case .completed:
+            navDayTitle = "Fase Semai Selesai"
+        default:
+            navDayTitle = "Hari ke - \(dayNumber)"
         }
     }
 }
