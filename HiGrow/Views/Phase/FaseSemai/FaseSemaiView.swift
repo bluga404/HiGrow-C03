@@ -13,6 +13,7 @@ struct FaseSemaiView: View {
 
     @AppStorage("semaiStartDate") private var startDate: Double = 0
     @AppStorage("semaiLastCompletedDay") private var lastCompletedDay: Int = -1
+    @AppStorage("semaiTimerEndTime") private var timerEndTime: Double = 0
 
     @State private var currentDay: SemaiDay = .dayZero
     @State private var showReminder = false
@@ -72,6 +73,26 @@ struct FaseSemaiView: View {
             currentDay = .dayZero
             return
         }
+
+        if timerEndTime > 0 {
+            let now = Date().timeIntervalSince1970
+            if now >= timerEndTime {
+                timerEndTime = 0
+                advanceToNextDay()
+                return
+            } else {
+                let remaining = timerEndTime - now
+                let manager = TimerManager(
+                    title: "Menuju hari berikutnya",
+                    duration: remaining
+                )
+                timerManager = manager
+                currentDay = .locked
+                manager.start()
+                return
+            }
+        }
+
         let day = lastCompletedDay
         switch day {
         case -1, 0: currentDay = .dayZero
@@ -87,12 +108,14 @@ struct FaseSemaiView: View {
             duration: dayDuration
         )
         timerManager = manager
+        timerEndTime = Date().timeIntervalSince1970 + dayDuration
         currentDay = .locked
         manager.start()
     }
 
     private func advanceToNextDay() {
         timerManager = nil
+        timerEndTime = 0
         let nextDay = lastCompletedDay + 1
         lastCompletedDay = nextDay
 
@@ -114,6 +137,7 @@ struct FaseSemaiView: View {
     private func resetPhase() {
         startDate = 0
         lastCompletedDay = -1
+        timerEndTime = 0
         currentDay = .dayZero
         checkedDayZero = Set<UUID>()
         checkedDayOneToSix = Set<UUID>()

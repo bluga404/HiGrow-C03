@@ -13,6 +13,7 @@ struct FaseTumbuhView: View {
     @AppStorage("semaiStartDate") private var semaiStartDate: Double = 0
     @AppStorage("tumbuhStartDate") private var startDate: Double = 0
     @AppStorage("tumbuhLastCompletedDay") private var lastCompletedDay: Int = -1
+    @AppStorage("tumbuhTimerEndTime") private var timerEndTime: Double = 0
 
     @State private var currentDay: TumbuhDay = .dayZero
     @State private var showReminder = false
@@ -55,6 +56,26 @@ struct FaseTumbuhView: View {
             currentDay = .dayZero
             return
         }
+
+        if timerEndTime > 0 {
+            let now = Date().timeIntervalSince1970
+            if now >= timerEndTime {
+                timerEndTime = 0
+                advanceToNextDay()
+                return
+            } else {
+                let remaining = timerEndTime - now
+                let manager = TimerManager(
+                    title: "Menuju hari berikutnya",
+                    duration: remaining
+                )
+                timerManager = manager
+                currentDay = .locked
+                manager.start()
+                return
+            }
+        }
+
         let day = lastCompletedDay
         switch day {
         case -1, 0: currentDay = .dayZero
@@ -69,12 +90,14 @@ struct FaseTumbuhView: View {
             duration: dayDuration
         )
         timerManager = manager
+        timerEndTime = Date().timeIntervalSince1970 + dayDuration
         currentDay = .locked
         manager.start()
     }
 
     private func advanceToNextDay() {
         timerManager = nil
+        timerEndTime = 0
         let nextDay = lastCompletedDay + 1
         lastCompletedDay = nextDay
 
