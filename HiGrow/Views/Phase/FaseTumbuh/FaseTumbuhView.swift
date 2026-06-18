@@ -185,7 +185,6 @@ struct FaseTumbuhView: View {
                             }
                         }
                 }
-                .padding()
             }
 
         case .daily:
