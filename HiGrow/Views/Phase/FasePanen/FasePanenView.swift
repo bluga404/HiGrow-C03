@@ -52,7 +52,7 @@ struct FasePanenView: View {
         case .dayZero:
             return dayZeroDone
         case .locked:
-            return dayZeroDone + lastCompletedDay * 1 + checkedDaily.count
+            return dayZeroDone + lastCompletedDay * 1
         case .daily(let day):
             return dayZeroDone + (day - 1) * 1 + checkedDaily.count
         case .completed:
@@ -314,19 +314,19 @@ struct FasePanenView: View {
                 .acceptButton()
             } else {
                 VStack(spacing: 8) {
-                    Button("Mulai Panen") {
-                        lastCompletedDay = 6
-                        currentDay = .daily(6)
-                        checkedDaily = Set<UUID>()
-                        updateNavTitle()
-                    }
-                    .acceptButton()
-
                     Button("Lanjut ke Hari \(dayOrdinals[day + 22])") {
                         lastCompletedDay = day
                         startTimerAndLock()
                     }
                     .primaryButton(isEnabled: ChecklistData.fasePanen[3..<4].allSatisfy { checkedDaily.contains($0.id) })
+                    
+                    Button("Mulai Panen") {
+                        lastCompletedDay = 6
+                        currentDay = .daily(6)
+                        checkedDaily = Set<UUID>()  
+                        updateNavTitle()
+                    }
+                    .acceptButton()
                 }
             }
 
