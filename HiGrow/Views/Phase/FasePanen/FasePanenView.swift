@@ -29,7 +29,12 @@ struct FasePanenView: View {
     @State private var navDayTitle: String = ""
 
     private var dayZeroIds: Set<UUID> { Set(ChecklistData.fasePanen[0...2].map { $0.id }) }
-    private var dailyIds: Set<UUID> { Set(ChecklistData.fasePanen[3...4].map { $0.id }) }
+    private var dailyIds: Set<UUID> {
+        if case .daily(let day) = currentDay, day == 6 {
+            return Set(ChecklistData.fasePanen[4...5].map { $0.id })
+        }
+        return Set(ChecklistData.fasePanen[3..<4].map { $0.id })
+    }
 
     private let dayOrdinals = ["", "Pertama", "Kedua", "Ketiga", "Keempat", "Kelima", "Keenam", "Ketujuh", "Kedelapan", "Kesembilan", "Kesepuluh", "Kesebelas", "Kedua Belas", "Ketiga Belas", "Keempat Belas", "Kelima Belas", "Keenam Belas", "Ketujuh Belas", "Kedelapan Belas", "Kesembilan Belas", "Kedua Puluh", "Kedua Puluh Satu", "Kedua Puluh Dua", "Kedua Puluh Tiga", "Kedua Puluh Empat", "Kedua Puluh Lima", "Kedua Puluh Enam", "Kedua Puluh Tujuh", "Kedua Puluh Delapan"]
 
@@ -47,14 +52,11 @@ struct FasePanenView: View {
         case .dayZero:
             return dayZeroDone
         case .locked:
-            if lastCompletedDay >= 6 {
-                return dayZeroDone + 6 * 2 + checkedDaily.count
-            }
-            return dayZeroDone + lastCompletedDay * 2
+            return dayZeroDone + lastCompletedDay * 1 + checkedDaily.count
         case .daily(let day):
-            return dayZeroDone + (day - 1) * 2 + checkedDaily.count
+            return dayZeroDone + (day - 1) * 1 + checkedDaily.count
         case .completed:
-            return 15
+            return 10
         }
     }
 
@@ -236,14 +238,20 @@ struct FasePanenView: View {
                             }
                         }
                 }
-                .padding()
             }
 
-        case .daily:
-            PanenDayTwentyThreeToTwentyEight(
-                items: Array(ChecklistData.fasePanen[3...4]),
-                checkedItems: $checkedDaily
-            )
+        case .daily(let day):
+            if day == 6 {
+                PanenDayTwentyThreeToTwentyEight(
+                    items: Array(ChecklistData.fasePanen[4...5]),
+                    checkedItems: $checkedDaily
+                )
+            } else {
+                PanenDayTwentyThreeToTwentyEight(
+                    items: Array(ChecklistData.fasePanen[3..<4]),
+                    checkedItems: $checkedDaily
+                )
+            }
             
             TipCardComponent(
                 tip: TipCardModel(
@@ -318,7 +326,7 @@ struct FasePanenView: View {
                         lastCompletedDay = day
                         startTimerAndLock()
                     }
-                    .primaryButton(isEnabled: ChecklistData.fasePanen[3...4].allSatisfy { checkedDaily.contains($0.id) })
+                    .primaryButton(isEnabled: ChecklistData.fasePanen[3..<4].allSatisfy { checkedDaily.contains($0.id) })
                 }
             }
 
@@ -338,7 +346,7 @@ struct FasePanenView: View {
         ProgressBarComponent(
             phaseProgress: PhaseProgress(
                 phase: .fasePanen,
-                totalItems: 15,
+                totalItems: 10,
                 checkedCount: totalChecked
             )
         )
