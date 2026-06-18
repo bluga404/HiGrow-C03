@@ -49,7 +49,7 @@ struct CardDisplayAlatBahanCheckboxRow: View {
                         .resizable()
                         .scaledToFit()
                         .frame(width: 48, height: 48)
-                        .foregroundColor(Color.BrandPrimaryGreen)
+                        .foregroundColor(Color.blue)
                 } else {
                     Image(imageName)
                         .resizable()
@@ -87,6 +87,8 @@ struct CardDisplayAlatBahanCheckboxRow: View {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 14)
+        .contentShape(Rectangle())
+        .onTapGesture { onToggle() }
     }
 }
 

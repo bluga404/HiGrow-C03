@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import ActivityKit
 internal import Combine
 
 struct TimerModel: Identifiable {
@@ -59,19 +60,27 @@ struct TimerModel: Identifiable {
 class TimerManager: ObservableObject {
     @Published var timer: TimerModel
     private var timerTask: Timer?
+    private var activity: Activity<TimerActivityAttributes>?
+    private let shouldEnableLiveActivity: Bool
 
-    init(title: String, duration: TimeInterval) {
+    init(title: String, duration: TimeInterval, shouldEnableLiveActivity: Bool = true) {
         self.timer = TimerModel(title: title, totalDuration: duration)
+        self.shouldEnableLiveActivity = shouldEnableLiveActivity
     }
 
     func start() {
         guard !timer.isRunning else { return }
         timer.start()
+        if shouldEnableLiveActivity { startLiveActivity() }
         timerTask = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
             DispatchQueue.main.async {
                 self?.timer.tick()
+                if self?.shouldEnableLiveActivity == true { self?.updateLiveActivity() }
                 if self?.timer.isRunning == false {
                     self?.stopTimer()
+                    if self?.timer.remainingTime == 0 {
+                        if self?.shouldEnableLiveActivity == true { self?.endLiveActivity() }
+                    }
                 }
             }
         }
@@ -80,11 +89,13 @@ class TimerManager: ObservableObject {
     func pause() {
         timer.pause()
         stopTimer()
+        if shouldEnableLiveActivity { updateLiveActivity() }
     }
 
     func reset() {
         timer.reset()
         stopTimer()
+        if shouldEnableLiveActivity { endLiveActivity() }
     }
 
     private func stopTimer() {
@@ -92,7 +103,59 @@ class TimerManager: ObservableObject {
         timerTask = nil
     }
 
+    // MARK: - Live Activity
+
+    private func startLiveActivity() {
+        guard ActivityAuthorizationInfo().areActivitiesEnabled else { return }
+
+        let attributes = TimerActivityAttributes(
+            timerTitle: timer.title,
+            totalDuration: timer.totalDuration
+        )
+        let state = TimerActivityAttributes.ContentState(
+            targetEndTime: Date().addingTimeInterval(timer.remainingTime),
+            isPaused: false,
+            pausedTimeLeft: timer.remainingTime
+        )
+
+        do {
+            activity = try Activity.request(attributes: attributes, content: .init(state: state, staleDate: nil))
+        } catch {
+            print("Failed to start live activity: \(error.localizedDescription)")
+        }
+    }
+
+    private func updateLiveActivity() {
+        guard let activity = activity else { return }
+
+        let state = TimerActivityAttributes.ContentState(
+            targetEndTime: Date().addingTimeInterval(timer.remainingTime),
+            isPaused: !timer.isRunning,
+            pausedTimeLeft: timer.remainingTime
+        )
+
+        Task {
+            await activity.update(.init(state: state, staleDate: nil))
+        }
+    }
+
+    private func endLiveActivity() {
+        guard let activity = activity else { return }
+
+        let state = TimerActivityAttributes.ContentState(
+            targetEndTime: Date().addingTimeInterval(timer.remainingTime),
+            isPaused: true,
+            pausedTimeLeft: timer.remainingTime
+        )
+
+        Task {
+            await activity.end(.init(state: state, staleDate: nil), dismissalPolicy: .after(.now))
+        }
+        self.activity = nil
+    }
+
     deinit {
         stopTimer()
+        if shouldEnableLiveActivity { endLiveActivity() }
     }
 }

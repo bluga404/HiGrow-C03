@@ -14,15 +14,15 @@ struct ProgressBarComponent: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack {
                 Text(phaseProgress.phase.displayName)
-                    .font(.BodyMediumSemibold)
-                    .foregroundColor(Color.NeutralPrimaryBlack)
+                    .font(.BodyLargeSemibold)
+                    .foregroundColor(Color.BrandPrimaryGreen)
 
                 Spacer()
 
-                Text("\(phaseProgress.checkedCount)/\(phaseProgress.totalItems)")
-                    .font(.BodyMediumSemibold)
-                    .foregroundColor(Color.NeutralPrimaryBlack)
-            }
+                Text("\(phaseProgress.checkedCount)/\(phaseProgress.totalItems) selesai")
+                    .font(.BodySmall)
+                    .foregroundColor(Color.BrandPrimaryGreen)
+            }.padding(.bottom, 16)
 
             GeometryReader { geometry in
                 ZStack(alignment: .leading) {
@@ -38,6 +38,12 @@ struct ProgressBarComponent: View {
             }
             .frame(height: 10)
         }
+        .padding()
+        .background(
+            RoundedRectangle(cornerRadius: 16)
+                .fill(Color(.systemBackground))
+                .shadow(color: .black.opacity(0.1), radius: 10, x: 0, y: 5)
+        )
     }
 }
 

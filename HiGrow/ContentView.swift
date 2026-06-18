@@ -19,10 +19,32 @@ enum DetailScreen: Hashable {
 }
 
 struct ContentView: View {
+    @AppStorage("hasStarted") private var hasStarted = false
     @State private var phase: AppPhase = .splash
 
     var body: some View {
-        Text("Hello")
+        if hasStarted {
+            MainView()
+        } else {
+            switch phase {
+            case .splash:
+                SplashScreen()
+                    .onAppear {
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
+                            withAnimation { phase = .onboarding }
+                        }
+                    }
+            case .onboarding:
+                OnBoardingView(phase: $phase)
+                    .onChange(of: phase) { _, newPhase in
+                        if newPhase == .home {
+                            hasStarted = true
+                        }
+                    }
+            case .home:
+                MainView()
+            }
+        }
     }
 }
 

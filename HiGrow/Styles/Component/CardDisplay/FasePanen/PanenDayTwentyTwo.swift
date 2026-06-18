@@ -59,6 +59,8 @@ struct PanenDayTwentyTwoRow: View {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 14)
+        .contentShape(Rectangle())
+        .onTapGesture { onToggle() }
     }
 }
 
@@ -70,7 +72,7 @@ struct PanenDayTwentyTwo_Preview: View {
     @State private var checkedItems = Set<UUID>()
     var body: some View {
         PanenDayTwentyTwo(
-            items: Array(ChecklistData.fasePanen[0...2]),
+            items: Array(ChecklistData.fasePanen[0...3]),
             checkedItems: $checkedItems
         )
         .padding()
