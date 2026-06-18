@@ -85,9 +85,10 @@ struct FaseSemaiView: View {
                 let remaining = timerEndTime - now
                 let manager = TimerManager(
                     title: "Menuju hari berikutnya",
-                    duration: remaining,
+                    duration: dayDuration,
                     shouldEnableLiveActivity: false
                 )
+                manager.timer.remainingTime = remaining
                 timerManager = manager
                 currentDay = .locked
                 manager.start()
@@ -267,9 +268,8 @@ struct FaseSemaiView: View {
             .primaryButton(isEnabled: ChecklistData.faseSemai[4..<5].allSatisfy { checkedDayOneToSix.contains($0.id) })
 
         case .daySeven:
-            Button("Mulai Fase Tumbuh") {
-                lastCompletedDay = 7
-                startTimerAndLock()
+            Button("Lanjut Fase Tumbuh") {
+                onComplete?()
             }
             .primaryButton(isEnabled: ChecklistData.faseSemai[4...5].allSatisfy { checkedDaySeven.contains($0.id) })
 

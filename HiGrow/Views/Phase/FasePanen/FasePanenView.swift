@@ -88,9 +88,10 @@ struct FasePanenView: View {
                 let remaining = timerEndTime - now
                 let manager = TimerManager(
                     title: "Menuju hari berikutnya",
-                    duration: remaining,
+                    duration: dayDuration,
                     shouldEnableLiveActivity: false
                 )
+                manager.timer.remainingTime = remaining
                 timerManager = manager
                 currentDay = .locked
                 manager.start()
@@ -179,18 +180,18 @@ struct FasePanenView: View {
                         .scaledToFit()
                         .frame(height: 240)
 
-                    dayProgressView
+                    if currentDay != .completed {
+                        dayProgressView
+                    }
 
                     phaseContent
+
+                    bottomButton
+                        .padding(.vertical, 8)
                 }
                 .padding(.horizontal)
                 .disabled(currentDay == .completed)
             }
-
-            bottomButton
-                .padding(.horizontal)
-                .padding(.vertical, 16)
-                .background(Color(.systemBackground))
         }
         .navigationTitle(navDayTitle)
         .navigationBarTitleDisplayMode(.inline)
@@ -287,7 +288,7 @@ struct FasePanenView: View {
     private var bottomButton: some View {
         switch currentDay {
         case .dayZero:
-            Button("Lanjut ke Hari \(dayOrdinals[23])") {
+            Button("Mulai Fase Panen") {
                 startDate = Date().timeIntervalSince1970
                 lastCompletedDay = 1
                 currentDay = .daily(1)
@@ -306,8 +307,9 @@ struct FasePanenView: View {
             } else {
                 VStack(spacing: 8) {
                     Button("Mulai Panen") {
-                        lastCompletedDay = 7
-                        currentDay = .completed
+                        lastCompletedDay = 6
+                        currentDay = .daily(6)
+                        checkedDaily = Set<UUID>()
                         updateNavTitle()
                     }
                     .acceptButton()

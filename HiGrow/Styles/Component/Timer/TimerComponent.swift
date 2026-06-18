@@ -41,7 +41,8 @@ struct TimerComponent: View {
                 
             }
         }
-        .padding(20)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding()
         .background(Color.BrandSecondaryGreen)
         .cornerRadius(16)
     }

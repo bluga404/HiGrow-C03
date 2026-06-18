@@ -68,9 +68,10 @@ struct FaseRimbunView: View {
                 let remaining = timerEndTime - now
                 let manager = TimerManager(
                     title: "Menuju hari berikutnya",
-                    duration: remaining,
+                    duration: dayDuration,
                     shouldEnableLiveActivity: false
                 )
+                manager.timer.remainingTime = remaining
                 timerManager = manager
                 currentDay = .locked
                 manager.start()
@@ -209,7 +210,7 @@ struct FaseRimbunView: View {
     private var bottomButton: some View {
         switch currentDay {
         case .dayZero:
-            Button("Lanjut ke Hari Keenam Belas") {
+            Button("Mulai Fase Rimbun") {
                 startDate = Date().timeIntervalSince1970
                 lastCompletedDay = 1
                 currentDay = .daily(1)
