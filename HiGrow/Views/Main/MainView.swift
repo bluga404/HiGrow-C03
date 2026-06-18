@@ -14,6 +14,7 @@ struct MainView: View {
 
     @State private var navPath = NavigationPath()
     @State private var showReminder = false
+    @State private var summaryPhase: GrowPhase?
 
     private func completePhase(_ phase: GrowPhase) {
         var phases = completedPhases
@@ -24,6 +25,55 @@ struct MainView: View {
             currentPhaseRaw = GrowPhase.allCases[index + 1].rawValue
         }
         navPath = NavigationPath()
+    }
+
+    private func loadCheckedItems(for phase: GrowPhase) -> Set<UUID> {
+        let items = phase.checklistItems
+        let ids = Set(items.map { $0.id })
+
+        var allChecked = Set<UUID>()
+
+        let keys: [String]
+        switch phase {
+        case .persiapanAlat:
+            keys = ["persiapanAlat_checkedItems"]
+        case .persiapanBenih:
+            keys = [
+                "persiapanBenih_checkedRendamSatu",
+                "persiapanBenih_checkedGelapSatu",
+                "persiapanBenih_checkedGelapDua"
+            ]
+        case .faseSemai:
+            keys = [
+                "semai_checkedDayZero",
+                "semai_checkedDayOneToSix",
+                "semai_checkedDaySeven"
+            ]
+        case .faseTumbuh:
+            keys = [
+                "tumbuh_checkedDayZero",
+                "tumbuh_checkedDaily"
+            ]
+        case .faseRimbun:
+            keys = [
+                "rimbun_checkedDayZero",
+                "rimbun_checkedDaily"
+            ]
+        case .fasePanen:
+            keys = [
+                "panen_checkedDayZero",
+                "panen_checkedDaily"
+            ]
+        }
+
+        for key in keys {
+            if let data = UserDefaults.standard.data(forKey: key),
+               let decoded = try? JSONDecoder().decode([UUID].self, from: data) {
+                allChecked.formUnion(decoded)
+            }
+        }
+
+        return allChecked.intersection(ids)
     }
 
     var body: some View {
@@ -76,7 +126,10 @@ struct MainView: View {
                     ScrollView {
                         PhaseCardListView(
                             currentPhase: currentPhase,
-                            completedPhases: completedPhases
+                            completedPhases: completedPhases,
+                            onCompletedPhaseTap: { phase in
+                                summaryPhase = phase
+                            }
                         )
                     }
                     .padding(.horizontal)
@@ -107,6 +160,15 @@ struct MainView: View {
                     title: "Atur Pengingat",
                     isPresented: $showReminder
                 )
+            }
+            .sheet(item: $summaryPhase) { phase in
+                PhaseSummaryView(
+                    phase: phase,
+                    checkedItems: loadCheckedItems(for: phase),
+                    onDismiss: { summaryPhase = nil }
+                )
+                .presentationDetents([.medium, .large])
+                .presentationDragIndicator(.visible)
             }
         }
     }

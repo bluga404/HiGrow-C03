@@ -1,6 +1,6 @@
 import SwiftUI
 
-enum PersiapanStep {
+enum PersiapanStep: String, CaseIterable {
     case rendamPhaseOne
     case rendamTimer
     case tempatGelapPhaseOne
@@ -18,6 +18,8 @@ struct PersiapanBenihView: View {
     var onComplete: (() -> Void)?
 
     @State private var step: PersiapanStep = .rendamPhaseOne
+    @AppStorage("persiapanBenihStep") private var persistedStep: String = PersiapanStep.rendamPhaseOne.rawValue
+    @AppStorage("persiapanBenihTimerEndTime") private var timerEndTime: Double = 0
     @PersistedSet("persiapanBenih_checkedRendamSatu") var checkedRendamSatu = Set<UUID>()
     @PersistedSet("persiapanBenih_checkedGelapSatu") var checkedGelapSatu = Set<UUID>()
     @PersistedSet("persiapanBenih_checkedGelapDua") var checkedGelapDua = Set<UUID>()
@@ -48,7 +50,9 @@ struct PersiapanBenihView: View {
                 duration: rendamDuration
             )
             timerManager = manager
+            timerEndTime = Date().timeIntervalSince1970 + rendamDuration
             step = .rendamTimer
+            persistedStep = step.rawValue
             manager.start()
         case .tempatGelap:
             let manager = TimerManager(
@@ -56,7 +60,9 @@ struct PersiapanBenihView: View {
                 duration: tempatGelapDuration
             )
             timerManager = manager
+            timerEndTime = Date().timeIntervalSince1970 + tempatGelapDuration
             step = .tempatGelapTimer
+            persistedStep = step.rawValue
             manager.start()
         case .none:
             break
@@ -66,6 +72,7 @@ struct PersiapanBenihView: View {
 
     private func advanceFromTimer() {
         timerManager = nil
+        timerEndTime = 0
         switch step {
         case .rendamTimer:
             step = .tempatGelapPhaseOne
@@ -73,6 +80,44 @@ struct PersiapanBenihView: View {
             step = .tempatGelapPhaseTwo
         default:
             break
+        }
+        persistedStep = step.rawValue
+    }
+
+    private func restoreTimerState() {
+        guard timerEndTime > 0 else {
+            if let restoredStep = PersiapanStep(rawValue: persistedStep) {
+                step = restoredStep
+            }
+            return
+        }
+
+        let now = Date().timeIntervalSince1970
+        if now >= timerEndTime {
+            timerEndTime = 0
+            advanceFromTimer()
+        } else {
+            let remaining = timerEndTime - now
+            let manager: TimerManager
+            switch step {
+            case .rendamTimer:
+                manager = TimerManager(
+                    title: "Perendaman Benih akan berlangsung selama 1 jam",
+                    duration: remaining
+                )
+            case .tempatGelapTimer:
+                manager = TimerManager(
+                    title: "Penyimpanan di tempat gelap selama 24 jam",
+                    duration: remaining
+                )
+            default:
+                if let restoredStep = PersiapanStep(rawValue: persistedStep) {
+                    step = restoredStep
+                }
+                return
+            }
+            timerManager = manager
+            manager.start()
         }
     }
 
@@ -110,6 +155,7 @@ struct PersiapanBenihView: View {
         }
         .animation(.easeInOut, value: step)
         .onAppear {
+            restoreTimerState()
             checkedRendamSatu = checkedRendamSatu.intersection(rendamSatuIds)
             checkedGelapSatu = checkedGelapSatu.intersection(gelapSatuIds)
             checkedGelapDua = checkedGelapDua.intersection(gelapDuaIds)
@@ -117,6 +163,8 @@ struct PersiapanBenihView: View {
         .onReceive(NotificationCenter.default.publisher(for: .higrowTimerStop)) { _ in
             timerManager?.reset()
             timerManager = nil
+            timerEndTime = 0
+            persistedStep = PersiapanStep.rendamPhaseOne.rawValue
             step = .rendamPhaseOne
         }
     }
@@ -189,6 +237,7 @@ struct PersiapanBenihView: View {
                 activeConfirmation = .rendam
             }
             .primaryButton(isEnabled: allChecked)
+
 
         case .tempatGelapPhaseOne:
             let allChecked = ChecklistData.persiapanBenih[4...7].allSatisfy { checkedGelapSatu.contains($0.id) }

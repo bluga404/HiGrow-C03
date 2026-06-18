@@ -27,6 +27,12 @@ struct PhaseProgress {
         self.totalItems = items.count
         self.checkedCount = items.filter { checkedItems.contains($0.id) }.count
     }
+
+    init(phase: GrowPhase, totalItems: Int, checkedCount: Int) {
+        self.phase = phase
+        self.totalItems = totalItems
+        self.checkedCount = checkedCount
+    }
 }
 
 extension GrowPhase {

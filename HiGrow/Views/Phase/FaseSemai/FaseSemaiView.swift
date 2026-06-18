@@ -13,8 +13,10 @@ struct FaseSemaiView: View {
 
     @AppStorage("semaiStartDate") private var startDate: Double = 0
     @AppStorage("semaiLastCompletedDay") private var lastCompletedDay: Int = -1
+    @AppStorage("semaiTimerEndTime") private var timerEndTime: Double = 0
 
     @State private var currentDay: SemaiDay = .dayZero
+    @State private var showReminder = false
     @PersistedSet("semai_checkedDayZero") var checkedDayZero = Set<UUID>()
     @PersistedSet("semai_checkedDayOneToSix") var checkedDayOneToSix = Set<UUID>()
     @PersistedSet("semai_checkedDaySeven") var checkedDaySeven = Set<UUID>()
@@ -27,6 +29,12 @@ struct FaseSemaiView: View {
     private let dayOrdinals = ["", "Pertama", "Kedua", "Ketiga", "Keempat", "Kelima", "Keenam", "Ketujuh"]
 
     private let dayDuration: TimeInterval = 5
+
+    private var dayNumber: Int {
+        guard startDate > 0 else { return 1 }
+        let elapsed = Date().timeIntervalSince1970 - startDate
+        return Int(elapsed / 86400) + 1
+    }
 
     private var calculatedDay: Int {
         guard startDate > 0 else { return 0 }
@@ -65,6 +73,26 @@ struct FaseSemaiView: View {
             currentDay = .dayZero
             return
         }
+
+        if timerEndTime > 0 {
+            let now = Date().timeIntervalSince1970
+            if now >= timerEndTime {
+                timerEndTime = 0
+                advanceToNextDay()
+                return
+            } else {
+                let remaining = timerEndTime - now
+                let manager = TimerManager(
+                    title: "Menuju hari berikutnya",
+                    duration: remaining
+                )
+                timerManager = manager
+                currentDay = .locked
+                manager.start()
+                return
+            }
+        }
+
         let day = lastCompletedDay
         switch day {
         case -1, 0: currentDay = .dayZero
@@ -80,12 +108,14 @@ struct FaseSemaiView: View {
             duration: dayDuration
         )
         timerManager = manager
+        timerEndTime = Date().timeIntervalSince1970 + dayDuration
         currentDay = .locked
         manager.start()
     }
 
     private func advanceToNextDay() {
         timerManager = nil
+        timerEndTime = 0
         let nextDay = lastCompletedDay + 1
         lastCompletedDay = nextDay
 
@@ -107,6 +137,7 @@ struct FaseSemaiView: View {
     private func resetPhase() {
         startDate = 0
         lastCompletedDay = -1
+        timerEndTime = 0
         currentDay = .dayZero
         checkedDayZero = Set<UUID>()
         checkedDayOneToSix = Set<UUID>()
@@ -118,6 +149,21 @@ struct FaseSemaiView: View {
         VStack(spacing: 0) {
             ScrollView {
                 VStack(spacing: 16) {
+                    HStack {
+                        Text("Hari ke - \(dayNumber)")
+                            .font(.BodyLarge)
+                            .foregroundColor(Color.NeutralPrimaryBlack)
+
+                        Spacer()
+
+                        Button {
+                            showReminder = true
+                        } label: {
+                            Image(systemName: "bell")
+                                .font(.system(size: 24))
+                                .foregroundColor(.NeutralPrimaryBlack)
+                        }
+                    }
 
                     Image(.mascotHiGrowSemai)
                         .resizable()
@@ -143,36 +189,22 @@ struct FaseSemaiView: View {
             checkedDaySeven = checkedDaySeven.intersection(daySevenIds)
         }
         .animation(.easeInOut, value: currentDay)
+        .sheet(isPresented: $showReminder) {
+            ReminderModal(
+                title: "Atur Pengingat",
+                isPresented: $showReminder
+            )
+        }
     }
 
     private var dayProgressView: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack {
-                Text("Fase Semai")
-                    .font(.BodyMediumSemibold)
-                    .foregroundColor(Color.NeutralPrimaryBlack)
-
-                Spacer()
-
-                Text("\(totalChecked)/12 selesai")
-                    .font(.BodyMediumSemibold)
-                    .foregroundColor(Color.NeutralPrimaryBlack)
-            }
-
-            GeometryReader { geometry in
-                ZStack(alignment: .leading) {
-                    RoundedRectangle(cornerRadius: 8)
-                        .fill(Color.NeutralDisabledBackground)
-                        .frame(height: 10)
-
-                    RoundedRectangle(cornerRadius: 8)
-                        .fill(Color.BrandPrimaryGreen)
-                        .frame(width: geometry.size.width * min(max(Double(totalChecked) / 12.0, 0), 1), height: 10)
-                        .animation(.easeInOut(duration: 0.3), value: totalChecked)
-                }
-            }
-            .frame(height: 10)
-        }
+        ProgressBarComponent(
+            phaseProgress: PhaseProgress(
+                phase: .faseSemai,
+                totalItems: 12,
+                checkedCount: totalChecked
+            )
+        )
     }
 
     @ViewBuilder

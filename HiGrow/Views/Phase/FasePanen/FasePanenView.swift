@@ -19,11 +19,13 @@ struct FasePanenView: View {
 
     @AppStorage("panenStartDate") private var startDate: Double = 0
     @AppStorage("panenLastCompletedDay") private var lastCompletedDay: Int = -1
+    @AppStorage("panenTimerEndTime") private var timerEndTime: Double = 0
 
     @PersistedSet("panen_checkedDayZero") var checkedDayZero = Set<UUID>()
     @PersistedSet("panen_checkedDaily") var checkedDaily = Set<UUID>()
 
     @State private var currentDay: PanenDay = .dayZero
+    @State private var showReminder = false
     @State private var timerManager: TimerManager?
 
     private var dayZeroIds: Set<UUID> { Set(ChecklistData.fasePanen[0...2].map { $0.id }) }
@@ -32,6 +34,12 @@ struct FasePanenView: View {
     private let dayOrdinals = ["", "Pertama", "Kedua", "Ketiga", "Keempat", "Kelima", "Keenam", "Ketujuh", "Kedelapan", "Kesembilan", "Kesepuluh", "Kesebelas", "Kedua Belas", "Ketiga Belas", "Keempat Belas", "Kelima Belas", "Keenam Belas", "Ketujuh Belas", "Kedelapan Belas", "Kesembilan Belas", "Kedua Puluh", "Kedua Puluh Satu", "Kedua Puluh Dua", "Kedua Puluh Tiga", "Kedua Puluh Empat", "Kedua Puluh Lima", "Kedua Puluh Enam", "Kedua Puluh Tujuh", "Kedua Puluh Delapan"]
 
     private let dayDuration: TimeInterval = 5
+
+    private var dayNumber: Int {
+        guard semaiStartDate > 0 else { return 1 }
+        let elapsed = Date().timeIntervalSince1970 - semaiStartDate
+        return Int(elapsed / 86400) + 1
+    }
 
     private var totalChecked: Int {
         let dayZeroDone = checkedDayZero.count
@@ -68,6 +76,26 @@ struct FasePanenView: View {
             currentDay = .dayZero
             return
         }
+
+        if timerEndTime > 0 {
+            let now = Date().timeIntervalSince1970
+            if now >= timerEndTime {
+                timerEndTime = 0
+                advanceToNextDay()
+                return
+            } else {
+                let remaining = timerEndTime - now
+                let manager = TimerManager(
+                    title: "Menuju hari berikutnya",
+                    duration: remaining
+                )
+                timerManager = manager
+                currentDay = .locked
+                manager.start()
+                return
+            }
+        }
+
         let day = lastCompletedDay
         switch day {
         case -1, 0: currentDay = .dayZero
@@ -82,12 +110,14 @@ struct FasePanenView: View {
             duration: dayDuration
         )
         timerManager = manager
+        timerEndTime = Date().timeIntervalSince1970 + dayDuration
         currentDay = .locked
         manager.start()
     }
 
     private func advanceToNextDay() {
         timerManager = nil
+        timerEndTime = 0
         let nextDay = lastCompletedDay + 1
         lastCompletedDay = nextDay
 
@@ -107,6 +137,7 @@ struct FasePanenView: View {
     private func resetAllPhases() {
         startDate = 0
         lastCompletedDay = -1
+        timerEndTime = 0
         semaiStartDate = 0
         semaiLastDay = -1
         tumbuhStartDate = 0
@@ -128,12 +159,32 @@ struct FasePanenView: View {
         clearPersistedSet("rimbun_checkedDaily")
         clearPersistedSet("panen_checkedDayZero")
         clearPersistedSet("panen_checkedDaily")
+        clearPersistedSet("semaiTimerEndTime")
+        clearPersistedSet("tumbuhTimerEndTime")
+        clearPersistedSet("rimbunTimerEndTime")
+        clearPersistedSet("panenTimerEndTime")
     }
 
     var body: some View {
         VStack(spacing: 0) {
             ScrollView {
                 VStack(spacing: 16) {
+                    HStack {
+                        Text("Hari ke - \(dayNumber)")
+                            .font(.BodyLarge)
+                            .foregroundColor(Color.NeutralPrimaryBlack)
+
+                        Spacer()
+
+                        Button {
+                            showReminder = true
+                        } label: {
+                            Image(systemName: "bell")
+                                .font(.system(size: 24))
+                                .foregroundColor(.NeutralPrimaryBlack)
+                        }
+                    }
+
                     phaseContent
                 }
                 .padding(.horizontal)
@@ -150,6 +201,12 @@ struct FasePanenView: View {
             checkedDaily = checkedDaily.intersection(dailyIds)
         }
         .animation(.easeInOut, value: currentDay)
+        .sheet(isPresented: $showReminder) {
+            ReminderModal(
+                title: "Atur Pengingat",
+                isPresented: $showReminder
+            )
+        }
     }
 
     @ViewBuilder
@@ -292,33 +349,13 @@ struct FasePanenView: View {
     }
 
     private var dayProgressView: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack {
-                Text("Fase Panen")
-                    .font(.BodyMediumSemibold)
-                    .foregroundColor(Color.NeutralPrimaryBlack)
-
-                Spacer()
-
-                Text("\(totalChecked)/15 selesai")
-                    .font(.BodyMediumSemibold)
-                    .foregroundColor(Color.NeutralPrimaryBlack)
-            }
-
-            GeometryReader { geometry in
-                ZStack(alignment: .leading) {
-                    RoundedRectangle(cornerRadius: 8)
-                        .fill(Color.NeutralDisabledBackground)
-                        .frame(height: 10)
-
-                    RoundedRectangle(cornerRadius: 8)
-                        .fill(Color.BrandPrimaryGreen)
-                        .frame(width: geometry.size.width * min(max(Double(totalChecked) / 15.0, 0), 1), height: 10)
-                        .animation(.easeInOut(duration: 0.3), value: totalChecked)
-                }
-            }
-            .frame(height: 10)
-        }
+        ProgressBarComponent(
+            phaseProgress: PhaseProgress(
+                phase: .fasePanen,
+                totalItems: 15,
+                checkedCount: totalChecked
+            )
+        )
     }
 
     private func summaryRow(label: String, value: String) -> some View {
