@@ -31,9 +31,8 @@ struct PersiapanBenihView: View {
     private var gelapSatuIds: Set<UUID> { Set(ChecklistData.persiapanBenih[4...7].map { $0.id }) }
     private var gelapDuaIds: Set<UUID> { Set(ChecklistData.persiapanBenih[8..<9].map { $0.id }) }
 
-    // Short durations for dev/testing. Change to 3600 / 86400 for production.
-    private let rendamDuration: TimeInterval = 20
-    private let tempatGelapDuration: TimeInterval = 20
+    private let rendamDuration: TimeInterval = 3600
+    private let tempatGelapDuration: TimeInterval = 86400
 
     private var allCheckedItems: Set<UUID> {
         checkedRendamSatu.union(checkedGelapSatu).union(checkedGelapDua)
@@ -82,6 +81,7 @@ struct PersiapanBenihView: View {
             step = .tempatGelapPhaseOne
         case .tempatGelapTimer:
             step = .tempatGelapPhaseTwo
+            NotificationManager.shared.scheduleFaseBenihReminder()
         default:
             break
         }

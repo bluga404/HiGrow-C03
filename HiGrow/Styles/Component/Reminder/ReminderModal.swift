@@ -9,17 +9,10 @@ import SwiftUI
 
 struct ReminderModal: View {
     let title: String
+    let phase: GrowPhase
     @Binding var isPresented: Bool
     @State private var reminderTime = Date()
     @State private var isReminderEnabled = true
-    @State private var repeatOption: RepeatOption = .never
-
-    enum RepeatOption: String, CaseIterable {
-        case never = "Never"
-        case daily = "Daily"
-        case weekly = "Weekly"
-        case monthly = "Monthly"
-    }
 
     var body: some View {
         NavigationStack {
@@ -45,14 +38,6 @@ struct ReminderModal: View {
                         .listRowBackground(Color.clear)
                     }
                 }
-
-                Section {
-                    Picker("Repeat", selection: $repeatOption) {
-                        ForEach(RepeatOption.allCases, id: \.self) { option in
-                            Text(option.rawValue).tag(option)
-                        }
-                    }
-                }
             }
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
@@ -64,12 +49,20 @@ struct ReminderModal: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save") {
+                        saveReminder()
                         isPresented = false
                     }
                     .fontWeight(.semibold)
                 }
             }
         }
+    }
+
+    private func saveReminder() {
+        if isReminderEnabled {
+            NotificationManager.shared.scheduleDailyReminder(time: reminderTime, phase: phase)
+        }
+        CalendarManager.shared.createPhaseSchedule(phase: phase, startDate: Date())
     }
 
     private var formattedTime: String {
@@ -82,6 +75,7 @@ struct ReminderModal: View {
 #Preview {
     ReminderModal(
         title: "Atur Pengingat",
+        phase: .faseSemai,
         isPresented: .constant(true)
     )
 }

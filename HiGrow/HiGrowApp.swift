@@ -2,6 +2,10 @@ import SwiftUI
 
 @main
 struct HiGrowApp: App {
+    init() {
+        _ = NotificationManager.shared
+    }
+
     var body: some Scene {
         WindowGroup {
             ContentView()
