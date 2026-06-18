@@ -223,8 +223,7 @@ struct FaseTumbuhView: View {
                 let allChecked = ChecklistData.faseTumbuh[3...4].allSatisfy { checkedDaily.contains($0.id) }
                 if allChecked {
                     Button("Mulai Fase Rimbun") {
-                        currentDay = .completed
-                        updateNavTitle()
+                        onComplete?()
                     }
                     .primaryButton()
                 } else {
