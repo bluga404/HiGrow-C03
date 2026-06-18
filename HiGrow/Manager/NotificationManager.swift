@@ -70,6 +70,29 @@ class NotificationManager: NSObject {
         }
     }
 
+    // MARK: - Test Notification (10 seconds)
+
+    func scheduleTestNotification(phase: GrowPhase) {
+        let content = UNMutableNotificationContent()
+        content.title = "HiGrow - Test \(phase.displayName)"
+        content.body = "Notifikasi berhasil! Cek Apple Reminders untuk daftar tugas."
+        content.sound = .default
+
+        let trigger = UNTimeIntervalNotificationTrigger(timeInterval: 10, repeats: false)
+
+        let request = UNNotificationRequest(
+            identifier: "test_reminder_\(phase.rawValue)_\(Date().timeIntervalSince1970)",
+            content: content,
+            trigger: trigger
+        )
+
+        UNUserNotificationCenter.current().add(request) { error in
+            if let error = error {
+                print("Failed to schedule test notification: \(error.localizedDescription)")
+            }
+        }
+    }
+
     // MARK: - Cancel
 
     func cancelNotifications(for phase: GrowPhase) {
