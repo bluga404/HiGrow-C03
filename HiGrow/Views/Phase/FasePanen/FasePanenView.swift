@@ -87,7 +87,8 @@ struct FasePanenView: View {
                 let remaining = timerEndTime - now
                 let manager = TimerManager(
                     title: "Menuju hari berikutnya",
-                    duration: remaining
+                    duration: remaining,
+                    shouldEnableLiveActivity: false
                 )
                 timerManager = manager
                 currentDay = .locked
@@ -107,7 +108,8 @@ struct FasePanenView: View {
     private func startTimerAndLock() {
         let manager = TimerManager(
             title: "Menuju hari berikutnya",
-            duration: dayDuration
+            duration: dayDuration,
+            shouldEnableLiveActivity: false
         )
         timerManager = manager
         timerEndTime = Date().timeIntervalSince1970 + dayDuration
@@ -318,12 +320,14 @@ struct FasePanenView: View {
         case .daily(let day):
             if day == 6 {
                 Button("Mulai Panen") {
+                    lastCompletedDay = 7
                     currentDay = .completed
                 }
                 .acceptButton()
             } else {
                 VStack(spacing: 8) {
                     Button("Mulai Panen") {
+                        lastCompletedDay = 7
                         currentDay = .completed
                     }
                     .acceptButton()

@@ -67,7 +67,8 @@ struct FaseTumbuhView: View {
                 let remaining = timerEndTime - now
                 let manager = TimerManager(
                     title: "Menuju hari berikutnya",
-                    duration: remaining
+                    duration: remaining,
+                    shouldEnableLiveActivity: false
                 )
                 timerManager = manager
                 currentDay = .locked
@@ -87,7 +88,8 @@ struct FaseTumbuhView: View {
     private func startTimerAndLock() {
         let manager = TimerManager(
             title: "Menuju hari berikutnya",
-            duration: dayDuration
+            duration: dayDuration,
+            shouldEnableLiveActivity: false
         )
         timerManager = manager
         timerEndTime = Date().timeIntervalSince1970 + dayDuration

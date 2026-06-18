@@ -61,23 +61,25 @@ class TimerManager: ObservableObject {
     @Published var timer: TimerModel
     private var timerTask: Timer?
     private var activity: Activity<TimerActivityAttributes>?
+    private let shouldEnableLiveActivity: Bool
 
-    init(title: String, duration: TimeInterval) {
+    init(title: String, duration: TimeInterval, shouldEnableLiveActivity: Bool = true) {
         self.timer = TimerModel(title: title, totalDuration: duration)
+        self.shouldEnableLiveActivity = shouldEnableLiveActivity
     }
 
     func start() {
         guard !timer.isRunning else { return }
         timer.start()
-        startLiveActivity()
+        if shouldEnableLiveActivity { startLiveActivity() }
         timerTask = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
             DispatchQueue.main.async {
                 self?.timer.tick()
-                self?.updateLiveActivity()
+                if self?.shouldEnableLiveActivity == true { self?.updateLiveActivity() }
                 if self?.timer.isRunning == false {
                     self?.stopTimer()
                     if self?.timer.remainingTime == 0 {
-                        self?.endLiveActivity()
+                        if self?.shouldEnableLiveActivity == true { self?.endLiveActivity() }
                     }
                 }
             }
@@ -87,13 +89,13 @@ class TimerManager: ObservableObject {
     func pause() {
         timer.pause()
         stopTimer()
-        updateLiveActivity()
+        if shouldEnableLiveActivity { updateLiveActivity() }
     }
 
     func reset() {
         timer.reset()
         stopTimer()
-        endLiveActivity()
+        if shouldEnableLiveActivity { endLiveActivity() }
     }
 
     private func stopTimer() {
@@ -154,5 +156,6 @@ class TimerManager: ObservableObject {
 
     deinit {
         stopTimer()
+        if shouldEnableLiveActivity { endLiveActivity() }
     }
 }

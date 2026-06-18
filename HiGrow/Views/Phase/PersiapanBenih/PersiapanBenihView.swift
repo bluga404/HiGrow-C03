@@ -20,6 +20,7 @@ struct PersiapanBenihView: View {
     @State private var step: PersiapanStep = .rendamPhaseOne
     @AppStorage("persiapanBenihStep") private var persistedStep: String = PersiapanStep.rendamPhaseOne.rawValue
     @AppStorage("persiapanBenihTimerEndTime") private var timerEndTime: Double = 0
+    @AppStorage("persiapanBenihTimerOriginalDuration") private var timerOriginalDuration: Double = 0
     @PersistedSet("persiapanBenih_checkedRendamSatu") var checkedRendamSatu = Set<UUID>()
     @PersistedSet("persiapanBenih_checkedGelapSatu") var checkedGelapSatu = Set<UUID>()
     @PersistedSet("persiapanBenih_checkedGelapDua") var checkedGelapDua = Set<UUID>()
@@ -31,8 +32,8 @@ struct PersiapanBenihView: View {
     private var gelapDuaIds: Set<UUID> { Set(ChecklistData.persiapanBenih[8..<9].map { $0.id }) }
 
     // Short durations for dev/testing. Change to 3600 / 86400 for production.
-    private let rendamDuration: TimeInterval = 15
-    private let tempatGelapDuration: TimeInterval = 15
+    private let rendamDuration: TimeInterval = 20
+    private let tempatGelapDuration: TimeInterval = 20
 
     private var allCheckedItems: Set<UUID> {
         checkedRendamSatu.union(checkedGelapSatu).union(checkedGelapDua)
@@ -45,6 +46,7 @@ struct PersiapanBenihView: View {
     private func handleConfirmationAccept() {
         switch activeConfirmation {
         case .rendam:
+            timerOriginalDuration = rendamDuration
             let manager = TimerManager(
                 title: "Timer Perendaman",
                 duration: rendamDuration
@@ -55,6 +57,7 @@ struct PersiapanBenihView: View {
             persistedStep = step.rawValue
             manager.start()
         case .tempatGelap:
+            timerOriginalDuration = tempatGelapDuration
             let manager = TimerManager(
                 title: "Timer penyimpanan",
                 duration: tempatGelapDuration
@@ -73,6 +76,7 @@ struct PersiapanBenihView: View {
     private func advanceFromTimer() {
         timerManager = nil
         timerEndTime = 0
+        timerOriginalDuration = 0
         switch step {
         case .rendamTimer:
             step = .tempatGelapPhaseOne
@@ -95,25 +99,37 @@ struct PersiapanBenihView: View {
         let now = Date().timeIntervalSince1970
         if now >= timerEndTime {
             timerEndTime = 0
-            advanceFromTimer()
+            let expiredStep = PersiapanStep(rawValue: persistedStep) ?? step
+            switch expiredStep {
+            case .rendamTimer:
+                step = .tempatGelapPhaseOne
+            case .tempatGelapTimer:
+                step = .tempatGelapPhaseTwo
+            default:
+                break
+            }
+            persistedStep = step.rawValue
         } else {
             let remaining = timerEndTime - now
+            let restoredStep = PersiapanStep(rawValue: persistedStep) ?? step
+            let originalDuration = timerOriginalDuration > 0 ? timerOriginalDuration : remaining
             let manager: TimerManager
-            switch step {
+            switch restoredStep {
             case .rendamTimer:
                 manager = TimerManager(
                     title: "Perendaman Benih akan berlangsung selama 1 jam",
-                    duration: remaining
+                    duration: originalDuration
                 )
+                manager.timer.remainingTime = remaining
+                step = .rendamTimer
             case .tempatGelapTimer:
                 manager = TimerManager(
                     title: "Penyimpanan di tempat gelap selama 24 jam",
-                    duration: remaining
+                    duration: originalDuration
                 )
+                manager.timer.remainingTime = remaining
+                step = .tempatGelapTimer
             default:
-                if let restoredStep = PersiapanStep(rawValue: persistedStep) {
-                    step = restoredStep
-                }
                 return
             }
             timerManager = manager
@@ -164,8 +180,17 @@ struct PersiapanBenihView: View {
             timerManager?.reset()
             timerManager = nil
             timerEndTime = 0
-            persistedStep = PersiapanStep.rendamPhaseOne.rawValue
-            step = .rendamPhaseOne
+            timerOriginalDuration = 0
+            let currentStep = PersiapanStep(rawValue: persistedStep) ?? .rendamPhaseOne
+            let fallback: PersiapanStep
+            switch currentStep {
+            case .tempatGelapTimer, .tempatGelapPhaseOne, .tempatGelapPhaseTwo:
+                fallback = .tempatGelapPhaseOne
+            default:
+                fallback = .rendamPhaseOne
+            }
+            persistedStep = fallback.rawValue
+            step = fallback
         }
     }
 
@@ -213,7 +238,7 @@ struct PersiapanBenihView: View {
                     tip: TipCardModel(
                         title: "Sembari Menunggu",
                         subtitle: "Yang bisa kamu lakukan",
-                        description: "Cari tempat yan tidak terkena sinar matahari langsung, tapi masih mendapatkan cahaya matahari (contoh: teras rumah, di dekat jendela, dll)",
+                        description: "Cari tempat yang tidak terkena sinar matahari langsung, tapi masih mendapatkan cahaya matahari (contoh: teras rumah, di dekat jendela, dll)",
                         imageName: "vege"
                     )
                 )
