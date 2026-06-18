@@ -1,75 +1,66 @@
-//
-//  OnBoardingView.swift
-//  HiGrow
-//
-//  Created by Jon on 07/06/26.
-//
-
 import SwiftUI
 
 struct OnBoardingView: View {
-    @Binding var phase: AppPhase
+    var onFinish: () -> Void
     @State private var currentPage = 0
 
+    private let pages: [(image: ImageResource, title: String, description: String)] = [
+        (.onboard1, "HiGrow", "Temani perjalanan kangkungmu dari benih sampai panen"),
+        (.onboard2, "Dipandu Per Fase", "Checklist dan reminder membantu kamu merawat kangkung lebih teratur"),
+        (.onboard3, "Kenapa Kratky?", "Cara termudah memulai hidroponik. Praktis dan minim perawatan"),
+        (.onboard4, "Panen dalam 28 hari", "Mulai dengan kangkung, cepat tumbuh, mudah dirawat, dan bisa dipanen berulang")
+    ]
+
     var body: some View {
-        VStack(spacing: 0){
+        VStack(spacing: 0) {
+            TabView(selection: $currentPage) {
+                ForEach(Array(pages.enumerated()), id: \.offset) { index, page in
+                    VStack(spacing: 0) {
+                        Spacer()
 
-            Spacer()
+                        Image(page.image)
+                            .resizable()
+                            .scaledToFit()
+                            .frame(maxWidth: 300)
 
-            ZStack {
-                // Page 1
-                if currentPage == 0 {
-                    VStack{
-                        Image(.onboard1)
-                        
-                        Text("HiGrow")
+                        Spacer()
+
+                        Text(page.title)
                             .foregroundStyle(Color.BrandPrimaryGreen)
                             .font(.DisplayLarge)
-                        
-                        Text("Temani perjalanan kangkungmu dari benih sampai panen")
+
+                        Text(page.description)
                             .multilineTextAlignment(.center)
                             .foregroundStyle(Color.NeutralDisabledText)
                             .font(.BodyLarge)
+                            .padding(.horizontal, 16)
+                            .padding(.top, 8)
                     }
-                }
-                
-                //page 2
-                if currentPage == 1 {
-                    VStack{
-                        Image(.onboard2)
-                        
-                        Text("Dipandu Per Fase")
-                            .foregroundStyle(Color.BrandPrimaryGreen)
-                            .font(.DisplayLarge)
-                        
-                        Text("Checklist dan reminder membantu kamu merawat kangkung lebih teratur")
-                            .multilineTextAlignment(.center)
-                            .foregroundStyle(Color.NeutralDisabledText)
-                            .font(.BodyLarge)
-                    }
+                    .tag(index)
                 }
             }
-            .animation(.easeInOut(duration: 0.4), value: currentPage)
+            .tabViewStyle(.page(indexDisplayMode: .never))
+            .animation(.easeInOut(duration: 0.3), value: currentPage)
 
             HStack(spacing: 8) {
-                Circle()
-                    .fill(currentPage == 0 ? Color.BrandPrimaryGreen : Color.NeutralDisabledBackground)
-                    .frame(width: 8, height: 8)
-                Circle()
-                    .fill(currentPage == 1 ? Color.BrandPrimaryGreen : Color.NeutralDisabledBackground)
-                    .frame(width: 8, height: 8)
+                ForEach(0..<pages.count, id: \.self) { index in
+                    Circle()
+                        .fill(index == currentPage ? Color.BrandPrimaryGreen : Color.NeutralDisabledBackground)
+                        .frame(width: 8, height: 8)
+                }
             }
-            .padding(16)
+            .padding(.top, 24)
+            .padding(.bottom, 16)
 
             Spacer()
 
-            Button(currentPage == 0 ? "Selanjutnya" : "Mulai Sekarang") {
-                if currentPage == 0 {
+            Button(currentPage < pages.count - 1 ? "Selanjutnya" : "Mulai Sekarang") {
+                if currentPage < pages.count - 1 {
                     withAnimation {
-                        currentPage = 1
+                        currentPage += 1
                     }
                 } else {
-                    phase = .home
+                    onFinish()
                 }
             }
             .primaryButton()
@@ -79,5 +70,5 @@ struct OnBoardingView: View {
 }
 
 #Preview {
-    OnBoardingView(phase: .constant(.onboarding))
+    OnBoardingView(onFinish: {})
 }

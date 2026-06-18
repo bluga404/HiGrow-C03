@@ -9,12 +9,18 @@ import SwiftUI
 
 struct SplashScreen: View {
     var body: some View {
-        Image(.logo)
-        
-        Text("HiGrow")
-            .foregroundStyle(Color.BrandPrimaryGreen)
-            .font(.DisplayLarge)
-        
+        VStack(spacing: 20) {
+            Image(.logo)
+                .resizable()
+                .scaledToFit()
+                .frame(width: 200, height: 200)
+            
+            Text("HiGrow")
+                .foregroundStyle(Color.BrandPrimaryGreen)
+                .font(.DisplayLarge)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Color.white)
     }
 }
 
