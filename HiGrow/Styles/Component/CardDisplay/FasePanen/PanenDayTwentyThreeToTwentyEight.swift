@@ -72,7 +72,7 @@ struct PanenDayTwentyThreeToTwentyEight_Preview: View {
     @State private var checkedItems = Set<UUID>()
     var body: some View {
         PanenDayTwentyThreeToTwentyEight(
-            items: Array(ChecklistData.fasePanen[3...4]),
+            items: Array(ChecklistData.fasePanen[3..<4]),
             checkedItems: $checkedItems
         )
         .padding()

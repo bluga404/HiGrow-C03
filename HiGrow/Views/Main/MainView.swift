@@ -167,7 +167,7 @@ struct MainView: View {
                     checkedItems: loadCheckedItems(for: phase),
                     onDismiss: { summaryPhase = nil }
                 )
-                .presentationDetents([.medium, .large])
+                .presentationDetents([.large])
                 .presentationDragIndicator(.visible)
             }
         }

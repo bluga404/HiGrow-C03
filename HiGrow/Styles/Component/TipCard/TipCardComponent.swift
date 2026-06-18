@@ -45,6 +45,7 @@ struct TipCardComponent: View {
                 }
             }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(20)
         .background(Color.WarningSurfaceYellow.opacity(0.3))
         .cornerRadius(16)

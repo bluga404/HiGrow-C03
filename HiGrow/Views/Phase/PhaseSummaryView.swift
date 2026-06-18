@@ -14,7 +14,7 @@ struct PhaseSummaryView: View {
     }
 
     var body: some View {
-        ScrollView {
+        ScrollView(.vertical, showsIndicators: false) {
             VStack(spacing: 20) {
                 Image(systemName: "checkmark.circle.fill")
                     .font(.system(size: 56))
@@ -31,6 +31,7 @@ struct PhaseSummaryView: View {
                     .font(.BodyMedium)
                     .foregroundColor(Color.NeutralDisabledText)
                     .multilineTextAlignment(.center)
+                    .padding(.horizontal, 16)
 
                 VStack(alignment: .leading, spacing: 0) {
                     summaryRow(label: "Total Task yang dikerjakan", value: "\(items.count) item")
@@ -40,7 +41,7 @@ struct PhaseSummaryView: View {
                 
                 HStack{
                     Text("Task yang dikerjakan")
-                    
+                        .font(.BodyMediumSemibold)
                     Spacer()
                 }.padding(.horizontal)
                 
@@ -62,9 +63,9 @@ struct PhaseSummaryView: View {
                     onDismiss()
                 }
                 .primaryButton()
-                .padding(.horizontal)
                 .padding(.bottom, 8)
             }
+            .padding(.horizontal, 16)
             .padding(.top, 12)
         }
     }
