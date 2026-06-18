@@ -162,11 +162,13 @@ struct MainView: View {
                 )
             }
             .sheet(item: $summaryPhase) { phase in
-                PhaseSummaryView(
-                    phase: phase,
-                    checkedItems: loadCheckedItems(for: phase),
-                    onDismiss: { summaryPhase = nil }
-                )
+                NavigationStack {
+                    PhaseSummaryView(
+                        phase: phase,
+                        checkedItems: loadCheckedItems(for: phase),
+                        onDismiss: { summaryPhase = nil }
+                    )
+                }
                 .presentationDetents([.large])
                 .presentationDragIndicator(.visible)
             }

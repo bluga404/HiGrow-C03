@@ -34,7 +34,7 @@ struct PhaseSummaryView: View {
                     .padding(.horizontal, 16)
 
                 VStack(alignment: .leading, spacing: 0) {
-                    summaryRow(label: "Total Task yang dikerjakan", value: "\(items.count) item")
+                    SummaryRow(label: "Total Task yang dikerjakan", value: "\(items.count) item")
                 }
                 .cardDisplay()
                 .padding(.horizontal)
@@ -48,7 +48,7 @@ struct PhaseSummaryView: View {
 
                 VStack(alignment: .leading, spacing: 0) {
                     ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
-                        checklistRow(item: item)
+                        ChecklistRow(item: item)
 
                         if index < items.count - 1 {
                             Divider()
@@ -58,50 +58,19 @@ struct PhaseSummaryView: View {
                 }
                 .cardDisplay()
                 .padding(.horizontal)
-
-                Button("Tutup") {
-                    onDismiss()
-                }
-                .primaryButton()
-                .padding(.bottom, 8)
             }
             .padding(.horizontal, 16)
             .padding(.top, 12)
         }
-    }
-
-    private func summaryRow(label: String, value: String) -> some View {
-        HStack {
-            Text(label)
-                .font(.BodyMedium)
-                .foregroundColor(Color.NeutralDisabledText)
-
-            Spacer()
-
-            Text(value)
-                .font(.BodyMediumSemibold)
-                .foregroundColor(Color.NeutralPrimaryBlack)
+        .toolbar {
+            ToolbarItem(placement: .confirmationAction) {
+                Button("Close") {
+                    onDismiss()
+                }
+            }
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 14)
     }
 
-    private func checklistRow(item: checklistTodo) -> some View {
-        HStack(alignment: .top, spacing: 12) {
-            Image(systemName: "checkmark.circle.fill")
-                .foregroundColor(Color.SuccessPrimaryGreen)
-                .font(.system(size: 18))
-
-            Text(item.desc)
-                .font(.BodyMedium)
-                .foregroundColor(Color.NeutralPrimaryBlack)
-                .fixedSize(horizontal: false, vertical: true)
-
-            Spacer()
-        }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 12)
-    }
 }
 
 #Preview {
