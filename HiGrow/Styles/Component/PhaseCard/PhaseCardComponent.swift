@@ -18,12 +18,14 @@ struct PhaseCardComponent: View {
     let state: PhaseState
     let index: Int
     let isLast: Bool
+    let onCompletedTap: (() -> Void)?
 
-    init(phase: GrowPhase, state: PhaseState, index: Int, isLast: Bool = false) {
+    init(phase: GrowPhase, state: PhaseState, index: Int, isLast: Bool = false, onCompletedTap: (() -> Void)? = nil) {
         self.phase = phase
         self.state = state
         self.index = index
         self.isLast = isLast
+        self.onCompletedTap = onCompletedTap
     }
 
     var body: some View {
@@ -62,6 +64,23 @@ struct PhaseCardComponent: View {
                             RoundedRectangle(cornerRadius: 12)
                                 .stroke(cardBorderColor, lineWidth: state == .active ? 2 : 0)
                         )
+                } else if state == .completed {
+                    Button {
+                        onCompletedTap?()
+                    } label: {
+                        activeCard
+                            .padding(.horizontal, 16)
+                            .padding(.vertical, 14)
+                            .frame(maxWidth: .infinity)
+                            .background(cardBackgroundColor)
+                            .cornerRadius(12)
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 12)
+                                    .stroke(cardBorderColor, lineWidth: 0)
+                            )
+                            .contentShape(RoundedRectangle(cornerRadius: 12))
+                    }
+                    .buttonStyle(.plain)
                 } else {
                     NavigationLink(value: phase) {
                         activeCard
@@ -154,10 +173,12 @@ struct PhaseCardComponent: View {
 struct PhaseCardListView: View {
     let currentPhase: GrowPhase
     let completedPhases: Set<GrowPhase>
+    let onCompletedPhaseTap: ((GrowPhase) -> Void)?
 
-    init(currentPhase: GrowPhase, completedPhases: Set<GrowPhase>) {
+    init(currentPhase: GrowPhase, completedPhases: Set<GrowPhase>, onCompletedPhaseTap: ((GrowPhase) -> Void)? = nil) {
         self.currentPhase = currentPhase
         self.completedPhases = completedPhases
+        self.onCompletedPhaseTap = onCompletedPhaseTap
     }
 
     var body: some View {
@@ -167,7 +188,10 @@ struct PhaseCardListView: View {
                     phase: phase,
                     state: stateFor(phase: phase),
                     index: index + 1,
-                    isLast: index == GrowPhase.allCases.count - 1
+                    isLast: index == GrowPhase.allCases.count - 1,
+                    onCompletedTap: completedPhases.contains(phase) ? {
+                        onCompletedPhaseTap?(phase)
+                    } : nil
                 )
             }
         }
@@ -188,7 +212,8 @@ struct PhaseCardListView: View {
     NavigationStack {
         PhaseCardListView(
             currentPhase: .persiapanBenih,
-            completedPhases: [.persiapanAlat]
+            completedPhases: [.persiapanAlat],
+            onCompletedPhaseTap: { _ in }
         )
         .padding()
     }

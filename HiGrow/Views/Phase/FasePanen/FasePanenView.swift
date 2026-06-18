@@ -19,6 +19,7 @@ struct FasePanenView: View {
 
     @AppStorage("panenStartDate") private var startDate: Double = 0
     @AppStorage("panenLastCompletedDay") private var lastCompletedDay: Int = -1
+    @AppStorage("panenTimerEndTime") private var timerEndTime: Double = 0
 
     @PersistedSet("panen_checkedDayZero") var checkedDayZero = Set<UUID>()
     @PersistedSet("panen_checkedDaily") var checkedDaily = Set<UUID>()
@@ -75,6 +76,26 @@ struct FasePanenView: View {
             currentDay = .dayZero
             return
         }
+
+        if timerEndTime > 0 {
+            let now = Date().timeIntervalSince1970
+            if now >= timerEndTime {
+                timerEndTime = 0
+                advanceToNextDay()
+                return
+            } else {
+                let remaining = timerEndTime - now
+                let manager = TimerManager(
+                    title: "Menuju hari berikutnya",
+                    duration: remaining
+                )
+                timerManager = manager
+                currentDay = .locked
+                manager.start()
+                return
+            }
+        }
+
         let day = lastCompletedDay
         switch day {
         case -1, 0: currentDay = .dayZero
@@ -89,12 +110,14 @@ struct FasePanenView: View {
             duration: dayDuration
         )
         timerManager = manager
+        timerEndTime = Date().timeIntervalSince1970 + dayDuration
         currentDay = .locked
         manager.start()
     }
 
     private func advanceToNextDay() {
         timerManager = nil
+        timerEndTime = 0
         let nextDay = lastCompletedDay + 1
         lastCompletedDay = nextDay
 
@@ -114,6 +137,7 @@ struct FasePanenView: View {
     private func resetAllPhases() {
         startDate = 0
         lastCompletedDay = -1
+        timerEndTime = 0
         semaiStartDate = 0
         semaiLastDay = -1
         tumbuhStartDate = 0
@@ -135,6 +159,10 @@ struct FasePanenView: View {
         clearPersistedSet("rimbun_checkedDaily")
         clearPersistedSet("panen_checkedDayZero")
         clearPersistedSet("panen_checkedDaily")
+        clearPersistedSet("semaiTimerEndTime")
+        clearPersistedSet("tumbuhTimerEndTime")
+        clearPersistedSet("rimbunTimerEndTime")
+        clearPersistedSet("panenTimerEndTime")
     }
 
     var body: some View {
