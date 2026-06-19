@@ -1,4 +1,5 @@
 import SwiftUI
+import ActivityKit
 
 enum PersiapanStep: String, CaseIterable {
     case rendamPhaseOne
@@ -74,6 +75,7 @@ struct PersiapanBenihView: View {
     }
 
     private func advanceFromTimer() {
+        timerManager?.reset()
         timerManager = nil
         timerEndTime = 0
         timerOriginalDuration = 0
@@ -99,6 +101,11 @@ struct PersiapanBenihView: View {
         let now = Date().timeIntervalSince1970
         if now >= timerEndTime {
             timerEndTime = 0
+            for activity in Activity<TimerActivityAttributes>.activities {
+                Task {
+                    await activity.end(.init(state: activity.content.state, staleDate: nil), dismissalPolicy: .after(.now))
+                }
+            }
             let expiredStep = PersiapanStep(rawValue: persistedStep) ?? step
             switch expiredStep {
             case .rendamTimer:

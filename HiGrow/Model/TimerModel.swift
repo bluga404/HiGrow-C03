@@ -156,6 +156,5 @@ class TimerManager: ObservableObject {
 
     deinit {
         stopTimer()
-        if shouldEnableLiveActivity { endLiveActivity() }
     }
 }
