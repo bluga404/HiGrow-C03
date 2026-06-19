@@ -1,11 +1,5 @@
 import SwiftUI
 
-enum AppPhase {
-    case splash
-    case onboarding
-    case home
-}
-
 enum DetailScreen: Hashable {
     case fasePersiapanAlat
     case fasePersiapanBenih1
@@ -20,30 +14,33 @@ enum DetailScreen: Hashable {
 
 struct ContentView: View {
     @AppStorage("hasStarted") private var hasStarted = false
-    @State private var phase: AppPhase = .splash
+    @State private var showSplash = true
+    @State private var showOnboarding = false
 
     var body: some View {
-        if hasStarted {
+        ZStack {
             MainView()
-        } else {
-            switch phase {
-            case .splash:
+                .opacity(showSplash ? 0 : 1)
+
+            if showSplash {
                 SplashScreen()
                     .onAppear {
                         DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
-                            withAnimation { phase = .onboarding }
+                            withAnimation {
+                                showSplash = false
+                                if !hasStarted {
+                                    showOnboarding = true
+                                }
+                            }
                         }
                     }
-            case .onboarding:
-                OnBoardingView(phase: $phase)
-                    .onChange(of: phase) { _, newPhase in
-                        if newPhase == .home {
-                            hasStarted = true
-                        }
-                    }
-            case .home:
-                MainView()
             }
+        }
+        .fullScreenCover(isPresented: $showOnboarding) {
+            OnBoardingView(onFinish: {
+                hasStarted = true
+                showOnboarding = false
+            })
         }
     }
 }
