@@ -221,7 +221,6 @@ struct FaseSemaiView: View {
                             }
                         }
                 }
-                .padding()
             }
 
         case .dayOneToSix:

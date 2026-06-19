@@ -185,7 +185,6 @@ struct FaseRimbunView: View {
                             }
                         }
                 }
-                .padding()
             }
 
         case .daily:
