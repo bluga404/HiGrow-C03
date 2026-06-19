@@ -1,21 +1,10 @@
 import SwiftUI
 
-enum DetailScreen: Hashable {
-    case fasePersiapanAlat
-    case fasePersiapanBenih1
-    case fasePersiapanBenih2
-    case fasePersiapanBenih3
-    case fasePersiapanBenih4
-    case faseSemai
-    case faseTumbuh
-    case faseRimbun
-    case fasePanen
-}
-
 struct ContentView: View {
     @AppStorage("hasStarted") private var hasStarted = false
     @State private var showSplash = true
     @State private var showOnboarding = false
+    @State private var showStarter = false
 
     var body: some View {
         ZStack {
@@ -38,8 +27,14 @@ struct ContentView: View {
         }
         .fullScreenCover(isPresented: $showOnboarding) {
             OnBoardingView(onFinish: {
-                hasStarted = true
                 showOnboarding = false
+                showStarter = true
+            })
+        }
+        .fullScreenCover(isPresented: $showStarter) {
+            StarterView(onComplete: {
+                showStarter = false
+                hasStarted = true
             })
         }
     }
