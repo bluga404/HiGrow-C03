@@ -31,8 +31,8 @@ struct PersiapanBenihView: View {
     private var gelapSatuIds: Set<UUID> { Set(ChecklistData.persiapanBenih[4...7].map { $0.id }) }
     private var gelapDuaIds: Set<UUID> { Set(ChecklistData.persiapanBenih[8..<9].map { $0.id }) }
 
-    private let rendamDuration: TimeInterval = 3600
-    private let tempatGelapDuration: TimeInterval = 86400
+    private let rendamDuration: TimeInterval = 10
+    private let tempatGelapDuration: TimeInterval = 10
 
     private var allCheckedItems: Set<UUID> {
         checkedRendamSatu.union(checkedGelapSatu).union(checkedGelapDua)
@@ -172,6 +172,26 @@ struct PersiapanBenihView: View {
         .animation(.easeInOut, value: step)
         .onAppear {
             restoreTimerState()
+            checkedRendamSatu = checkedRendamSatu.intersection(rendamSatuIds)
+            checkedGelapSatu = checkedGelapSatu.intersection(gelapSatuIds)
+            checkedGelapDua = checkedGelapDua.intersection(gelapDuaIds)
+        }
+        .onChange(of: checkedRendamSatu) { oldValue, newValue in
+            if !ReminderSyncManager.shared.isSyncing {
+                ReminderSyncManager.shared.syncToReminders(phase: .persiapanBenih)
+            }
+        }
+        .onChange(of: checkedGelapSatu) { oldValue, newValue in
+            if !ReminderSyncManager.shared.isSyncing {
+                ReminderSyncManager.shared.syncToReminders(phase: .persiapanBenih)
+            }
+        }
+        .onChange(of: checkedGelapDua) { oldValue, newValue in
+            if !ReminderSyncManager.shared.isSyncing {
+                ReminderSyncManager.shared.syncToReminders(phase: .persiapanBenih)
+            }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: ReminderSyncManager.reminderSyncDidComplete)) { _ in
             checkedRendamSatu = checkedRendamSatu.intersection(rendamSatuIds)
             checkedGelapSatu = checkedGelapSatu.intersection(gelapSatuIds)
             checkedGelapDua = checkedGelapDua.intersection(gelapDuaIds)

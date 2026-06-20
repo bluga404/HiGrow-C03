@@ -23,7 +23,9 @@ struct MainView: View {
         completedPhasesRaw = phases.map(\.rawValue).joined(separator: ",")
         if let index = GrowPhase.allCases.firstIndex(of: phase),
            index + 1 < GrowPhase.allCases.count {
-            currentPhaseRaw = GrowPhase.allCases[index + 1].rawValue
+            let nextPhase = GrowPhase.allCases[index + 1]
+            currentPhaseRaw = nextPhase.rawValue
+            CalendarManager.shared.createRemindersForPhase(phase: nextPhase)
         }
         navPath = NavigationPath()
     }
@@ -181,6 +183,7 @@ struct MainView: View {
                 NotificationManager.shared.requestAuthorization()
                 CalendarManager.shared.requestAccess()
             }
+            ReminderSyncManager.shared.syncAllPhases()
         }
     }
 }

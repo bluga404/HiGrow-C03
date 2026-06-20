@@ -4,7 +4,8 @@ import Foundation
 class CalendarManager {
     static let shared = CalendarManager()
 
-    private let eventStore = EKEventStore()
+    static let sharedEventStore = EKEventStore()
+    private var eventStore: EKEventStore { Self.sharedEventStore }
 
     private init() {}
 
@@ -80,6 +81,7 @@ class CalendarManager {
     func createRemindersForPhase(phase: GrowPhase) {
         let items = phase.checklistItems
         var reminderIDs: [String] = []
+        var mapping: [String: String] = [:]
 
         let calendar = Calendar.current
         let now = Date()
@@ -97,12 +99,14 @@ class CalendarManager {
             do {
                 try eventStore.save(reminder, commit: true)
                 reminderIDs.append(reminder.calendarItemIdentifier)
+                mapping[reminder.calendarItemIdentifier] = item.id.uuidString
             } catch {
                 print("Failed to create reminder: \(error.localizedDescription)")
             }
         }
 
         saveReminderIDs(reminderIDs, for: phase)
+        ReminderSyncManager.shared.saveMapping(mapping, for: phase)
     }
 
     // MARK: - Remove Phase Schedule
@@ -160,7 +164,7 @@ class CalendarManager {
         UserDefaults.standard.set(ids, forKey: reminderStorageKey(for: phase))
     }
 
-    private func loadReminderIDs(for phase: GrowPhase) -> [String] {
+    func loadReminderIDs(for phase: GrowPhase) -> [String] {
         (UserDefaults.standard.array(forKey: reminderStorageKey(for: phase)) as? [String]) ?? []
     }
 

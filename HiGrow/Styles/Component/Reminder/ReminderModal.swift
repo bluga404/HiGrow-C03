@@ -83,11 +83,12 @@ struct ReminderModal: View {
     }
 
     private func saveReminder() {
+        for p in GrowPhase.allCases {
+            CalendarManager.shared.createPhaseSchedule(phase: p, startDate: Date())
+        }
         if isReminderEnabled {
             NotificationManager.shared.scheduleDailyReminder(time: reminderTime, phase: phase)
         }
-        CalendarManager.shared.createPhaseSchedule(phase: phase, startDate: Date())
-        CalendarManager.shared.createRemindersForPhase(phase: phase)
     }
 
     private func runTest() {
