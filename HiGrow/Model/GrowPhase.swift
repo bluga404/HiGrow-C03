@@ -7,6 +7,7 @@
 
 import Foundation
 
+// kebutuhan penggunaan codable
 enum GrowPhase: String, CaseIterable, Codable, Identifiable {
     case persiapanAlat   // Tool preparation
     case persiapanBenih  // Seed preparation — Day_Zero set here

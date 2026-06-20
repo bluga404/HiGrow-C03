@@ -63,6 +63,7 @@ class TimerManager: ObservableObject {
     private var activity: Activity<TimerActivityAttributes>?
     private let shouldEnableLiveActivity: Bool
 
+    // beda pakai init dengan environment
     init(title: String, duration: TimeInterval, shouldEnableLiveActivity: Bool = true) {
         self.timer = TimerModel(title: title, totalDuration: duration)
         self.shouldEnableLiveActivity = shouldEnableLiveActivity
@@ -73,6 +74,7 @@ class TimerManager: ObservableObject {
         timer.start()
         if shouldEnableLiveActivity { startLiveActivity() }
         timerTask = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
+            // explore tujuan dan maksud dari line code ini
             DispatchQueue.main.async {
                 self?.timer.tick()
                 if self?.shouldEnableLiveActivity == true { self?.updateLiveActivity() }
