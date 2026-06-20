@@ -93,7 +93,7 @@ struct ReminderModal: View {
 
     private func runTest() {
         NotificationManager.shared.scheduleTestNotification(phase: phase)
-        CalendarManager.shared.createRemindersForPhase(phase: phase)
+        CalendarManager.shared.createRemindersForPhase(phase: phase, duration: 10)
 
         let itemCount = phase.checklistItems.count
         testAlertMessage = "Notifikasi akan muncul dalam 10 detik.\n\(itemCount) item checklist telah dibuat di Apple Reminders."

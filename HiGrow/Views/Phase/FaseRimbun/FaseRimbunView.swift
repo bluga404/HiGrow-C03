@@ -98,6 +98,7 @@ struct FaseRimbunView: View {
         timerEndTime = Date().timeIntervalSince1970 + dayDuration
         currentDay = .locked
         manager.start()
+        CalendarManager.shared.createRemindersForPhase(phase: .faseRimbun, duration: dayDuration)
     }
 
     private func advanceToNextDay() {

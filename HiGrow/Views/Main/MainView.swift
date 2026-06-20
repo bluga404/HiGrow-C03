@@ -25,7 +25,6 @@ struct MainView: View {
            index + 1 < GrowPhase.allCases.count {
             let nextPhase = GrowPhase.allCases[index + 1]
             currentPhaseRaw = nextPhase.rawValue
-            CalendarManager.shared.createRemindersForPhase(phase: nextPhase)
         }
         navPath = NavigationPath()
     }

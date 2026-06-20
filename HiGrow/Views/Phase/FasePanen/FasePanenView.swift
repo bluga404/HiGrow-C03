@@ -120,6 +120,7 @@ struct FasePanenView: View {
         timerEndTime = Date().timeIntervalSince1970 + dayDuration
         currentDay = .locked
         manager.start()
+        CalendarManager.shared.createRemindersForPhase(phase: .fasePanen, duration: dayDuration)
     }
 
     private func advanceToNextDay() {

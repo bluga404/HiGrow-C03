@@ -78,7 +78,7 @@ class CalendarManager {
 
     // MARK: - Create Reminders (Apple Reminders app)
 
-    func createRemindersForPhase(phase: GrowPhase) {
+    func createRemindersForPhase(phase: GrowPhase, duration: TimeInterval) {
         let items = phase.checklistItems
         var reminderIDs: [String] = []
         var mapping: [String: String] = [:]
@@ -91,7 +91,7 @@ class CalendarManager {
             reminder.title = "[\(phase.displayName)] \(item.desc)"
             reminder.calendar = eventStore.defaultCalendarForNewReminders()
 
-            let dueDate = calendar.date(byAdding: .hour, value: 1, to: now)!
+            let dueDate = now.addingTimeInterval(duration)
             let dueComponents = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: dueDate)
             reminder.dueDateComponents = dueComponents
             reminder.priority = 1

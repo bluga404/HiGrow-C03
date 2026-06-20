@@ -55,6 +55,7 @@ struct PersiapanBenihView: View {
             step = .rendamTimer
             persistedStep = step.rawValue
             manager.start()
+            CalendarManager.shared.createRemindersForPhase(phase: .persiapanBenih, duration: rendamDuration)
         case .tempatGelap:
             timerOriginalDuration = tempatGelapDuration
             let manager = TimerManager(
@@ -66,6 +67,7 @@ struct PersiapanBenihView: View {
             step = .tempatGelapTimer
             persistedStep = step.rawValue
             manager.start()
+            CalendarManager.shared.createRemindersForPhase(phase: .persiapanBenih, duration: tempatGelapDuration)
         case .none:
             break
         }
