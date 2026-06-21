@@ -27,27 +27,27 @@ struct ChecklistData {
         checklistTodo(desc: "Siapkan air bersih, wadah kecil, dan benih kangkung"),
         checklistTodo(desc: "Bilas benih kangkung sebanyak 2-3 kali"),
         checklistTodo(desc: "Setelahnya, benih perlu direndam selama 1 jam"),
-        checklistTodo(desc: "Buang benih yang mengapung"),
-        checklistTodo(imageName: "leaf.fill", desc: "Bagi rockwool menjadi kotak-kotak kecil berukuran +-2x2 cm, Cukup iris hingga setengah kedalaman rockwool. Jangan ditekan sampai dasar agar lempengan tetap menyatu dan tidak patah/putus."),
-        checklistTodo(imageName: "leaf.fill", desc: "Basahi rockwool (jangan sampai banjir)"),
-        checklistTodo(imageName: "leaf.fill", desc: "Menggunakan pinset, masukkan 9 benih ke dalam satu petak rockwool"),
-        checklistTodo(imageName: "leaf.fill", desc: "Diamkan di tempat gelap tanpa cahaya selama 24 jam"),
-        checklistTodo(desc: "Pastikan kemunculan sprout, ditandai dengan pecahnya benih dan mengeluarkan kecambah"),
+        checklistTodo(title: "Buang benih yang mengapung", desc: "Jika ada benih yang mengapung, buang atau sisihkan karena kualitas benih tersebut kurang baik"),
+        checklistTodo(imageName: "leaf.fill", title: "Potong Rockwool", desc: "Buat kotak kecil berukuran ±2 × 2 cm"),
+        checklistTodo(imageName: "leaf.fill", title: "Basahi rockwool", desc: "Sampai lembap, tidak perlu sampai tergenang"),
+        checklistTodo(imageName: "leaf.fill", title: "Tanam benih", desc: "Masukkan 9 benih ke satu petak rockwool menggunakan pinset atau alat bantu lain"),
+        checklistTodo(imageName: "leaf.fill", title: "Simpan di tempat gelap", desc: "Biarkan selama 24 jam tanpa cahaya"),
+        checklistTodo(imageName: "leaf.fill", desc: "Pastikan sprout (kecambah) sudah muncul, ditandai dengan pecahnya benih dan keluarnya tunas hijau kecil."),
     ]
 
     static let faseSemai: [checklistTodo] = [
-        checklistTodo(desc: "Isi air biasa (tanpa nutrisi) ke dalam wadah plastik"),
+        checklistTodo(desc: "Isi air biasa (tanpa nutrisi) ke dalam wadah air"),
         checklistTodo(desc: "Letakkan keranjang berisi benih ke atas baki plastik yang terisi air"),
-        checklistTodo(desc: "Pastikan air hanya mengenai bagian dasar keranjang, jika melebihi batas keranjang, kurangi airnya"),
-        checklistTodo(desc: "Letakkan keranjang berisi bibit di tempat yang terkena sinar matahari tidak langsung"),
-        checklistTodo(desc: "Jaga kelembapan media tanam (rockwool), usahakan agar media tanam selalu basah dan tidak kering"),
+        checklistTodo(desc: "Pastikan air hanya menyentuh bagian dasar keranjang (jangan sampai merendam seluruh bibit"),
+        checklistTodo(desc: "Letakkan wadah di area yang terkena sinar matahari tidak langsung"),
+        checklistTodo(desc: "Periksa rockwool hari ini. Jika mulai terlihat kering, semprot atau teteskan sedikit air agar tetap lembap."),
         checklistTodo(desc: "Siapkan TDS Meter, PH Meter, dan Nutrisi AB Mix untuk lanjut ke fase berikutnya")
     ]
 
     static let faseTumbuh: [checklistTodo] = [
-        checklistTodo(desc: "Siapkan air nutrisi tahapan pertama dengan takaran 500 PPM; Campurkan air dengan 2.5 ml larutan A dan B, dengan toleransi 50 PPM (bisa cek menggunakan tds meter untuk akurasi)"),
+        checklistTodo(desc: "Campurkan masing-masing 2.5 ml larutan A & B ke dalam 1 liter air bersih (pH 6–7). Gunakan TDS meter untuk memastikan hasilnya berada di rentang 450–550 PPM"),
         checklistTodo(desc: "Ganti air yang ada di wadah plastik dengan air nutrisi tersebut"),
-        checklistTodo(desc: "Air harus tetap mengenai akar dan ada jarak udara"),
+        checklistTodo(desc: "Pastikan akar terendam air nutrisi, tetapi jangan menenggelamkan seluruh bagian bawah keranjang agar akar tetap bisa bernapas."),
         checklistTodo(desc: "Perhatikan ketersediaan air"),
         checklistTodo(desc: "Ketepatan nutrisi tetap di 500 ppm")
     ]

@@ -127,7 +127,7 @@ struct PersiapanBenihView: View {
                 step = .rendamTimer
             case .tempatGelapTimer:
                 manager = TimerManager(
-                    title: "Penyimpanan di tempat gelap selama 24 jam",
+                    title: "Simpan benih di tempat gelap selama 24 jam",
                     duration: originalDuration
                 )
                 manager.timer.remainingTime = remaining
@@ -251,7 +251,7 @@ struct PersiapanBenihView: View {
                     tip: TipCardModel(
                         title: "Sembari Menunggu",
                         subtitle: "Yang bisa kamu lakukan",
-                        description: "Cari tempat yang tidak terkena sinar matahari langsung, tapi masih mendapatkan cahaya matahari (contoh: teras rumah, di dekat jendela, dll)",
+                        description: "Sambil nunggu timer selesai, yuk cari spot yang pas buat tanamanmu nanti. Pilih tempat yang teduh (nggak kena matahari langsung), tapi tetap terang, contohnya di dekat jendela atau teras rumah kamu!",
                         imageName: "vege"
                     )
                 )
