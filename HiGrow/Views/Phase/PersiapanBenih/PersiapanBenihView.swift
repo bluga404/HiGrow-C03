@@ -166,8 +166,7 @@ struct PersiapanBenihView: View {
                 }
 
                 bottomButton
-                    .padding(.horizontal)
-                    .padding(.bottom)
+                    
             }
 
             confirmationOverlay
@@ -264,7 +263,7 @@ struct PersiapanBenihView: View {
             )
         case .completed:
             EmptyView()
-        
+        }
     }
 
     @ViewBuilder

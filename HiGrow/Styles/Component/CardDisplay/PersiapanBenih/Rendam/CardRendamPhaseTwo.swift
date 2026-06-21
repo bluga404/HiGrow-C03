@@ -68,7 +68,7 @@ struct CardRendamPhaseTwo_Preview: View {
     @State private var checkedItems = Set<UUID>()
     var body: some View {
         CardRendamPhaseTwo(
-            items: ChecklistData.persiapanBenih[3],
+            items: Array(ChecklistData.persiapanBenih[3...3]),
             checkedItems: $checkedItems
         )
         .padding()
