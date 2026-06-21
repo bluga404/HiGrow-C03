@@ -161,15 +161,11 @@ struct PersiapanBenihView: View {
                         }
 
                         ProgressBarComponent(phaseProgress: progress)
-
                         phaseContent
                     }
-                    .padding(.horizontal)
                 }
-
                 bottomButton
-                    
-            }
+            }.padding(.horizontal)
 
             confirmationOverlay
         }
