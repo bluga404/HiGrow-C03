@@ -3,6 +3,12 @@ import SwiftUI
 @main
 struct HiGrowApp: App {
     init() {
+        let defaults = UserDefaults.standard
+        if !defaults.bool(forKey: "appPreviouslyLaunched") {
+            defaults.set(false, forKey: "hasStarted")
+            defaults.set(false, forKey: "hasRequestedPermissions")
+            defaults.set(true, forKey: "appPreviouslyLaunched")
+        }
         _ = NotificationManager.shared
     }
 

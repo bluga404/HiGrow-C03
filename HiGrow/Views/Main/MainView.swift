@@ -3,7 +3,6 @@ import SwiftUI
 struct MainView: View {
     @AppStorage("currentPhase") private var currentPhaseRaw: String = GrowPhase.persiapanAlat.rawValue
     @AppStorage("completedPhases") private var completedPhasesRaw: String = ""
-    @AppStorage("hasRequestedPermissions") private var hasRequestedPermissions = false
 
     private var currentPhase: GrowPhase {
         GrowPhase(rawValue: currentPhaseRaw) ?? .persiapanAlat
@@ -177,11 +176,6 @@ struct MainView: View {
             }
         }
         .onAppear {
-            if !hasRequestedPermissions {
-                hasRequestedPermissions = true
-                NotificationManager.shared.requestAuthorization()
-                CalendarManager.shared.requestAccess()
-            }
             ReminderSyncManager.shared.syncAllPhases()
         }
     }

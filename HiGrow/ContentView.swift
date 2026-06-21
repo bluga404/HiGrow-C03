@@ -2,6 +2,7 @@ import SwiftUI
 
 struct ContentView: View {
     @AppStorage("hasStarted") private var hasStarted = false
+    @AppStorage("hasRequestedPermissions") private var hasRequestedPermissions = false
     @State private var showSplash = true
     @State private var showOnboarding = false
     @State private var showStarter = false
@@ -35,6 +36,11 @@ struct ContentView: View {
             StarterView(onComplete: {
                 showStarter = false
                 hasStarted = true
+                if !hasRequestedPermissions {
+                    hasRequestedPermissions = true
+                    NotificationManager.shared.requestAuthorization()
+                    CalendarManager.shared.requestAccess()
+                }
             })
         }
     }
