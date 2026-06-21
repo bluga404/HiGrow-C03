@@ -9,17 +9,12 @@ import SwiftUI
 
 struct ReminderModal: View {
     let title: String
+    let phase: GrowPhase
     @Binding var isPresented: Bool
     @State private var reminderTime = Date()
     @State private var isReminderEnabled = true
-    @State private var repeatOption: RepeatOption = .never
-
-    enum RepeatOption: String, CaseIterable {
-        case never = "Never"
-        case daily = "Daily"
-        case weekly = "Weekly"
-        case monthly = "Monthly"
-    }
+    @State private var showTestAlert = false
+    @State private var testAlertMessage = ""
 
     var body: some View {
         NavigationStack {
@@ -47,11 +42,20 @@ struct ReminderModal: View {
                 }
 
                 Section {
-                    Picker("Repeat", selection: $repeatOption) {
-                        ForEach(RepeatOption.allCases, id: \.self) { option in
-                            Text(option.rawValue).tag(option)
+                    Button {
+                        runTest()
+                    } label: {
+                        HStack {
+                            Image(systemName: "bolt.fill")
+                                .foregroundColor(.orange)
+                            Text("Test (10 detik)")
+                                .foregroundColor(.orange)
                         }
                     }
+                } footer: {
+                    Text("Kirim notifikasi dalam 10 detik dan buat checklist di Apple Reminders.")
+                        .font(.caption)
+                        .foregroundColor(.secondary)
                 }
             }
             .navigationTitle(title)
@@ -64,12 +68,36 @@ struct ReminderModal: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save") {
+                        saveReminder()
                         isPresented = false
                     }
                     .fontWeight(.semibold)
                 }
             }
+            .alert("Test Berhasil", isPresented: $showTestAlert) {
+                Button("OK") {}
+            } message: {
+                Text(testAlertMessage)
+            }
         }
+    }
+
+    private func saveReminder() {
+        for p in GrowPhase.allCases {
+            CalendarManager.shared.createPhaseSchedule(phase: p, startDate: Date())
+        }
+        if isReminderEnabled {
+            NotificationManager.shared.scheduleDailyReminder(time: reminderTime, phase: phase)
+        }
+    }
+
+    private func runTest() {
+        NotificationManager.shared.scheduleTestNotification(phase: phase)
+        CalendarManager.shared.createRemindersForPhase(phase: phase, duration: 10)
+
+        let itemCount = phase.checklistItems.count
+        testAlertMessage = "Notifikasi akan muncul dalam 10 detik.\n\(itemCount) item checklist telah dibuat di Apple Reminders."
+        showTestAlert = true
     }
 
     private var formattedTime: String {
@@ -82,6 +110,7 @@ struct ReminderModal: View {
 #Preview {
     ReminderModal(
         title: "Atur Pengingat",
+        phase: .faseSemai,
         isPresented: .constant(true)
     )
 }

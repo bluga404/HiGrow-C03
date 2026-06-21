@@ -26,7 +26,7 @@ struct FaseRimbunView: View {
 
     private let dayOrdinals = ["", "Pertama", "Kedua", "Ketiga", "Keempat", "Kelima", "Keenam", "Ketujuh", "Kedelapan", "Kesembilan", "Kesepuluh", "Kesebelas", "Kedua Belas", "Ketiga Belas", "Keempat Belas", "Kelima Belas", "Keenam Belas", "Ketujuh Belas", "Kedelapan Belas", "Kesembilan Belas", "Kedua Puluh", "Kedua Puluh Satu"]
 
-    private let dayDuration: TimeInterval = 5
+    private let dayDuration: TimeInterval = 10
 
     private var dayNumber: Int {
         guard semaiStartDate > 0 else { return 1 }
@@ -98,6 +98,7 @@ struct FaseRimbunView: View {
         timerEndTime = Date().timeIntervalSince1970 + dayDuration
         currentDay = .locked
         manager.start()
+        CalendarManager.shared.createRemindersForPhase(phase: .faseRimbun, duration: dayDuration)
     }
 
     private func advanceToNextDay() {
@@ -144,6 +145,20 @@ struct FaseRimbunView: View {
         .onAppear {
             restoreState()
             updateNavTitle()
+            checkedDayZero = checkedDayZero.intersection(dayZeroIds)
+            checkedDaily = checkedDaily.intersection(dailyIds)
+        }
+        .onChange(of: checkedDayZero) { oldValue, newValue in
+            if !ReminderSyncManager.shared.isSyncing {
+                ReminderSyncManager.shared.syncToReminders(phase: .faseRimbun)
+            }
+        }
+        .onChange(of: checkedDaily) { oldValue, newValue in
+            if !ReminderSyncManager.shared.isSyncing {
+                ReminderSyncManager.shared.syncToReminders(phase: .faseRimbun)
+            }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: ReminderSyncManager.reminderSyncDidComplete)) { _ in
             checkedDayZero = checkedDayZero.intersection(dayZeroIds)
             checkedDaily = checkedDaily.intersection(dailyIds)
         }

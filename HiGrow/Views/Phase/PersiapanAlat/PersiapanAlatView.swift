@@ -45,6 +45,14 @@ struct PersiapanAlatView: View {
         .onAppear {
             checkedItems = checkedItems.intersection(currentIds)
         }
+        .onChange(of: checkedItems) { oldValue, newValue in
+            if !ReminderSyncManager.shared.isSyncing {
+                ReminderSyncManager.shared.syncToReminders(phase: .persiapanAlat)
+            }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: ReminderSyncManager.reminderSyncDidComplete)) { _ in
+            checkedItems = checkedItems.intersection(currentIds)
+        }
     }
 }
 

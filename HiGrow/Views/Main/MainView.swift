@@ -3,6 +3,7 @@ import SwiftUI
 struct MainView: View {
     @AppStorage("currentPhase") private var currentPhaseRaw: String = GrowPhase.persiapanAlat.rawValue
     @AppStorage("completedPhases") private var completedPhasesRaw: String = ""
+    @AppStorage("hasRequestedPermissions") private var hasRequestedPermissions = false
 
     private var currentPhase: GrowPhase {
         GrowPhase(rawValue: currentPhaseRaw) ?? .persiapanAlat
@@ -22,7 +23,8 @@ struct MainView: View {
         completedPhasesRaw = phases.map(\.rawValue).joined(separator: ",")
         if let index = GrowPhase.allCases.firstIndex(of: phase),
            index + 1 < GrowPhase.allCases.count {
-            currentPhaseRaw = GrowPhase.allCases[index + 1].rawValue
+            let nextPhase = GrowPhase.allCases[index + 1]
+            currentPhaseRaw = nextPhase.rawValue
         }
         navPath = NavigationPath()
     }
@@ -158,6 +160,7 @@ struct MainView: View {
             .sheet(isPresented: $showReminder) {
                 ReminderModal(
                     title: "Atur Pengingat",
+                    phase: currentPhase,
                     isPresented: $showReminder
                 )
             }
@@ -172,6 +175,14 @@ struct MainView: View {
                 .presentationDetents([.large])
                 .presentationDragIndicator(.visible)
             }
+        }
+        .onAppear {
+            if !hasRequestedPermissions {
+                hasRequestedPermissions = true
+                NotificationManager.shared.requestAuthorization()
+                CalendarManager.shared.requestAccess()
+            }
+            ReminderSyncManager.shared.syncAllPhases()
         }
     }
 }

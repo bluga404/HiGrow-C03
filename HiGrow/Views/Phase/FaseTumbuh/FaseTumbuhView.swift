@@ -26,7 +26,7 @@ struct FaseTumbuhView: View {
 
     private let dayOrdinals = ["", "Pertama", "Kedua", "Ketiga", "Keempat", "Kelima", "Keenam", "Ketujuh", "Kedelapan", "Kesembilan", "Kesepuluh", "Kesebelas", "Kedua Belas", "Ketiga Belas", "Keempat Belas"]
 
-    private let dayDuration: TimeInterval = 5
+    private let dayDuration: TimeInterval = 10
 
     private var dayNumber: Int {
         guard semaiStartDate > 0 else { return 1 }
@@ -98,6 +98,7 @@ struct FaseTumbuhView: View {
         timerEndTime = Date().timeIntervalSince1970 + dayDuration
         currentDay = .locked
         manager.start()
+        CalendarManager.shared.createRemindersForPhase(phase: .faseTumbuh, duration: dayDuration)
     }
 
     private func advanceToNextDay() {
@@ -144,6 +145,20 @@ struct FaseTumbuhView: View {
         .onAppear {
             restoreState()
             updateNavTitle()
+            checkedDayZero = checkedDayZero.intersection(dayZeroIds)
+            checkedDaily = checkedDaily.intersection(dailyIds)
+        }
+        .onChange(of: checkedDayZero) { oldValue, newValue in
+            if !ReminderSyncManager.shared.isSyncing {
+                ReminderSyncManager.shared.syncToReminders(phase: .faseTumbuh)
+            }
+        }
+        .onChange(of: checkedDaily) { oldValue, newValue in
+            if !ReminderSyncManager.shared.isSyncing {
+                ReminderSyncManager.shared.syncToReminders(phase: .faseTumbuh)
+            }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: ReminderSyncManager.reminderSyncDidComplete)) { _ in
             checkedDayZero = checkedDayZero.intersection(dayZeroIds)
             checkedDaily = checkedDaily.intersection(dailyIds)
         }
