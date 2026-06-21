@@ -2,6 +2,7 @@ import SwiftUI
 
 enum PersiapanStep: String, CaseIterable {
     case rendamPhaseOne
+    case rendamPhaseTwo
     case rendamTimer
     case tempatGelapPhaseOne
     case tempatGelapTimer
@@ -22,12 +23,14 @@ struct PersiapanBenihView: View {
     @AppStorage("persiapanBenihTimerEndTime") private var timerEndTime: Double = 0
     @AppStorage("persiapanBenihTimerOriginalDuration") private var timerOriginalDuration: Double = 0
     @PersistedSet("persiapanBenih_checkedRendamSatu") var checkedRendamSatu = Set<UUID>()
+    @PersistedSet("persiapanBenih_checkedRendamDua") var checkedRendamDua = Set<UUID>()
     @PersistedSet("persiapanBenih_checkedGelapSatu") var checkedGelapSatu = Set<UUID>()
     @PersistedSet("persiapanBenih_checkedGelapDua") var checkedGelapDua = Set<UUID>()
     @State private var activeConfirmation: ConfirmationType?
     @State private var timerManager: TimerManager?
 
-    private var rendamSatuIds: Set<UUID> { Set(ChecklistData.persiapanBenih[0...3].map { $0.id }) }
+    private var rendamSatuIds: Set<UUID> { Set(ChecklistData.persiapanBenih[0...2].map { $0.id }) }
+    private var rendamDuaIds: Set<UUID> { Set(ChecklistData.persiapanBenih[3...3].map { $0.id }) }
     private var gelapSatuIds: Set<UUID> { Set(ChecklistData.persiapanBenih[4...7].map { $0.id }) }
     private var gelapDuaIds: Set<UUID> { Set(ChecklistData.persiapanBenih[8..<9].map { $0.id }) }
 
@@ -36,7 +39,7 @@ struct PersiapanBenihView: View {
     private let tempatGelapDuration: TimeInterval = 20
 
     private var allCheckedItems: Set<UUID> {
-        checkedRendamSatu.union(checkedGelapSatu).union(checkedGelapDua)
+        checkedRendamSatu.union(checkedRendamDua).union(checkedGelapSatu).union(checkedGelapDua)
     }
 
     private var progress: PhaseProgress {
@@ -79,7 +82,7 @@ struct PersiapanBenihView: View {
         timerOriginalDuration = 0
         switch step {
         case .rendamTimer:
-            step = .tempatGelapPhaseOne
+            step = .rendamPhaseTwo
         case .tempatGelapTimer:
             step = .tempatGelapPhaseTwo
         default:
@@ -102,7 +105,7 @@ struct PersiapanBenihView: View {
             let expiredStep = PersiapanStep(rawValue: persistedStep) ?? step
             switch expiredStep {
             case .rendamTimer:
-                step = .tempatGelapPhaseOne
+                step = .rendamPhaseTwo
             case .tempatGelapTimer:
                 step = .tempatGelapPhaseTwo
             default:
@@ -142,7 +145,7 @@ struct PersiapanBenihView: View {
             VStack(spacing: 0) {
                 ScrollView(.vertical, showsIndicators: false) {
                     VStack(spacing: 16) {
-                        if step == .rendamPhaseOne || step == .rendamTimer {
+                        if step == .rendamPhaseOne || step == .rendamTimer || step == .rendamPhaseTwo {
                             Image(._0MascotHiGrowFasePersiapan)
                                 .resizable()
                                 .scaledToFit()
@@ -173,6 +176,7 @@ struct PersiapanBenihView: View {
         .onAppear {
             restoreTimerState()
             checkedRendamSatu = checkedRendamSatu.intersection(rendamSatuIds)
+            checkedRendamDua = checkedRendamDua.intersection(rendamDuaIds)
             checkedGelapSatu = checkedGelapSatu.intersection(gelapSatuIds)
             checkedGelapDua = checkedGelapDua.intersection(gelapDuaIds)
         }
@@ -186,6 +190,8 @@ struct PersiapanBenihView: View {
             switch currentStep {
             case .tempatGelapTimer, .tempatGelapPhaseOne, .tempatGelapPhaseTwo:
                 fallback = .tempatGelapPhaseOne
+            case .rendamTimer, .rendamPhaseTwo:
+                fallback = .rendamPhaseOne
             default:
                 fallback = .rendamPhaseOne
             }
@@ -199,9 +205,11 @@ struct PersiapanBenihView: View {
         switch step {
         case .rendamPhaseOne:
             CardRendamPhaseOne(
-                items: Array(ChecklistData.persiapanBenih[0...3]),
+                items: Array(ChecklistData.persiapanBenih[0...2]),
                 checkedItems: $checkedRendamSatu
             )
+            
+        
         case .rendamTimer:
             if let manager = timerManager {
                 TimerComponent(manager: manager)
@@ -220,6 +228,12 @@ struct PersiapanBenihView: View {
                     )
                 )
             }
+            
+        case .rendamPhaseTwo:
+            CardRendamPhaseTwo(
+                items: Array(ChecklistData.persiapanBenih[3...3]),
+                checkedItems: $checkedRendamDua
+            )
         case .tempatGelapPhaseOne:
             CardTempatGelapPhaseOne(
                 items: Array(ChecklistData.persiapanBenih[4...7]),
@@ -250,16 +264,25 @@ struct PersiapanBenihView: View {
             )
         case .completed:
             EmptyView()
-        }
+        
     }
 
     @ViewBuilder
     private var bottomButton: some View {
         switch step {
         case .rendamPhaseOne:
-            let allChecked = ChecklistData.persiapanBenih[0...3].allSatisfy { checkedRendamSatu.contains($0.id) }
+            let allChecked = ChecklistData.persiapanBenih[0...2].allSatisfy { checkedRendamSatu.contains($0.id) }
             Button("Mulai Rendam") {
                 activeConfirmation = .rendam
+            }
+            .primaryButton(isEnabled: allChecked)
+
+
+        case .rendamPhaseTwo:
+            let allChecked = ChecklistData.persiapanBenih[3...3].allSatisfy { checkedRendamDua.contains($0.id) }
+            Button("Selanjutnya") {
+                step = .tempatGelapPhaseOne
+                persistedStep = step.rawValue
             }
             .primaryButton(isEnabled: allChecked)
 

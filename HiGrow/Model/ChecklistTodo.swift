@@ -9,21 +9,25 @@ import Foundation
 
 struct ChecklistData {
     static let persiapanAlat: [checklistTodo] = [
-        checklistTodo(imageName: "benih", title: "Benih Kangkung", desc: "Siapkan benih secukupnya"),
-        checklistTodo(imageName: "rockwool", title: "Media Tanam", desc: "Rockwool"),
-        checklistTodo(imageName: "keranjangJaring", title: "Wadah Rockwool", desc: "Baki keranjang plastik berlubang kecil untuk sirkulasi air"),
-        checklistTodo(imageName: "wadahAir", title: "Wadah Air", desc: "Baki plastik tanpa lubang sebagai penampung air di bawah keranjang"),
+        checklistTodo(imageName: "benih", title: "Benih Kangkung", desc: "Benih yang akan ditanam"),
+        checklistTodo(imageName: "rockwool", title: "Media Tanam", desc: "Rockwool yang dipotong dadu 2x2 cm"),
+        checklistTodo(imageName: "keranjangJaring", title: "Wadah Rockwool", desc: "Keranjang berlubang untuk sirkulasi udara"),
+        checklistTodo(imageName: "wadahAir", title: "Wadah Air", desc: "Penampung air nutrisi di bawah keranjang"),
         checklistTodo(imageName: "wadahKecil", title: "Wadah Kecil", desc: "Wadah untuk merendam benih kangkung"),
         checklistTodo(imageName: "pinset", title: "Pinset", desc: "Untuk memindahkan benih kangkung ke lubang tanam rockwool"),
-        checklistTodo(imageName: "gergajiKecil", title: "Gergaji Kecil/Pisau", desc: "Alat untuk membagi rockwool"),
-        checklistTodo(imageName: "drop.fill", title: "Air Bersih", desc: "Air biasa (tanpa nutrisi) dengan pH netral (6.0 - 7.0)")
+        checklistTodo(imageName: "gergajiKecil", title: "Gergaji Kecil/Pisau", desc: "Alat untuk memotong rockwool"),
+        checklistTodo(imageName: "drop.fill", title: "Air Bersih", desc: "Air biasa (tanpa nutrisi) dengan pH netral (6.0 - 7.0)"),
+        checklistTodo(imageName: "penggaris", title: "Penggaris", desc: "Untuk mengukur potongan rockwool"),
+        checklistTodo(imageName: "abmix", title: "Nutrisi AB Mix", desc: "Nutrisi yang digunakan pada fase pertumbuhan"),
+        checklistTodo(imageName: "TDSmeter", title: "TDS Meter", desc: "Untuk mengukur kadar nutrisi di dalam air"),
+        checklistTodo(imageName: "pHmeter", title: "pH Meter", desc: "Alat untuk mengukur tingkat keasaman air")
     ]
 
     static let persiapanBenih: [checklistTodo] = [
         checklistTodo(desc: "Siapkan air bersih, wadah kecil, dan benih kangkung"),
         checklistTodo(desc: "Bilas benih kangkung sebanyak 2-3 kali"),
+        checklistTodo(desc: "Setelahnya, benih perlu direndam selama 1 jam"),
         checklistTodo(desc: "Buang benih yang mengapung"),
-        checklistTodo(desc: "Setelah itu rendam benih selama 1 jam"),
         checklistTodo(imageName: "leaf.fill", desc: "Bagi rockwool menjadi kotak-kotak kecil berukuran +-2x2 cm, Cukup iris hingga setengah kedalaman rockwool. Jangan ditekan sampai dasar agar lempengan tetap menyatu dan tidak patah/putus."),
         checklistTodo(imageName: "leaf.fill", desc: "Basahi rockwool (jangan sampai banjir)"),
         checklistTodo(imageName: "leaf.fill", desc: "Menggunakan pinset, masukkan 9 benih ke dalam satu petak rockwool"),
