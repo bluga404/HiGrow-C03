@@ -34,8 +34,8 @@ struct PersiapanBenihView: View {
     private var gelapSatuIds: Set<UUID> { Set(ChecklistData.persiapanBenih[4...7].map { $0.id }) }
     private var gelapDuaIds: Set<UUID> { Set(ChecklistData.persiapanBenih[8..<9].map { $0.id }) }
 
-    private let rendamDuration: TimeInterval = 10
-    private let tempatGelapDuration: TimeInterval = 10
+    private let rendamDuration: TimeInterval = 3600
+    private let tempatGelapDuration: TimeInterval = 86400
 
     private var allCheckedItems: Set<UUID> {
         checkedRendamSatu.union(checkedRendamDua).union(checkedGelapSatu).union(checkedGelapDua)
