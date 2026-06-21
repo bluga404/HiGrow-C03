@@ -198,6 +198,7 @@ struct PersiapanBenihView: View {
         }
         .onReceive(NotificationCenter.default.publisher(for: ReminderSyncManager.reminderSyncDidComplete)) { _ in
             checkedRendamSatu = checkedRendamSatu.intersection(rendamSatuIds)
+            checkedRendamDua = checkedRendamDua.intersection(rendamDuaIds)
             checkedGelapSatu = checkedGelapSatu.intersection(gelapSatuIds)
             checkedGelapDua = checkedGelapDua.intersection(gelapDuaIds)
         }
