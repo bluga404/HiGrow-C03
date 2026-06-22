@@ -11,28 +11,38 @@ class CalendarManager {
 
     // MARK: - Permission
 
-    func requestAccess() {
+    func requestCalendarAccess(completion: @escaping (Bool) -> Void) {
         if #available(iOS 17.0, *) {
             eventStore.requestFullAccessToEvents { granted, _ in
                 if !granted {
                     print("Calendar access denied")
                 }
-            }
-            eventStore.requestFullAccessToReminders { granted, _ in
-                if !granted {
-                    print("Reminders access denied")
-                }
+                completion(granted)
             }
         } else {
             eventStore.requestAccess(to: .event) { granted, _ in
                 if !granted {
                     print("Calendar access denied")
                 }
+                completion(granted)
             }
+        }
+    }
+
+    func requestRemindersAccess(completion: @escaping (Bool) -> Void) {
+        if #available(iOS 17.0, *) {
+            eventStore.requestFullAccessToReminders { granted, _ in
+                if !granted {
+                    print("Reminders access denied")
+                }
+                completion(granted)
+            }
+        } else {
             eventStore.requestAccess(to: .reminder) { granted, _ in
                 if !granted {
                     print("Reminders access denied")
                 }
+                completion(granted)
             }
         }
     }
