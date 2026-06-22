@@ -79,7 +79,7 @@ class CalendarManager {
     // MARK: - Create Reminders (Apple Reminders app)
 
     func createRemindersForPhase(phase: GrowPhase, duration: TimeInterval) {
-        let items = phase.checklistItems
+        let items = phase.dailyChecklistItems
         var reminderIDs: [String] = []
         var mapping: [String: String] = [:]
 

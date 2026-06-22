@@ -108,6 +108,8 @@ class NotificationManager: NSObject {
 
     private func dailyReminderBody(for phase: GrowPhase) -> String {
         switch phase {
+        case .persiapanBenih:
+            return "Cek progres benih kangkung hari ini dan siapkan untuk fase selanjutnya."
         case .faseSemai:
             return "Jaga kelembapan rockwool dan pastikan tanaman mendapat sinar matahari tidak langsung hari ini."
         case .faseTumbuh:

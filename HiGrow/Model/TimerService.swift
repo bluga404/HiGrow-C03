@@ -11,6 +11,8 @@ final class TimerService: ObservableObject {
 
     @Published var currentManager: TimerManager?
 
+    private static let completionNotificationId = "timer_completion_notification"
+
     private init() {}
 
     func startTimer(title: String, duration: TimeInterval, shouldEnableLiveActivity: Bool = true, onComplete: (() -> Void)? = nil) {
@@ -22,33 +24,38 @@ final class TimerService: ObservableObject {
             onComplete: { [weak self] in
                 onComplete?()
                 self?.currentManager = nil
-                Self.scheduleCompletionNotification()
                 NotificationCenter.default.post(name: .timerDidComplete, object: nil)
             }
         )
         self.currentManager = manager
         manager.start()
+        Self.scheduleCompletionNotification(after: duration)
     }
 
     func pauseTimer() {
+        let remaining = currentManager?.timer.remainingTime
         currentManager?.pause()
+        if let remaining = remaining, remaining > 0 {
+            Self.scheduleCompletionNotification(after: remaining)
+        }
     }
 
     func stopTimer() {
         currentManager?.reset()
         currentManager = nil
+        Self.cancelCompletionNotification()
     }
 
-    private static func scheduleCompletionNotification() {
+    static func scheduleCompletionNotification(after delay: TimeInterval = 1) {
         let content = UNMutableNotificationContent()
         content.title = "Timer Selesai!"
         content.body = "Waktu timer sudah habis. Silakan lanjut ke langkah berikutnya."
         content.sound = .default
 
         let request = UNNotificationRequest(
-            identifier: "timer_complete_\(Date().timeIntervalSince1970)",
+            identifier: completionNotificationId,
             content: content,
-            trigger: UNTimeIntervalNotificationTrigger(timeInterval: 1, repeats: false)
+            trigger: UNTimeIntervalNotificationTrigger(timeInterval: max(1, delay), repeats: false)
         )
 
         UNUserNotificationCenter.current().add(request) { error in
@@ -56,5 +63,9 @@ final class TimerService: ObservableObject {
                 print("Failed to schedule timer completion notification: \(error.localizedDescription)")
             }
         }
+    }
+
+    static func cancelCompletionNotification() {
+        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [completionNotificationId])
     }
 }

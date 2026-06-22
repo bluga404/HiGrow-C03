@@ -52,15 +52,12 @@ struct PersiapanBenihView: View {
                 duration: rendamDuration,
                 onComplete: {
                     let defaults = UserDefaults.standard
-                    defaults.set(0.0, forKey: "persiapanBenihTimerEndTime")
-                    defaults.set(0.0, forKey: "persiapanBenihTimerOriginalDuration")
                     defaults.set(PersiapanStep.tempatGelapPhaseOne.rawValue, forKey: "persiapanBenihStep")
                 }
             )
             timerEndTime = Date().timeIntervalSince1970 + rendamDuration
             step = .rendamTimer
             persistedStep = step.rawValue
-            CalendarManager.shared.createRemindersForPhase(phase: .persiapanBenih, duration: rendamDuration)
         case .tempatGelap:
             timerOriginalDuration = tempatGelapDuration
             TimerService.shared.startTimer(
@@ -69,15 +66,12 @@ struct PersiapanBenihView: View {
                 shouldEnableLiveActivity: false,
                 onComplete: {
                     let defaults = UserDefaults.standard
-                    defaults.set(0.0, forKey: "persiapanBenihTimerEndTime")
-                    defaults.set(0.0, forKey: "persiapanBenihTimerOriginalDuration")
                     defaults.set(PersiapanStep.tempatGelapPhaseTwo.rawValue, forKey: "persiapanBenihStep")
                 }
             )
             timerEndTime = Date().timeIntervalSince1970 + tempatGelapDuration
             step = .tempatGelapTimer
             persistedStep = step.rawValue
-            CalendarManager.shared.createRemindersForPhase(phase: .persiapanBenih, duration: tempatGelapDuration)
         case .none:
             break
         }
@@ -110,20 +104,22 @@ struct PersiapanBenihView: View {
 
         let now = Date().timeIntervalSince1970
         if now >= timerEndTime {
+            let expiredStep = PersiapanStep(rawValue: persistedStep) ?? step
+            TimerService.shared.stopTimer()
             timerEndTime = 0
             timerOriginalDuration = 0
-            let expiredStep = PersiapanStep(rawValue: persistedStep) ?? step
             switch expiredStep {
             case .rendamTimer:
                 step = .tempatGelapPhaseOne
+                TimerService.scheduleCompletionNotification()
             case .tempatGelapTimer:
                 step = .tempatGelapPhaseTwo
                 NotificationManager.shared.scheduleFaseBenihReminder()
+                TimerService.scheduleCompletionNotification()
             default:
                 break
             }
             persistedStep = step.rawValue
-            TimerService.shared.stopTimer()
         } else {
             let remaining = timerEndTime - now
             let restoredStep = PersiapanStep(rawValue: persistedStep) ?? step
@@ -140,7 +136,7 @@ struct PersiapanBenihView: View {
                     : "Simpan benih di tempat gelap selama 24 jam"
                 TimerService.shared.startTimer(
                     title: title,
-                    duration: originalDuration,
+                    duration: remaining,
                     shouldEnableLiveActivity: restoredStep == .rendamTimer
                 )
                 if let mgr = TimerService.shared.currentManager {
@@ -148,6 +144,7 @@ struct PersiapanBenihView: View {
                 }
                 step = restoredStep
             }
+            TimerService.scheduleCompletionNotification(after: remaining)
         }
     }
 
@@ -187,7 +184,6 @@ struct PersiapanBenihView: View {
         }
         .onChange(of: scenePhase) { _, newPhase in
             if newPhase == .background {
-                timerService.pauseTimer()
                 if let manager = timerService.currentManager {
                     timerEndTime = Date().timeIntervalSince1970 + manager.timer.remainingTime
                 }
