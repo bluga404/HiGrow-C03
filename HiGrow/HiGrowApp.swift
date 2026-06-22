@@ -17,6 +17,8 @@ struct HiGrowApp: App {
             ContentView()
                 .onOpenURL { url in
                     if url.absoluteString == "higrow://timer/stop" {
+                        TimerService.shared.stopTimer()
+
                         let defaults = UserDefaults.standard
                         defaults.set(0.0, forKey: "persiapanBenihTimerEndTime")
 

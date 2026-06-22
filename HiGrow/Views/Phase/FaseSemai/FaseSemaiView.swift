@@ -20,6 +20,7 @@ struct FaseSemaiView: View {
     @PersistedSet("semai_checkedDayZero") var checkedDayZero = Set<UUID>()
     @PersistedSet("semai_checkedDayOneToSix") var checkedDayOneToSix = Set<UUID>()
     @PersistedSet("semai_checkedDaySeven") var checkedDaySeven = Set<UUID>()
+    @Environment(\.scenePhase) private var scenePhase
     @State private var timerManager: TimerManager?
 
     private var dayZeroIds: Set<UUID> { Set(ChecklistData.faseSemai[0...3].map { $0.id }) }
@@ -183,6 +184,20 @@ struct FaseSemaiView: View {
             checkedDayZero = checkedDayZero.intersection(dayZeroIds)
             checkedDayOneToSix = checkedDayOneToSix.intersection(dayOneToSixIds)
             checkedDaySeven = checkedDaySeven.intersection(daySevenIds)
+        }
+        .onChange(of: scenePhase) { _, newPhase in
+            if newPhase == .background {
+                timerManager?.pause()
+                if let manager = timerManager {
+                    timerEndTime = Date().timeIntervalSince1970 + manager.timer.remainingTime
+                }
+            } else if newPhase == .active {
+                restoreState()
+                updateNavTitle()
+                checkedDayZero = checkedDayZero.intersection(dayZeroIds)
+                checkedDayOneToSix = checkedDayOneToSix.intersection(dayOneToSixIds)
+                checkedDaySeven = checkedDaySeven.intersection(daySevenIds)
+            }
         }
         .onChange(of: checkedDayZero) { oldValue, newValue in
             if !ReminderSyncManager.shared.isSyncing {

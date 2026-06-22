@@ -94,6 +94,7 @@ class CalendarManager {
             let dueDate = now.addingTimeInterval(duration)
             let dueComponents = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: dueDate)
             reminder.dueDateComponents = dueComponents
+            reminder.addAlarm(EKAlarm(absoluteDate: dueDate))
             reminder.priority = 1
 
             do {
