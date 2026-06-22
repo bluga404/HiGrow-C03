@@ -25,6 +25,7 @@ struct FasePanenView: View {
     @PersistedSet("panen_checkedDaily") var checkedDaily = Set<UUID>()
 
     @State private var currentDay: PanenDay = .dayZero
+    @Environment(\.scenePhase) private var scenePhase
     @State private var timerManager: TimerManager?
     @State private var navDayTitle: String = ""
 
@@ -203,6 +204,16 @@ struct FasePanenView: View {
             updateNavTitle()
             checkedDayZero = checkedDayZero.intersection(dayZeroIds)
             checkedDaily = checkedDaily.intersection(dailyIds)
+        }
+        .onChange(of: scenePhase) { _, newPhase in
+            if newPhase == .background {
+                timerManager?.pause()
+            } else if newPhase == .active {
+                restoreState()
+                updateNavTitle()
+                checkedDayZero = checkedDayZero.intersection(dayZeroIds)
+                checkedDaily = checkedDaily.intersection(dailyIds)
+            }
         }
         .onChange(of: checkedDayZero) { oldValue, newValue in
             if !ReminderSyncManager.shared.isSyncing {

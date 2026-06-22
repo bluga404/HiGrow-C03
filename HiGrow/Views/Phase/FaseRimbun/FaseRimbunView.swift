@@ -19,6 +19,7 @@ struct FaseRimbunView: View {
     @State private var navDayTitle: String = ""
     @PersistedSet("rimbun_checkedDayZero") var checkedDayZero = Set<UUID>()
     @PersistedSet("rimbun_checkedDaily") var checkedDaily = Set<UUID>()
+    @Environment(\.scenePhase) private var scenePhase
     @State private var timerManager: TimerManager?
 
     private var dayZeroIds: Set<UUID> { Set(ChecklistData.faseRimbun[0...2].map { $0.id }) }
@@ -147,6 +148,16 @@ struct FaseRimbunView: View {
             updateNavTitle()
             checkedDayZero = checkedDayZero.intersection(dayZeroIds)
             checkedDaily = checkedDaily.intersection(dailyIds)
+        }
+        .onChange(of: scenePhase) { _, newPhase in
+            if newPhase == .background {
+                timerManager?.pause()
+            } else if newPhase == .active {
+                restoreState()
+                updateNavTitle()
+                checkedDayZero = checkedDayZero.intersection(dayZeroIds)
+                checkedDaily = checkedDaily.intersection(dailyIds)
+            }
         }
         .onChange(of: checkedDayZero) { oldValue, newValue in
             if !ReminderSyncManager.shared.isSyncing {
