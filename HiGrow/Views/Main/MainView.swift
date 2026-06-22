@@ -95,7 +95,9 @@ struct MainView: View {
                     .padding(.horizontal)
                     .padding(.top, 10)
 
-                    Image(.mainMascot)
+                    Image("0_Mascot_HiGrow_add plant")
+                        .resizable()
+                        .scaledToFit()
 
                     VStack(alignment: .leading, spacing: 4) {
                         HStack {

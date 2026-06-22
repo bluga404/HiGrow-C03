@@ -68,7 +68,6 @@ final class ReminderSyncManager {
         let reminderIDs = CalendarManager.shared.loadReminderIDs(for: phase)
 
         var completedIDs = Set<UUID>()
-        var pendingIDs = Set<UUID>()
 
         for id in reminderIDs {
             guard let reminder = eventStore.calendarItem(withIdentifier: id) as? EKReminder else { continue }
@@ -76,16 +75,10 @@ final class ReminderSyncManager {
 
             if reminder.isCompleted {
                 completedIDs.insert(reminderUUID)
-            } else {
-                pendingIDs.insert(reminderUUID)
             }
         }
 
         var newChecked = allChecked.union(completedIDs)
-
-        for uuid in pendingIDs {
-            newChecked.remove(uuid)
-        }
 
         storeAllChecked(newChecked, for: phase)
     }
@@ -149,6 +142,7 @@ final class ReminderSyncManager {
         case .persiapanBenih:
             return [
                 "persiapanBenih_checkedRendamSatu",
+                "persiapanBenih_checkedRendamDua",
                 "persiapanBenih_checkedGelapSatu",
                 "persiapanBenih_checkedGelapDua"
             ]
@@ -204,7 +198,7 @@ final class ReminderSyncManager {
         case 3:
             let range0 = 0..<4
             let range1 = 4..<5
-            let range2 = 4...5
+            let range2 = 5..<6
 
             var set0 = Set<UUID>()
             var set1 = Set<UUID>()
@@ -220,6 +214,30 @@ final class ReminderSyncManager {
             result[keys[0]] = set0
             result[keys[1]] = set1
             result[keys[2]] = set2
+
+        case 4:
+            let r0 = 0...2
+            let r1 = 3...3
+            let r2 = 4...7
+            let r3 = 8...8
+
+            var s0 = Set<UUID>()
+            var s1 = Set<UUID>()
+            var s2 = Set<UUID>()
+            var s3 = Set<UUID>()
+
+            for uuid in checked {
+                if let index = phaseIndexForUUID(uuid, phase: phaseForKeys(keys)) {
+                    if r0.contains(index) { s0.insert(uuid) }
+                    if r1.contains(index) { s1.insert(uuid) }
+                    if r2.contains(index) { s2.insert(uuid) }
+                    if r3.contains(index) { s3.insert(uuid) }
+                }
+            }
+            result[keys[0]] = s0
+            result[keys[1]] = s1
+            result[keys[2]] = s2
+            result[keys[3]] = s3
 
         default:
             for key in keys {

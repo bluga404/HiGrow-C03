@@ -44,13 +44,6 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
-		9B016F352FE438DD00593ED8 /* Exceptions for "HiGrow" folder in "HiGrow" target */ = {
-			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
-			membershipExceptions = (
-				Info.plist,
-			);
-			target = 3331E91E2FD4128200D53963 /* HiGrow */;
-		};
 		9B58E8682FDFAEAE005C496C /* Exceptions for "HiGrowWidget" folder in "HiGrowWidgetExtension" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
@@ -77,9 +70,6 @@
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		3331E9212FD4128200D53963 /* HiGrow */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
-			exceptions = (
-				9B016F352FE438DD00593ED8 /* Exceptions for "HiGrow" folder in "HiGrow" target */,
-			);
 			path = HiGrow;
 			sourceTree = "<group>";
 		};
