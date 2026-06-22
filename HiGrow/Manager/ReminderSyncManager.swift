@@ -78,7 +78,7 @@ final class ReminderSyncManager {
             }
         }
 
-        var newChecked = allChecked.union(completedIDs)
+        let newChecked = allChecked.union(completedIDs)
 
         storeAllChecked(newChecked, for: phase)
     }
@@ -216,8 +216,7 @@ final class ReminderSyncManager {
             result[keys[2]] = set2
 
         case 4:
-            let r0 = 0...2
-            let r1 = 3...3
+            let r0 = 0...3
             let r2 = 4...7
             let r3 = 8...8
 
@@ -229,7 +228,6 @@ final class ReminderSyncManager {
             for uuid in checked {
                 if let index = phaseIndexForUUID(uuid, phase: phaseForKeys(keys)) {
                     if r0.contains(index) { s0.insert(uuid) }
-                    if r1.contains(index) { s1.insert(uuid) }
                     if r2.contains(index) { s2.insert(uuid) }
                     if r3.contains(index) { s3.insert(uuid) }
                 }

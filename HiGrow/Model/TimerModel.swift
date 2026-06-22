@@ -62,24 +62,35 @@ class TimerManager: ObservableObject {
     private var timerTask: Timer?
     private var activity: Activity<TimerActivityAttributes>?
     private let shouldEnableLiveActivity: Bool
+    private var onComplete: (() -> Void)?
 
-    init(title: String, duration: TimeInterval, shouldEnableLiveActivity: Bool = true) {
+    init(title: String, duration: TimeInterval, shouldEnableLiveActivity: Bool = true, onComplete: (() -> Void)? = nil) {
         self.timer = TimerModel(title: title, totalDuration: duration)
         self.shouldEnableLiveActivity = shouldEnableLiveActivity
+        self.onComplete = onComplete
     }
 
     func start() {
         guard !timer.isRunning else { return }
         timer.start()
-        if shouldEnableLiveActivity { startLiveActivity() }
+        if shouldEnableLiveActivity {
+            if activity == nil {
+                startLiveActivity()
+            } else {
+                updateLiveActivity()
+            }
+        }
         timerTask = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
             DispatchQueue.main.async {
-                self?.timer.tick()
-                if self?.shouldEnableLiveActivity == true { self?.updateLiveActivity() }
-                if self?.timer.isRunning == false {
-                    self?.stopTimer()
-                    if self?.timer.remainingTime == 0 {
-                        if self?.shouldEnableLiveActivity == true { self?.endLiveActivity() }
+                guard let self = self else { return }
+                self.timer.tick()
+                if self.shouldEnableLiveActivity { self.updateLiveActivity() }
+                if self.timer.isRunning == false {
+                    self.stopTimer()
+                    if self.timer.remainingTime == 0 {
+                        if self.shouldEnableLiveActivity { self.endLiveActivity() }
+                        self.onComplete?()
+                        self.onComplete = nil
                     }
                 }
             }
@@ -156,6 +167,5 @@ class TimerManager: ObservableObject {
 
     deinit {
         stopTimer()
-        if shouldEnableLiveActivity { endLiveActivity() }
     }
 }

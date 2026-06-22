@@ -188,6 +188,9 @@ struct FaseSemaiView: View {
         .onChange(of: scenePhase) { _, newPhase in
             if newPhase == .background {
                 timerManager?.pause()
+                if let manager = timerManager {
+                    timerEndTime = Date().timeIntervalSince1970 + manager.timer.remainingTime
+                }
             } else if newPhase == .active {
                 restoreState()
                 updateNavTitle()
