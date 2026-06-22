@@ -60,6 +60,7 @@ struct PersiapanBenihView: View {
             persistedStep = step.rawValue
         case .tempatGelap:
             timerOriginalDuration = tempatGelapDuration
+            CalendarManager.shared.createRemindersForPhase(phase: .persiapanBenih, duration: tempatGelapDuration)
             TimerService.shared.startTimer(
                 title: "Timer penyimpanan",
                 duration: tempatGelapDuration,
@@ -125,6 +126,9 @@ struct PersiapanBenihView: View {
             let restoredStep = PersiapanStep(rawValue: persistedStep) ?? step
             let originalDuration = timerOriginalDuration > 0 ? timerOriginalDuration : remaining
 
+            if restoredStep == .tempatGelapTimer {
+                CalendarManager.shared.createRemindersForPhase(phase: .persiapanBenih, duration: remaining)
+            }
             if let existing = TimerService.shared.currentManager,
                existing.timer.remainingTime > 0 {
                 existing.timer.remainingTime = remaining

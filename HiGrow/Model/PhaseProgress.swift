@@ -50,7 +50,7 @@ extension GrowPhase {
     var dailyChecklistItems: [checklistTodo] {
         switch self {
         case .persiapanAlat:  return []
-        case .persiapanBenih: return []
+        case .persiapanBenih: return Array(ChecklistData.persiapanBenih[8...8])
         case .faseSemai:      return Array(ChecklistData.faseSemai[4...5])
         case .faseTumbuh:     return Array(ChecklistData.faseTumbuh[3...4])
         case .faseRimbun:     return Array(ChecklistData.faseRimbun[3...4])
