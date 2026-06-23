@@ -29,12 +29,12 @@ struct FaseSemaiView: View {
 
     private let dayOrdinals = ["", "Pertama", "Kedua", "Ketiga", "Keempat", "Kelima", "Keenam", "Ketujuh"]
 
-    private let dayDuration: TimeInterval = 86400
+    private let dayDuration: TimeInterval = 10
 
     private var dayNumber: Int {
         guard startDate > 0 else { return 1 }
         let elapsed = Date().timeIntervalSince1970 - startDate
-        return Int(elapsed / 86400) + 1
+        return Int(elapsed / dayDuration) + 1
     }
 
     private var calculatedDay: Int {

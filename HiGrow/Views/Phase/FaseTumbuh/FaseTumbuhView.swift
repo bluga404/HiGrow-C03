@@ -27,12 +27,12 @@ struct FaseTumbuhView: View {
 
     private let dayOrdinals = ["", "Pertama", "Kedua", "Ketiga", "Keempat", "Kelima", "Keenam", "Ketujuh", "Kedelapan", "Kesembilan", "Kesepuluh", "Kesebelas", "Kedua Belas", "Ketiga Belas", "Keempat Belas"]
 
-    private let dayDuration: TimeInterval = 86400
+    private let dayDuration: TimeInterval = 10
 
     private var dayNumber: Int {
         guard semaiStartDate > 0 else { return 1 }
         let elapsed = Date().timeIntervalSince1970 - semaiStartDate
-        return Int(elapsed / 86400) + 1
+        return Int(elapsed / dayDuration) + 1
     }
 
     private var totalChecked: Int {

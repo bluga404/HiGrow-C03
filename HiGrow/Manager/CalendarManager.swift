@@ -11,28 +11,38 @@ class CalendarManager {
 
     // MARK: - Permission
 
-    func requestAccess() {
+    func requestCalendarAccess(completion: @escaping (Bool) -> Void) {
         if #available(iOS 17.0, *) {
             eventStore.requestFullAccessToEvents { granted, _ in
                 if !granted {
                     print("Calendar access denied")
                 }
-            }
-            eventStore.requestFullAccessToReminders { granted, _ in
-                if !granted {
-                    print("Reminders access denied")
-                }
+                completion(granted)
             }
         } else {
             eventStore.requestAccess(to: .event) { granted, _ in
                 if !granted {
                     print("Calendar access denied")
                 }
+                completion(granted)
             }
+        }
+    }
+
+    func requestRemindersAccess(completion: @escaping (Bool) -> Void) {
+        if #available(iOS 17.0, *) {
+            eventStore.requestFullAccessToReminders { granted, _ in
+                if !granted {
+                    print("Reminders access denied")
+                }
+                completion(granted)
+            }
+        } else {
             eventStore.requestAccess(to: .reminder) { granted, _ in
                 if !granted {
                     print("Reminders access denied")
                 }
+                completion(granted)
             }
         }
     }
@@ -78,8 +88,10 @@ class CalendarManager {
 
     // MARK: - Create Reminders (Apple Reminders app)
 
+    static let reminderMarker = "\n[HiGrow-C03]"
+
     func createRemindersForPhase(phase: GrowPhase, duration: TimeInterval) {
-        let items = phase.checklistItems
+        let items = phase.dailyChecklistItems
         var reminderIDs: [String] = []
         var mapping: [String: String] = [:]
 
@@ -90,6 +102,7 @@ class CalendarManager {
             let reminder = EKReminder(eventStore: eventStore)
             reminder.title = "[\(phase.displayName)] \(item.desc)"
             reminder.calendar = eventStore.defaultCalendarForNewReminders()
+            reminder.notes = Self.reminderMarker
 
             let dueDate = now.addingTimeInterval(duration)
             let dueComponents = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: dueDate)
@@ -181,5 +194,47 @@ class CalendarManager {
             }
         }
         saveReminderIDs([], for: phase)
+    }
+
+    // MARK: - HiGrow Reminder Cleanup
+
+    func removeAllHiGrowReminders(completion: @escaping () -> Void = {}) {
+        guard let calendar = eventStore.defaultCalendarForNewReminders() else {
+            completion()
+            return
+        }
+
+        let predicate = eventStore.predicateForReminders(in: [calendar])
+        eventStore.fetchReminders(matching: predicate) { [weak self] reminders in
+            guard let self = self else { completion(); return }
+            let toDelete = reminders?.filter { $0.notes?.contains(Self.reminderMarker) == true } ?? []
+
+            for reminder in toDelete {
+                try? self.eventStore.remove(reminder, commit: false)
+            }
+            try? self.eventStore.commit()
+
+            for phase in GrowPhase.allCases {
+                self.saveReminderIDs([], for: phase)
+                ReminderSyncManager.shared.saveMapping([:], for: phase)
+            }
+
+            DispatchQueue.main.async { completion() }
+        }
+    }
+
+    func cleanupOrphanedReminders() {
+        guard let calendar = eventStore.defaultCalendarForNewReminders() else { return }
+        let predicate = eventStore.predicateForReminders(in: [calendar])
+        eventStore.fetchReminders(matching: predicate) { [weak self] reminders in
+            guard let self = self else { return }
+            let orphaned = reminders?.filter { $0.notes?.contains(Self.reminderMarker) == true } ?? []
+            guard !orphaned.isEmpty else { return }
+
+            for reminder in orphaned {
+                try? self.eventStore.remove(reminder, commit: false)
+            }
+            try? self.eventStore.commit()
+        }
     }
 }

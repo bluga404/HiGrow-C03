@@ -11,11 +11,12 @@ class NotificationManager: NSObject {
 
     // MARK: - Permission
 
-    func requestAuthorization() {
+    func requestAuthorization(completion: ((Bool) -> Void)? = nil) {
         UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge]) { granted, _ in
             if !granted {
                 print("Notification access denied")
             }
+            completion?(granted)
         }
     }
 
@@ -108,6 +109,8 @@ class NotificationManager: NSObject {
 
     private func dailyReminderBody(for phase: GrowPhase) -> String {
         switch phase {
+        case .persiapanBenih:
+            return "Cek progres benih kangkung hari ini dan siapkan untuk fase selanjutnya."
         case .faseSemai:
             return "Jaga kelembapan rockwool dan pastikan tanaman mendapat sinar matahari tidak langsung hari ini."
         case .faseTumbuh:

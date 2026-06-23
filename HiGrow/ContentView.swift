@@ -29,6 +29,7 @@ struct ContentView: View {
         .fullScreenCover(isPresented: $showOnboarding) {
             OnBoardingView(onFinish: {
                 showOnboarding = false
+                hasRequestedPermissions = true
                 showStarter = true
             })
         }
@@ -36,11 +37,6 @@ struct ContentView: View {
             StarterView(onComplete: {
                 showStarter = false
                 hasStarted = true
-                if !hasRequestedPermissions {
-                    hasRequestedPermissions = true
-                    NotificationManager.shared.requestAuthorization()
-                    CalendarManager.shared.requestAccess()
-                }
             })
         }
     }

@@ -35,7 +35,8 @@ struct HiGrowWidgetView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
     private func formattedTime(from endDate: Date) -> String {
-        let remaining = max(0, endDate.timeIntervalSinceNow)
+        let remaining = endDate.timeIntervalSinceNow
+        guard remaining > 0 else { return "00:00" }
         let minutes = Int(remaining) / 60
         let seconds = Int(remaining) % 60
         return String(format: "%02d:%02d", minutes, seconds)

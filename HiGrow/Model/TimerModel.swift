@@ -84,7 +84,7 @@ class TimerManager: ObservableObject {
             DispatchQueue.main.async {
                 guard let self = self else { return }
                 self.timer.tick()
-                if self.shouldEnableLiveActivity { self.updateLiveActivity() }
+                if self.timer.isRunning && self.shouldEnableLiveActivity { self.updateLiveActivity() }
                 if self.timer.isRunning == false {
                     self.stopTimer()
                     if self.timer.remainingTime == 0 {
@@ -160,7 +160,7 @@ class TimerManager: ObservableObject {
         )
 
         Task {
-            await activity.end(.init(state: state, staleDate: nil), dismissalPolicy: .after(.now))
+            await activity.end(.init(state: state, staleDate: nil), dismissalPolicy: .immediate)
         }
         self.activity = nil
     }
