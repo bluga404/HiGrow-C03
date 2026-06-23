@@ -179,10 +179,9 @@ struct FasePanenView: View {
         VStack(spacing: 0) {
             ScrollView(.vertical, showsIndicators: false) {
                 VStack(spacing: 16) {
-                    Image(.panen)
+                    Image(currentDay == .completed ? "mascot-finished" : "mascot-panen")
                         .resizable()
                         .scaledToFit()
-                        .frame(height: 240)
 
                     if currentDay != .completed {
                         dayProgressView
@@ -292,6 +291,7 @@ struct FasePanenView: View {
             )
 
         case .completed:
+            
             Text("Panen Berhasil!")
                 .font(.DisplayLarge)
                 .foregroundColor(Color.NeutralPrimaryBlack)
