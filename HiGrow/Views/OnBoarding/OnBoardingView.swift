@@ -11,6 +11,10 @@ struct OnBoardingView: View {
     private var allPermissionsRequested: Bool {
         notificationRequested && calendarRequested && remindersRequested
     }
+    
+    private var visibleIndices: Range<Int> {
+        allPermissionsRequested ? (0..<pages.count) : (0..<2)
+    }
 
     private let pages: [(image: ImageResource, title: String, description: String)] = [
         (.onboard1, "HiGrow", "Temani perjalanan kangkungmu dari benih sampai panen"),
@@ -22,7 +26,8 @@ struct OnBoardingView: View {
     var body: some View {
         VStack(spacing: 0) {
             TabView(selection: $currentPage) {
-                ForEach(Array(pages.enumerated()), id: \.offset) { index, page in
+                ForEach(Array(visibleIndices), id: \.self) { index in
+                    let page = pages[index]
                     VStack(spacing: 0) {
                         Spacer()
 
