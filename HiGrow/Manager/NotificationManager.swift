@@ -11,11 +11,12 @@ class NotificationManager: NSObject {
 
     // MARK: - Permission
 
-    func requestAuthorization() {
+    func requestAuthorization(completion: ((Bool) -> Void)? = nil) {
         UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge]) { granted, _ in
             if !granted {
                 print("Notification access denied")
             }
+            completion?(granted)
         }
     }
 

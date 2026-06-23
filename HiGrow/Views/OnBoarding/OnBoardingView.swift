@@ -3,6 +3,14 @@ import SwiftUI
 struct OnBoardingView: View {
     var onFinish: () -> Void
     @State private var currentPage = 0
+    @State private var notificationRequested = false
+    @State private var calendarRequested = false
+    @State private var remindersRequested = false
+    @State private var isRequestingPermission = false
+
+    private var allPermissionsRequested: Bool {
+        notificationRequested && calendarRequested && remindersRequested
+    }
 
     private let pages: [(image: ImageResource, title: String, description: String)] = [
         (.onboard1, "HiGrow", "Temani perjalanan kangkungmu dari benih sampai panen"),
@@ -35,6 +43,40 @@ struct OnBoardingView: View {
                             .font(.BodyLarge)
                             .padding(.horizontal, 16)
                             .padding(.top, 8)
+                        
+                        if index == 1 {
+                            VStack(spacing: 10) {
+                                permissionButton(
+                                    icon: "bell.fill",
+                                    title: "Izinkan Notifikasi",
+                                    requested: notificationRequested
+                                ) {
+                                    requestNotification()
+                                }
+
+                                if notificationRequested {
+                                    permissionButton(
+                                        icon: "calendar",
+                                        title: "Izinkan Kalender",
+                                        requested: calendarRequested
+                                    ) {
+                                        requestCalendar()
+                                    }
+                                }
+
+                                if calendarRequested {
+                                    permissionButton(
+                                        icon: "checklist",
+                                        title: "Izinkan Reminder",
+                                        requested: remindersRequested
+                                    ) {
+                                        requestReminders()
+                                    }
+                                }
+                            }
+                            .padding(.top, 20)
+                            .padding(.horizontal, 32)
+                        }
                     }
                     .tag(index)
                 }
@@ -63,9 +105,49 @@ struct OnBoardingView: View {
                     onFinish()
                 }
             }
-            .primaryButton()
+            .primaryButton(isEnabled: currentPage != 1 || allPermissionsRequested)
         }
         .padding(16)
+    }
+    private func permissionButton(icon: String, title: String, requested: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 8) {
+                Image(systemName: requested ? "checkmark.circle.fill" : icon)
+                Text(requested ? "\(title) ✓" : title)
+            }
+            .frame(maxWidth: .infinity)
+        }
+        .primaryButton(isEnabled: !isRequestingPermission && !requested)
+    }
+
+    private func requestNotification() {
+        isRequestingPermission = true
+        NotificationManager.shared.requestAuthorization { _ in
+            DispatchQueue.main.async {
+                notificationRequested = true
+                isRequestingPermission = false
+            }
+        }
+    }
+
+    private func requestCalendar() {
+        isRequestingPermission = true
+        CalendarManager.shared.requestCalendarAccess { _ in
+            DispatchQueue.main.async {
+                calendarRequested = true
+                isRequestingPermission = false
+            }
+        }
+    }
+
+    private func requestReminders() {
+        isRequestingPermission = true
+        CalendarManager.shared.requestRemindersAccess { _ in
+            DispatchQueue.main.async {
+                remindersRequested = true
+                isRequestingPermission = false
+            }
+        }
     }
 }
 
