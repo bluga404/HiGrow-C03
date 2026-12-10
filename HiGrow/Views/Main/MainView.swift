@@ -12,9 +12,17 @@ struct MainView: View {
         Set(completedPhasesRaw.split(separator: ",").compactMap { GrowPhase(rawValue: String($0)) })
     }
 
-    @State private var navPath = NavigationPath()
+    @State private var navPath: NavigationPath
     @State private var showReminder = false
     @State private var summaryPhase: GrowPhase?
+
+    init(openPreparationOnFirstRun: Bool = false) {
+        var path = NavigationPath()
+        if openPreparationOnFirstRun {
+            path.append(GrowPhase.persiapanAlat)
+        }
+        _navPath = State(initialValue: path)
+    }
 
     private func completePhase(_ phase: GrowPhase) {
         var phases = completedPhases
