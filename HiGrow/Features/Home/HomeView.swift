@@ -16,6 +16,9 @@ struct HomeView: View {
     @State private var showShopping = false
     @State private var showPPM = false
     @State private var showProblem = false
+    @State private var showHarvest = false
+    /// Day on which "Belum" was tapped on the height card. The card comes back on the next day.
+    @State private var heightCardHiddenDay: Int?
     private let router = AppRouter.shared
     @State private var permission = NotificationPermission()
     @State private var saveFailed = false
@@ -33,9 +36,15 @@ struct HomeView: View {
                                 .background(Color.WarningSurfaceYellow)
                                 .cornerRadius(12)
                         }
-                        header(store)
-                        TodayView(store: store, onOpenPPM: { showPPM = true })
-                        actions
+                        if store.batch?.status == .harvested, let card = store.harvestCard {
+                            HarvestCardDisplay(card: card)
+                            HarvestNextActions()
+                        } else {
+                            header(store)
+                            harvestPrompt(store)
+                            TodayView(store: store, onOpenPPM: { showPPM = true })
+                            actions
+                        }
                     } else if store.batch?.status == .preparing {
                         preparingState
                     } else {
@@ -97,6 +106,11 @@ struct HomeView: View {
             if let store {
                 PhaseListView(store: store)
                     .presentationDragIndicator(.visible)
+            }
+        }
+        .sheet(isPresented: $showHarvest) {
+            if let store {
+                HarvestFlowView(store: store)
             }
         }
         .sheet(isPresented: $showProblem) {
@@ -175,6 +189,22 @@ struct HomeView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(16)
         .cardDisplay()
+    }
+
+    /// "Tinggi sudah 20-25 cm?" from day 21, "Waktunya panen" after day 28.
+    @ViewBuilder
+    private func harvestPrompt(_ store: GrowStore) -> some View {
+        if let engine = store.engine, let status = store.batch?.status {
+            let prompt = HarvestPrompt(engine: engine, status: status)
+            let hidden = prompt == .askHeight && heightCardHiddenDay == engine.dayNumber
+            if prompt != .none, !hidden {
+                HarvestPromptCard(
+                    prompt: prompt,
+                    onYes: { showHarvest = true },
+                    onNotYet: { heightCardHiddenDay = engine.dayNumber }
+                )
+            }
+        }
     }
 
     private var actions: some View {

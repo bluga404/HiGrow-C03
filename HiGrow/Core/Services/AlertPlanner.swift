@@ -5,6 +5,8 @@ struct AlertBooking: Equatable {
     enum Kind: String, Equatable {
         case daily
         case evening
+        /// After day 28: "Waktunya panen" (B4).
+        case harvestNudge
     }
 
     let id: String
@@ -56,12 +58,20 @@ struct AlertPlanner {
         var result: [AlertBooking] = []
         var dailyCount = 0
         var offset = 0
-        // Walk forward until 14 daily alerts are booked, or the plan ends.
-        while dailyCount < Self.daysAhead, todayNumber + offset <= DayEngine.lastDay {
+        // Walk forward until 14 daily alerts are booked. After day 28 the daily alert is the harvest nudge.
+        while dailyCount < Self.daysAhead, offset < Self.daysAhead * 4 {
             let day = todayNumber + offset
             defer { offset += 1 }
             guard day >= 0,
                   let date = calendar.date(byAdding: .day, value: offset, to: startOfToday) else { continue }
+
+            if day > DayEngine.lastDay {
+                if let nudge = harvestNudgeBooking(day: day, date: date) {
+                    result.append(nudge)
+                    dailyCount += 1
+                }
+                continue
+            }
 
             if let daily = dailyBooking(day: day, date: date, isToday: offset == 0) {
                 result.append(daily)
@@ -98,6 +108,24 @@ struct AlertPlanner {
             fireDate: fire,
             title: title(day: day),
             body: body,
+            trigger: components(of: fire)
+        )
+    }
+
+    // MARK: - Harvest nudge
+
+    /// "Waktunya panen", every day after day 28. Waiting longer makes the stems tough.
+    static let nudgeBody = String(localized: "Waktunya panen. Menunggu lebih lama membuat batang kangkung jadi keras.")
+
+    private func harvestNudgeBooking(day: Int, date: Date) -> AlertBooking? {
+        guard let fire = fireDate(on: date, hour: hour), fire > now else { return nil }
+        return AlertBooking(
+            id: "\(Self.idPrefix)nudge.\(day)",
+            kind: .harvestNudge,
+            day: day,
+            fireDate: fire,
+            title: title(day: DayEngine.lastDay),
+            body: Self.nudgeBody,
             trigger: components(of: fire)
         )
     }
