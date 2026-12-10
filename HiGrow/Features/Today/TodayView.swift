@@ -3,6 +3,8 @@ import SwiftUI
 /// Today's tasks. Shows data from `GrowStore` and sends taps back to it.
 struct TodayView: View {
     let store: GrowStore
+    /// Called when a "Cek PPM" button is tapped.
+    var onOpenPPM: () -> Void = {}
     @State private var saveFailed = false
 
     var body: some View {
@@ -63,6 +65,8 @@ struct TodayView: View {
             kind: task.kind,
             isDone: !isMissed && store.isDone(task.id),
             isMissed: isMissed,
+            actionTitle: task.helper == .ppm ? "Cek PPM" : nil,
+            onAction: task.helper == .ppm ? onOpenPPM : nil,
             onTap: onTap
         )
     }

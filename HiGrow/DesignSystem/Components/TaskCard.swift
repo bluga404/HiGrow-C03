@@ -39,6 +39,9 @@ struct TaskCard: View {
     let kind: PlanTaskKind
     let isDone: Bool
     var isMissed: Bool = false
+    /// Optional second button under the text, for example "Cek PPM".
+    var actionTitle: String?
+    var onAction: (() -> Void)?
     let onTap: () -> Void
 
     private var state: TaskCardState {
@@ -65,6 +68,20 @@ struct TaskCard: View {
                     .font(.BodyMedium)
                     .fontWeight(state == .wajib ? .semibold : nil)
                     .foregroundColor(Color.NeutralPrimaryBlack)
+
+                if let actionTitle, let onAction {
+                    Button(action: onAction) {
+                        Text(actionTitle)
+                            .font(.BodyMediumSemibold)
+                            .foregroundColor(Color.BrandPrimaryGreen)
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 6)
+                            .background(Color.BrandSecondaryGreen)
+                            .clipShape(Capsule())
+                    }
+                    .buttonStyle(.plain)
+                    .padding(.top, 4)
+                }
             }
 
             Spacer()

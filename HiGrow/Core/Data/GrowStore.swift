@@ -71,6 +71,33 @@ final class GrowStore {
         rebookAlerts()
     }
 
+    // MARK: - PPM helper (D3)
+
+    /// The target ppm for the current phase. Nil where no nutrient is used.
+    var ppmTarget: PPMTarget? {
+        currentPhase.flatMap { PPMTarget.forPhase(id: $0.id) }
+    }
+
+    /// The PPM readings of the current batch, newest first.
+    var ppmReadings: [PPMReading] {
+        (batch?.ppmReadings ?? []).sorted { $0.at > $1.at }
+    }
+
+    /// Works out the advice with `PPMCalculator` and saves the reading. `addedML` is the ml of A
+    /// (the same amount goes in B), or 0 when nothing is added. Returns nil without a batch or target.
+    @discardableResult
+    func recordPPM(reading: Int, liters: Double) throws -> PPMAdvice? {
+        guard let batch, let target = ppmTarget else { return nil }
+        let advice = PPMCalculator(reading: reading, liters: liters, target: target).advice
+        var addedML = 0.0
+        if case .add(let mlA, _) = advice {
+            addedML = mlA
+        }
+        context.insert(PPMReading(ppm: reading, liters: liters, addedML: addedML, at: today, batch: batch))
+        try context.save()
+        return advice
+    }
+
     // MARK: - Tools (shopping list, D9)
 
     /// Nil when the user has not answered for this tool yet.
