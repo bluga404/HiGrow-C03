@@ -93,6 +93,8 @@ struct TaskCard: View {
                     .foregroundColor(isDone ? Color.BrandPrimaryGreen : Color.gray.opacity(0.4))
             }
             .buttonStyle(CheckboxButtonStyle(isChecked: isDone))
+            .accessibilityLabel(isDone ? "Sudah dikerjakan" : "Belum dikerjakan")
+            .accessibilityHint("Ketuk untuk mengubah")
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 14)
