@@ -17,6 +17,7 @@ struct HomeView: View {
     @State private var showPPM = false
     @State private var showProblem = false
     @State private var showHarvest = false
+    @State private var showStop = false
     /// Day on which "Belum" was tapped on the height card. The card comes back on the next day.
     @State private var heightCardHiddenDay: Int?
     private let router = AppRouter.shared
@@ -29,7 +30,9 @@ struct HomeView: View {
                 topBar
 
                 if let store {
-                    if store.engine != nil {
+                    if store.batch?.status == .stopped {
+                        StoppedGrowCard(store: store)
+                    } else if store.engine != nil {
                         if permission.state == .denied {
                             AlertsOffNote()
                                 .padding(12)
@@ -108,6 +111,11 @@ struct HomeView: View {
                     .presentationDragIndicator(.visible)
             }
         }
+        .sheet(isPresented: $showStop) {
+            if let store {
+                StopGrowView(store: store)
+            }
+        }
         .sheet(isPresented: $showHarvest) {
             if let store {
                 HarvestFlowView(store: store)
@@ -154,6 +162,19 @@ struct HomeView: View {
             }
             .accessibilityLabel("Buka Kebijakan Privasi")
             Spacer()
+            if let store, store.canStop {
+                Menu {
+                    Button("Berhenti tanam", role: .destructive) {
+                        showStop = true
+                    }
+                } label: {
+                    Image(systemName: "ellipsis.circle")
+                        .font(.system(size: 22))
+                        .foregroundColor(.NeutralPrimaryBlack)
+                }
+                .accessibilityLabel("Menu")
+                .padding(.trailing, 8)
+            }
             Button {
                 showSettings = true
             } label: {
