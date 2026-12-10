@@ -20,6 +20,13 @@
 			remoteGlobalIDString = 9B58E8542FDFAEAE005C496C;
 			remoteInfo = HiGrowWidgetExtension;
 		};
+		AA00000000000000000000A8 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 3331E9172FD4128200D53963 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 3331E91E2FD4128200D53963;
+			remoteInfo = HiGrow;
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -41,6 +48,7 @@
 		9B58E8552FDFAEAE005C496C /* HiGrowWidgetExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = HiGrowWidgetExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		9B58E8572FDFAEAE005C496C /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = System/Library/Frameworks/WidgetKit.framework; sourceTree = SDKROOT; };
 		9B58E8592FDFAEAE005C496C /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
+		AA00000000000000000000A2 /* HiGrowTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = HiGrowTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -68,6 +76,11 @@
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
+		AA00000000000000000000A3 /* HiGrowTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = HiGrowTests;
+			sourceTree = "<group>";
+		};
 		3331E9212FD4128200D53963 /* HiGrow */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = HiGrow;
@@ -109,6 +122,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		AA00000000000000000000A5 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -118,6 +138,7 @@
 				9B58E86D2FDFAEC4005C496C /* Shared */,
 				3331E9212FD4128200D53963 /* HiGrow */,
 				9B58E85B2FDFAEAE005C496C /* HiGrowWidget */,
+				AA00000000000000000000A3 /* HiGrowTests */,
 				9B58E8562FDFAEAE005C496C /* Frameworks */,
 				3331E9202FD4128200D53963 /* Products */,
 			);
@@ -128,6 +149,7 @@
 			children = (
 				3331E91F2FD4128200D53963 /* HiGrow.app */,
 				9B58E8552FDFAEAE005C496C /* HiGrowWidgetExtension.appex */,
+				AA00000000000000000000A2 /* HiGrowTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -191,6 +213,29 @@
 			productReference = 9B58E8552FDFAEAE005C496C /* HiGrowWidgetExtension.appex */;
 			productType = "com.apple.product-type.app-extension";
 		};
+		AA00000000000000000000A1 /* HiGrowTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = AA00000000000000000000A9 /* Build configuration list for PBXNativeTarget "HiGrowTests" */;
+			buildPhases = (
+				AA00000000000000000000A4 /* Sources */,
+				AA00000000000000000000A5 /* Frameworks */,
+				AA00000000000000000000A6 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				AA00000000000000000000A7 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				AA00000000000000000000A3 /* HiGrowTests */,
+			);
+			name = HiGrowTests;
+			packageProductDependencies = (
+			);
+			productName = HiGrowTests;
+			productReference = AA00000000000000000000A2 /* HiGrowTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -206,6 +251,10 @@
 					};
 					9B58E8542FDFAEAE005C496C = {
 						CreatedOnToolsVersion = 26.5;
+					};
+					AA00000000000000000000A1 = {
+						CreatedOnToolsVersion = 26.5;
+						TestTargetID = 3331E91E2FD4128200D53963;
 					};
 				};
 			};
@@ -225,6 +274,7 @@
 			targets = (
 				3331E91E2FD4128200D53963 /* HiGrow */,
 				9B58E8542FDFAEAE005C496C /* HiGrowWidgetExtension */,
+				AA00000000000000000000A1 /* HiGrowTests */,
 			);
 		};
 /* End PBXProject section */
@@ -238,6 +288,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		9B58E8532FDFAEAE005C496C /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AA00000000000000000000A6 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -261,6 +318,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		AA00000000000000000000A4 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -268,6 +332,11 @@
 			isa = PBXTargetDependency;
 			target = 9B58E8542FDFAEAE005C496C /* HiGrowWidgetExtension */;
 			targetProxy = 9B58E8652FDFAEAE005C496C /* PBXContainerItemProxy */;
+		};
+		AA00000000000000000000A7 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 3331E91E2FD4128200D53963 /* HiGrow */;
+			targetProxy = AA00000000000000000000A8 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -398,7 +467,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CODE_SIGN_ENTITLEMENTS = HiGrow/HiGrowDebug.entitlements;
+				CODE_SIGN_ENTITLEMENTS = HiGrow/App/HiGrowDebug.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = 4R57L8HR3Z;
@@ -528,6 +597,42 @@
 			};
 			name = Release;
 		};
+		AA00000000000000000000B1 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 6G7HXAL2A9;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.wvs.HiGrowTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/HiGrow.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/HiGrow";
+			};
+			name = Debug;
+		};
+		AA00000000000000000000B2 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 6G7HXAL2A9;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.wvs.HiGrowTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/HiGrow.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/HiGrow";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -554,6 +659,15 @@
 			buildConfigurations = (
 				9B58E86A2FDFAEAE005C496C /* Debug */,
 				9B58E86B2FDFAEAE005C496C /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		AA00000000000000000000A9 /* Build configuration list for PBXNativeTarget "HiGrowTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AA00000000000000000000B1 /* Debug */,
+				AA00000000000000000000B2 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
