@@ -30,7 +30,7 @@ struct SproutCheckView: View {
             case .ask: ask
             case .pickDate: pickDate
             case .askAgain: askAgain
-            case .notGrowing: SproutNotGrowingView(onClose: { dismiss() })
+            case .notGrowing: notGrowing
             }
         }
         .padding(24)
@@ -119,6 +119,22 @@ struct SproutCheckView: View {
         }
     }
 
+    /// The end of the sprout check is the "Tidak tumbuh" fix card (item 6.3).
+    private var notGrowing: some View {
+        VStack(spacing: 16) {
+            ProblemFixCardView(store: store, advice: store.problemAdvice(for: .tidakTumbuh))
+            Button("Tutup") { dismiss() }
+                .primaryButton()
+        }
+        .onAppear {
+            do {
+                try store.reportProblem(.tidakTumbuh)
+            } catch {
+                saveFailed = true
+            }
+        }
+    }
+
     // MARK: - Taps
 
     private func answerSprouted() {
@@ -138,49 +154,6 @@ struct SproutCheckView: View {
             }
         } catch {
             saveFailed = true
-        }
-    }
-}
-
-/// "Tidak tumbuh": simple fix steps until the fix cards are built.
-struct SproutNotGrowingView: View {
-    let onClose: () -> Void
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            Spacer()
-            Text("Tidak tumbuh")
-                .font(.HeadingMedium)
-                .foregroundColor(Color.BrandPrimaryGreen)
-
-            Text("Benihmu belum berkecambah setelah 3 kali cek. Coba langkah ini:")
-                .font(.BodyMedium)
-                .foregroundColor(Color.NeutralPrimaryBlack)
-
-            VStack(alignment: .leading, spacing: 12) {
-                step(1, "Pakai benih baru.")
-                step(2, "Pindahkan ke tempat yang lebih hangat.")
-            }
-            .padding(16)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .cardDisplay()
-            Spacer()
-
-            Button("Tutup", action: onClose)
-                .primaryButton()
-        }
-    }
-
-    private func step(_ number: Int, _ text: String) -> some View {
-        HStack(alignment: .top, spacing: 12) {
-            Text("\(number)")
-                .font(.BodyMediumSemibold)
-                .foregroundColor(Color.SurfacePrimaryWhite)
-                .frame(width: 28, height: 28)
-                .background(Circle().fill(Color.BrandPrimaryGreen))
-            Text(text)
-                .font(.BodyMedium)
-                .foregroundColor(Color.NeutralPrimaryBlack)
         }
     }
 }

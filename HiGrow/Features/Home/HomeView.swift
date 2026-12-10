@@ -15,6 +15,7 @@ struct HomeView: View {
     @State private var showSproutCheck = false
     @State private var showShopping = false
     @State private var showPPM = false
+    @State private var showProblem = false
     private let router = AppRouter.shared
     @State private var permission = NotificationPermission()
     @State private var saveFailed = false
@@ -54,7 +55,8 @@ struct HomeView: View {
                     calendar: .current,
                     alerts: AlertScheduler(),
                     alertHour: AlertSettings.hour(),
-                    sproutAlerts: SproutAlertScheduler()
+                    sproutAlerts: SproutAlertScheduler(),
+                    problemAlerts: ProblemAlertScheduler()
                 )
                 if openShoppingOnAppear {
                     showShopping = true
@@ -71,7 +73,18 @@ struct HomeView: View {
         .onChange(of: router.showPPMHelper) { _, requested in
             guard requested else { return }
             router.showPPMHelper = false
-            showPPM = true
+            // Close the fix card first, then open the helper.
+            let wasOpen = showProblem || showSproutCheck
+            showProblem = false
+            showSproutCheck = false
+            DispatchQueue.main.asyncAfter(deadline: .now() + (wasOpen ? 0.6 : 0)) {
+                showPPM = true
+            }
+        }
+        .onChange(of: router.showProblemPicker) { _, requested in
+            guard requested else { return }
+            router.showProblemPicker = false
+            showProblem = true
         }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active {
@@ -84,6 +97,11 @@ struct HomeView: View {
             if let store {
                 PhaseListView(store: store)
                     .presentationDragIndicator(.visible)
+            }
+        }
+        .sheet(isPresented: $showProblem) {
+            if let store {
+                ProblemFlowView(store: store)
             }
         }
         .sheet(isPresented: $showPPM) {
@@ -162,7 +180,7 @@ struct HomeView: View {
     private var actions: some View {
         VStack(spacing: 12) {
             Button {
-                // Trouble help comes in a later item.
+                showProblem = true
             } label: {
                 Label("Ada masalah?", systemImage: "questionmark.circle")
                     .frame(maxWidth: .infinity)

@@ -7,6 +7,7 @@ enum HiGrowSchema {
         PPMReading.self,
         HarvestCard.self,
         SproutCheck.self,
-        ToolItem.self
+        ToolItem.self,
+        ProblemCheck.self
     ]
 }
