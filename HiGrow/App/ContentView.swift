@@ -6,7 +6,7 @@ struct ContentView: View {
 
     var body: some View {
         if hasStarted {
-            MainView(openPreparationOnFirstRun: openFirstTask)
+            HomeView(openPhaseListOnFirstRun: openFirstTask)
         } else {
             OnBoardingView {
                 openFirstTask = true
