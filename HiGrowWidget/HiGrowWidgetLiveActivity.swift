@@ -32,11 +32,17 @@ struct HiGrowWidgetLiveActivity: Widget {
                     .foregroundColor(.orange)
                     .font(.subheadline)
             } compactTrailing: {
-                Text(context.state.targetEndTime, style: .timer)
-                    .font(.caption2)
-                    .fontWeight(.semibold)
-                    .frame(width: 45, alignment: .trailing)
-                    .multilineTextAlignment(.trailing)
+                Group {
+                    if context.state.isPaused {
+                        Text(String(format: "%02d:%02d", max(0, Int(context.state.pausedTimeLeft)) / 60, max(0, Int(context.state.pausedTimeLeft)) % 60))
+                    } else {
+                        Text(context.state.targetEndTime, style: .timer)
+                    }
+                }
+                .font(.caption2)
+                .fontWeight(.semibold)
+                .frame(width: 45, alignment: .trailing)
+                .multilineTextAlignment(.trailing)
             } minimal: {
                 Image(systemName: "leaf.fill")
                     .foregroundColor(.orange)
@@ -44,10 +50,4 @@ struct HiGrowWidgetLiveActivity: Widget {
             }
         }
     }
-    private func timerProgress(for context: ActivityViewContext<TimerActivityAttributes>) -> Double {
-       let total = context.attributes.totalDuration
-       guard total > 0 else { return 0 }
-       let remaining = max(0, context.state.targetEndTime.timeIntervalSinceNow)
-       return 1 - (remaining / total)
-   }
 }

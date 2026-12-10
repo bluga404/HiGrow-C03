@@ -20,27 +20,9 @@ class NotificationManager: NSObject {
         }
     }
 
-    // MARK: - Fase Benih Notification (1 hour after live activity)
-
-    func scheduleFaseBenihReminder() {
-        let content = UNMutableNotificationContent()
-        content.title = "Benih Selesai!"
-        content.body = "Sprout sudah muncul. Saatnya pindahkan benih ke media tanam dan lanjut ke Fase Semai!"
-        content.sound = .default
-
-        let trigger = UNTimeIntervalNotificationTrigger(timeInterval: 3600, repeats: false)
-
-        let request = UNNotificationRequest(
-            identifier: "fase_benih_reminder",
-            content: content,
-            trigger: trigger
-        )
-
-        UNUserNotificationCenter.current().add(request) { error in
-            if let error = error {
-                print("Failed to schedule benih reminder: \(error.localizedDescription)")
-            }
-        }
+    // Remove reminders scheduled by older versions after the dark-rest timer.
+    func cancelLegacyFaseBenihReminder() {
+        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: ["fase_benih_reminder"])
     }
 
     // MARK: - Daily Phase Reminder

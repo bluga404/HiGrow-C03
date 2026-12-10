@@ -12,11 +12,14 @@ final class TimerService: ObservableObject {
     @Published var currentManager: TimerManager?
 
     private static let completionNotificationId = "timer_completion_notification"
+    private var completionMessage = "Waktu timer sudah habis. Silakan lanjut ke langkah berikutnya."
 
     private init() {}
 
-    func startTimer(title: String, duration: TimeInterval, shouldEnableLiveActivity: Bool = true, onComplete: (() -> Void)? = nil) {
+    func startTimer(title: String, duration: TimeInterval, shouldEnableLiveActivity: Bool = true, completionMessage: String, onComplete: (() -> Void)? = nil) {
         currentManager?.reset()
+        if !shouldEnableLiveActivity { TimerManager.endExistingLiveActivities() }
+        self.completionMessage = completionMessage
         let manager = TimerManager(
             title: title,
             duration: duration,
@@ -29,27 +32,31 @@ final class TimerService: ObservableObject {
         )
         self.currentManager = manager
         manager.start()
-        Self.scheduleCompletionNotification(after: duration)
+        Self.scheduleCompletionNotification(after: duration, message: completionMessage)
     }
 
     func pauseTimer() {
-        let remaining = currentManager?.timer.remainingTime
         currentManager?.pause()
-        if let remaining = remaining, remaining > 0 {
-            Self.scheduleCompletionNotification(after: remaining)
-        }
+        Self.cancelCompletionNotification()
+    }
+
+    func resumeTimer() {
+        guard let manager = currentManager, !manager.timer.isRunning else { return }
+        manager.start()
+        Self.scheduleCompletionNotification(after: manager.timer.remainingTime, message: completionMessage)
     }
 
     func stopTimer() {
         currentManager?.reset()
         currentManager = nil
+        TimerManager.endExistingLiveActivities()
         Self.cancelCompletionNotification()
     }
 
-    static func scheduleCompletionNotification(after delay: TimeInterval = 1) {
+    static func scheduleCompletionNotification(after delay: TimeInterval, message: String) {
         let content = UNMutableNotificationContent()
         content.title = "Timer Selesai!"
-        content.body = "Waktu timer sudah habis. Silakan lanjut ke langkah berikutnya."
+        content.body = message
         content.sound = .default
 
         let request = UNNotificationRequest(

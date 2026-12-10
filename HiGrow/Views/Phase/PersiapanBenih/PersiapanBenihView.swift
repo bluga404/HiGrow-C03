@@ -32,8 +32,11 @@ struct PersiapanBenihView: View {
     private var gelapSatuIds: Set<UUID> { Set(ChecklistData.persiapanBenih[4...7].map { $0.id }) }
     private var gelapDuaIds: Set<UUID> { Set(ChecklistData.persiapanBenih[8..<9].map { $0.id }) }
 
-    private let rendamDuration: TimeInterval = 20
-    private let tempatGelapDuration: TimeInterval = 20
+    private let rendamDuration: TimeInterval = 60 * 60
+    private let tempatGelapDuration: TimeInterval = 24 * 60 * 60
+
+    private let rendamAlert = "Rendam selesai. Tanam benih ke rockwool."
+    private let tempatGelapAlert = "Cek kecambahmu"
 
     private var allCheckedItems: Set<UUID> {
         checkedRendamSatu.union(checkedGelapSatu).union(checkedGelapDua)
@@ -50,6 +53,7 @@ struct PersiapanBenihView: View {
             TimerService.shared.startTimer(
                 title: "Timer Perendaman",
                 duration: rendamDuration,
+                completionMessage: rendamAlert,
                 onComplete: {
                     let defaults = UserDefaults.standard
                     defaults.set(PersiapanStep.tempatGelapPhaseOne.rawValue, forKey: "persiapanBenihStep")
@@ -64,6 +68,7 @@ struct PersiapanBenihView: View {
                 title: "Timer penyimpanan",
                 duration: tempatGelapDuration,
                 shouldEnableLiveActivity: false,
+                completionMessage: tempatGelapAlert,
                 onComplete: {
                     let defaults = UserDefaults.standard
                     defaults.set(PersiapanStep.tempatGelapPhaseTwo.rawValue, forKey: "persiapanBenihStep")
@@ -87,7 +92,6 @@ struct PersiapanBenihView: View {
             step = .tempatGelapPhaseOne
         case .tempatGelapTimer:
             step = .tempatGelapPhaseTwo
-            NotificationManager.shared.scheduleFaseBenihReminder()
         default:
             break
         }
@@ -111,11 +115,8 @@ struct PersiapanBenihView: View {
             switch expiredStep {
             case .rendamTimer:
                 step = .tempatGelapPhaseOne
-                TimerService.scheduleCompletionNotification()
             case .tempatGelapTimer:
                 step = .tempatGelapPhaseTwo
-                NotificationManager.shared.scheduleFaseBenihReminder()
-                TimerService.scheduleCompletionNotification()
             default:
                 break
             }
@@ -123,28 +124,30 @@ struct PersiapanBenihView: View {
         } else {
             let remaining = timerEndTime - now
             let restoredStep = PersiapanStep(rawValue: persistedStep) ?? step
-            let originalDuration = timerOriginalDuration > 0 ? timerOriginalDuration : remaining
-
             if let existing = TimerService.shared.currentManager,
                existing.timer.remainingTime > 0 {
                 existing.timer.remainingTime = remaining
                 existing.start()
                 step = restoredStep
+                TimerService.scheduleCompletionNotification(
+                    after: remaining,
+                    message: restoredStep == .rendamTimer ? rendamAlert : tempatGelapAlert
+                )
             } else {
                 let title = restoredStep == .rendamTimer
-                    ? "Perendaman Benih akan berlangsung selama 1 jam"
-                    : "Simpan benih di tempat gelap selama 24 jam"
+                    ? "Timer Perendaman"
+                    : "Timer penyimpanan"
                 TimerService.shared.startTimer(
                     title: title,
                     duration: remaining,
-                    shouldEnableLiveActivity: restoredStep == .rendamTimer
+                    shouldEnableLiveActivity: restoredStep == .rendamTimer,
+                    completionMessage: restoredStep == .rendamTimer ? rendamAlert : tempatGelapAlert
                 )
                 if let mgr = TimerService.shared.currentManager {
                     mgr.timer.remainingTime = remaining
                 }
                 step = restoredStep
             }
-            TimerService.scheduleCompletionNotification(after: remaining)
         }
     }
 
@@ -177,6 +180,7 @@ struct PersiapanBenihView: View {
         }
         .animation(.easeInOut, value: step)
         .onAppear {
+            NotificationManager.shared.cancelLegacyFaseBenihReminder()
             restoreTimerState()
             checkedRendamSatu = checkedRendamSatu.intersection(rendamSatuIds)
             checkedGelapSatu = checkedGelapSatu.intersection(gelapSatuIds)

@@ -26,20 +26,25 @@ struct HiGrowWidgetView: View {
                     .foregroundColor(textColor)
             }
             
-            Text(formattedTime(from: state.targetEndTime))
-                .font(.system(size: 45))
-                .foregroundColor(textColor)
+            Group {
+                if state.isPaused {
+                    Text(formattedTime(state.pausedTimeLeft))
+                } else {
+                    Text(state.targetEndTime, style: .timer)
+                }
+            }
+            .font(.system(size: 45))
+            .minimumScaleFactor(0.5)
+            .lineLimit(1)
+            .foregroundColor(textColor)
         }
         .padding(.horizontal)
         .padding(.vertical)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
-    private func formattedTime(from endDate: Date) -> String {
-        let remaining = endDate.timeIntervalSinceNow
-        guard remaining > 0 else { return "00:00" }
-        let minutes = Int(remaining) / 60
-        let seconds = Int(remaining) % 60
-        return String(format: "%02d:%02d", minutes, seconds)
+    private func formattedTime(_ remaining: TimeInterval) -> String {
+        let seconds = max(0, Int(remaining))
+        return String(format: "%02d:%02d:%02d", seconds / 3600, (seconds % 3600) / 60, seconds % 60)
     }
 }
 
