@@ -121,7 +121,6 @@ struct FasePanenView: View {
         timerEndTime = Date().timeIntervalSince1970 + dayDuration
         currentDay = .locked
         manager.start()
-        CalendarManager.shared.createRemindersForPhase(phase: .fasePanen, duration: dayDuration)
     }
 
     private func advanceToNextDay() {
@@ -216,20 +215,6 @@ struct FasePanenView: View {
                 checkedDayZero = checkedDayZero.intersection(dayZeroIds)
                 checkedDaily = checkedDaily.intersection(dailyIds)
             }
-        }
-        .onChange(of: checkedDayZero) { oldValue, newValue in
-            if !ReminderSyncManager.shared.isSyncing {
-                ReminderSyncManager.shared.syncToReminders(phase: .fasePanen)
-            }
-        }
-        .onChange(of: checkedDaily) { oldValue, newValue in
-            if !ReminderSyncManager.shared.isSyncing {
-                ReminderSyncManager.shared.syncToReminders(phase: .fasePanen)
-            }
-        }
-        .onReceive(NotificationCenter.default.publisher(for: ReminderSyncManager.reminderSyncDidComplete)) { _ in
-            checkedDayZero = checkedDayZero.intersection(dayZeroIds)
-            checkedDaily = checkedDaily.intersection(dailyIds)
         }
         .animation(.easeInOut, value: currentDay)
     }

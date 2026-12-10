@@ -53,7 +53,7 @@ struct ReminderModal: View {
                         }
                     }
                 } footer: {
-                    Text("Kirim notifikasi dalam 10 detik dan buat checklist di Apple Reminders.")
+                    Text("Kirim notifikasi percobaan dalam 10 detik.")
                         .font(.caption)
                         .foregroundColor(.secondary)
                 }
@@ -83,9 +83,6 @@ struct ReminderModal: View {
     }
 
     private func saveReminder() {
-        for p in GrowPhase.allCases {
-            CalendarManager.shared.createPhaseSchedule(phase: p, startDate: Date())
-        }
         if isReminderEnabled {
             NotificationManager.shared.scheduleDailyReminder(time: reminderTime, phase: phase)
         }
@@ -93,10 +90,7 @@ struct ReminderModal: View {
 
     private func runTest() {
         NotificationManager.shared.scheduleTestNotification(phase: phase)
-        CalendarManager.shared.createRemindersForPhase(phase: phase, duration: 10)
-
-        let itemCount = phase.dailyChecklistItems.count
-        testAlertMessage = "Notifikasi akan muncul dalam 10 detik.\n\(itemCount) item checklist harian telah dibuat di Apple Reminders."
+        testAlertMessage = "Notifikasi akan muncul dalam 10 detik."
         showTestAlert = true
     }
 

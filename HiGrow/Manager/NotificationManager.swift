@@ -76,7 +76,7 @@ class NotificationManager: NSObject {
     func scheduleTestNotification(phase: GrowPhase) {
         let content = UNMutableNotificationContent()
         content.title = "HiGrow - Test \(phase.displayName)"
-        content.body = "Notifikasi berhasil! Cek Apple Reminders untuk daftar tugas."
+        content.body = "Notifikasi percobaan berhasil."
         content.sound = .default
 
         let trigger = UNTimeIntervalNotificationTrigger(timeInterval: 10, repeats: false)

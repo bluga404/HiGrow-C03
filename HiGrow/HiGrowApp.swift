@@ -8,7 +8,6 @@ struct HiGrowApp: App {
             defaults.set(false, forKey: "hasStarted")
             defaults.set(false, forKey: "hasRequestedPermissions")
             defaults.set(true, forKey: "appPreviouslyLaunched")
-            defaults.set(true, forKey: "needsReminderCleanup")
         }
         _ = NotificationManager.shared
     }

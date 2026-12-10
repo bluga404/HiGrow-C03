@@ -117,7 +117,6 @@ struct FaseSemaiView: View {
         timerEndTime = Date().timeIntervalSince1970 + dayDuration
         currentDay = .locked
         manager.start()
-        CalendarManager.shared.createRemindersForPhase(phase: .faseSemai, duration: dayDuration)
     }
 
     private func advanceToNextDay() {
@@ -198,26 +197,6 @@ struct FaseSemaiView: View {
                 checkedDayOneToSix = checkedDayOneToSix.intersection(dayOneToSixIds)
                 checkedDaySeven = checkedDaySeven.intersection(daySevenIds)
             }
-        }
-        .onChange(of: checkedDayZero) { oldValue, newValue in
-            if !ReminderSyncManager.shared.isSyncing {
-                ReminderSyncManager.shared.syncToReminders(phase: .faseSemai)
-            }
-        }
-        .onChange(of: checkedDayOneToSix) { oldValue, newValue in
-            if !ReminderSyncManager.shared.isSyncing {
-                ReminderSyncManager.shared.syncToReminders(phase: .faseSemai)
-            }
-        }
-        .onChange(of: checkedDaySeven) { oldValue, newValue in
-            if !ReminderSyncManager.shared.isSyncing {
-                ReminderSyncManager.shared.syncToReminders(phase: .faseSemai)
-            }
-        }
-        .onReceive(NotificationCenter.default.publisher(for: ReminderSyncManager.reminderSyncDidComplete)) { _ in
-            checkedDayZero = checkedDayZero.intersection(dayZeroIds)
-            checkedDayOneToSix = checkedDayOneToSix.intersection(dayOneToSixIds)
-            checkedDaySeven = checkedDaySeven.intersection(daySevenIds)
         }
         .animation(.easeInOut, value: currentDay)
     }
