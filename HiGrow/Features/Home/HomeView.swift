@@ -38,7 +38,7 @@ struct HomeView: View {
                         }
                         if store.batch?.status == .harvested, let card = store.harvestCard {
                             HarvestCardDisplay(card: card)
-                            HarvestNextActions()
+                            HarvestNextActions(store: store)
                         } else {
                             header(store)
                             harvestPrompt(store)
@@ -183,7 +183,7 @@ struct HomeView: View {
                 .font(.BodyMedium)
                 .foregroundColor(Color.NeutralDisabledText)
 
-            GrowProgressBar(progress: progress(day))
+            GrowProgressBar(progress: progress(day, lastDay: store.plan.lastDay))
                 .padding(.top, 4)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -322,8 +322,8 @@ struct HomeView: View {
         return "\(engine.daysToHarvest) hari lagi panen"
     }
 
-    private func progress(_ day: Int) -> Double {
-        Double(min(max(day, 0), DayEngine.lastDay)) / Double(DayEngine.lastDay)
+    private func progress(_ day: Int, lastDay: Int) -> Double {
+        Double(min(max(day, 0), lastDay)) / Double(max(lastDay, 1))
     }
 }
 

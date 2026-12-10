@@ -5,11 +5,31 @@ import Foundation
 struct GrowPlan: Equatable {
     let id: String
     let phases: [PlanPhase]
+    /// The harvest window opens on this day (B4, B5).
+    let harvestWindowStartDay: Int
+
+    init(id: String, phases: [PlanPhase], harvestWindowStartDay: Int = 21) {
+        self.id = id
+        self.phases = phases
+        self.harvestWindowStartDay = harvestWindowStartDay
+    }
 
     var tasks: [PlanTask] { phases.flatMap(\.tasks) }
 
-    /// Days of the grow itself, Day 0 to Day 28.
-    static let growDays = 0...28
+    /// The last day of the plan: 28 for `kangkung`, 14 for `kangkungRegrow`.
+    var lastDay: Int { phases.map(\.days.upperBound).max() ?? 0 }
+
+    /// Days of the grow itself, Day 0 to `lastDay`.
+    var growDays: ClosedRange<Int> { 0...lastDay }
+
+    /// The plan a batch uses, from `GrowBatch.planID`.
+    static func plan(id: String) -> GrowPlan? {
+        switch id {
+        case GrowPlan.kangkung.id: return .kangkung
+        case GrowPlan.kangkungRegrow.id: return .kangkungRegrow
+        default: return nil
+        }
+    }
 }
 
 extension GrowPlan {
@@ -141,5 +161,52 @@ extension GrowPlan {
                          text: String(localized: "Kangkung berumur 21-25 hari setelah semai dengan tinggi optimal"))
             ])
         ]
+    )
+}
+
+extension GrowPlan {
+    /// "Panen lagi" (B5): 14 days. Cut the stems 3-5 cm above the rockwool, new water at 800 ppm,
+    /// then 1,200 ppm. The harvest window is day 10 to 14.
+    /// The numbers are from DECISIONS B5. The day the water changes to 1,200 ppm (day 5) is a first
+    /// guess: the team must confirm it with a real grow (BACKLOG 7.2).
+    static let kangkungRegrow = GrowPlan(
+        id: "kangkungRegrow",
+        phases: [
+            // 800 ppm: day 0 to 4
+            PlanPhase(id: "regrowTunas", name: "Fase Tunas Baru", days: 0 ... 4, tasks: [
+                PlanTask(id: "regrow.setup.potong", kind: .setup, days: 0 ... 0,
+                         text: String(localized: "Potong batang kangkung 3-5 cm di atas rockwool")),
+                PlanTask(id: "regrow.setup.mix-800", kind: .setup, days: 0 ... 0,
+                         text: String(localized: "Ganti dengan air nutrisi baru 800 PPM; Campurkan air dengan 5 ml larutan A dan B, dengan toleransi 50 PPM"),
+                         helper: .ppm),
+                PlanTask(id: "regrow.daily.air-tunas", kind: .daily, days: 1 ... 4,
+                         text: String(localized: "Perhatikan ketersediaan air")),
+                PlanTask(id: "regrow.daily.nutrisi-800", kind: .daily, days: 1 ... 4,
+                         text: String(localized: "Ketepatan nutrisi tetap di 800 ppm"),
+                         helper: .ppm)
+            ]),
+
+            // 1,200 ppm: day 5 to 9
+            PlanPhase(id: "regrowRimbun", name: "Fase Rimbun Lagi", days: 5 ... 9, tasks: [
+                PlanTask(id: "regrow.setup.mix-1200", kind: .setup, days: 5 ... 5,
+                         text: String(localized: "Ganti dengan air nutrisi baru 1.200 PPM; Campurkan air dengan 7 ml larutan A dan B, dengan toleransi 50 PPM"),
+                         helper: .ppm),
+                PlanTask(id: "regrow.daily.air-rimbun", kind: .daily, days: 5 ... 9,
+                         text: String(localized: "Perhatikan ketersediaan air")),
+                PlanTask(id: "regrow.daily.nutrisi-1200-rimbun", kind: .daily, days: 6 ... 9,
+                         text: String(localized: "Ketepatan nutrisi tetap di 1.200 ppm"),
+                         helper: .ppm)
+            ]),
+
+            // Harvest window: day 10 to 14
+            PlanPhase(id: "regrowPanen", name: "Fase Panen Lagi", days: 10 ... 14, tasks: [
+                PlanTask(id: "regrow.daily.air-panen", kind: .daily, days: 10 ... 14,
+                         text: String(localized: "Perhatikan ketersediaan air")),
+                PlanTask(id: "regrow.daily.nutrisi-1200-panen", kind: .daily, days: 10 ... 14,
+                         text: String(localized: "Ketepatan nutrisi tetap di 1.200 ppm"),
+                         helper: .ppm)
+            ])
+        ],
+        harvestWindowStartDay: 10
     )
 }

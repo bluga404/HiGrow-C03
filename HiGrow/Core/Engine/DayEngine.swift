@@ -10,11 +10,6 @@ struct TaskCheckKey: Hashable {
 /// Pure day logic (DECISIONS B1, B3, B4, B11). No UI, no storage, never reads the clock:
 /// the caller passes `today`.
 struct DayEngine {
-    /// The harvest window opens on this day (B4).
-    static let harvestWindowStartDay = 21
-    /// Last day of the plan.
-    static let lastDay = GrowPlan.growDays.upperBound
-
     let plan: GrowPlan
     let dayZero: Date
     let today: Date
@@ -79,16 +74,16 @@ struct DayEngine {
 
     /// Days left until Day 28. Zero from Day 28 on.
     var daysToHarvest: Int {
-        max(0, Self.lastDay - dayNumber)
+        max(0, plan.lastDay - dayNumber)
     }
 
     /// Open from Day 21 on.
     var isHarvestWindowOpen: Bool {
-        dayNumber >= Self.harvestWindowStartDay
+        dayNumber >= plan.harvestWindowStartDay
     }
 
     var isPastLastDay: Bool {
-        dayNumber > Self.lastDay
+        dayNumber > plan.lastDay
     }
 
     private func isSetupDone(_ task: PlanTask) -> Bool {

@@ -11,7 +11,7 @@ struct GrowPlanTests {
     }
 
     @Test func everyGrowDayHasTasks() {
-        for day in GrowPlan.growDays {
+        for day in plan.growDays {
             let tasks = plan.tasks.filter { $0.days.contains(day) }
             #expect(!tasks.isEmpty, "Day \(day) has no tasks")
         }
