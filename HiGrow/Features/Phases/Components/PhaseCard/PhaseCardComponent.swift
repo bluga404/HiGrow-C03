@@ -13,20 +13,13 @@ enum PhaseState {
     case locked
 }
 
+/// One row in the phase list. It only shows what it is given.
 struct PhaseCardComponent: View {
-    let phase: GrowPhase
+    let title: String
+    let subtitle: String
     let state: PhaseState
     let index: Int
-    let isLast: Bool
-    let onCompletedTap: (() -> Void)?
-
-    init(phase: GrowPhase, state: PhaseState, index: Int, isLast: Bool = false, onCompletedTap: (() -> Void)? = nil) {
-        self.phase = phase
-        self.state = state
-        self.index = index
-        self.isLast = isLast
-        self.onCompletedTap = onCompletedTap
-    }
+    var isLast: Bool = false
 
     var body: some View {
         HStack(alignment: .top, spacing: 16) {
@@ -53,79 +46,39 @@ struct PhaseCardComponent: View {
                 }
             }
 
-            Group {
-                if state == .locked {
-                    lockedCard
-                        .padding(.horizontal, 16)
-                        .padding(.vertical, 14)
-                        .background(cardBackgroundColor)
-                        .cornerRadius(12)
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 12)
-                                .stroke(cardBorderColor, lineWidth: state == .active ? 2 : 0)
-                        )
-                } else if state == .completed {
-                    Button {
-                        onCompletedTap?()
-                    } label: {
-                        activeCard
-                            .padding(.horizontal, 16)
-                            .padding(.vertical, 14)
-                            .frame(maxWidth: .infinity)
-                            .background(cardBackgroundColor)
-                            .cornerRadius(12)
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 12)
-                                    .stroke(cardBorderColor, lineWidth: 0)
-                            )
-                            .contentShape(RoundedRectangle(cornerRadius: 12))
-                    }
-                    .buttonStyle(.plain)
-                } else {
-                    NavigationLink(value: phase) {
-                        activeCard
-                            .padding(.horizontal, 16)
-                            .padding(.vertical, 14)
-                            .frame(maxWidth: .infinity)
-                            .background(cardBackgroundColor)
-                            .cornerRadius(12)
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 12)
-                                    .stroke(cardBorderColor, lineWidth: state == .active ? 2 : 0)
-                            )
-                            .contentShape(RoundedRectangle(cornerRadius: 12))
-                    }
-                    .buttonStyle(.plain)
+            HStack {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title)
+                        .font(state == .active ? .BodyMediumSemibold : .BodyMedium)
+                        .foregroundColor(titleColor)
+                    Text(subtitle)
+                        .font(.BodySmall)
+                        .foregroundColor(Color.NeutralDisabledText)
+                }
+
+                Spacer()
+
+                switch state {
+                case .completed:
+                    Image(systemName: "checkmark.circle.fill")
+                        .foregroundColor(Color.BrandPrimaryGreen)
+                case .active:
+                    EmptyView()
+                case .locked:
+                    Image(systemName: "lock.fill")
+                        .foregroundColor(Color.NeutralDisabledText)
+                        .font(.BodySmall)
                 }
             }
-        }
-    }
-
-    private var activeCard: some View {
-        HStack {
-            Text(phase.displayName)
-                .font(state == .active ? .BodyMediumSemibold : .BodyMedium)
-                .foregroundColor(titleColor)
-
-            Spacer()
-
-            Image(systemName: "chevron.right")
-                .foregroundColor(Color.NeutralDisabledText)
-                .font(.BodySmall)
-        }
-    }
-
-    private var lockedCard: some View {
-        HStack {
-            Text(phase.displayName)
-                .font(.BodyMedium)
-                .foregroundColor(Color.NeutralDisabledText)
-
-            Spacer()
-
-            Image(systemName: "lock.fill")
-                .foregroundColor(Color.NeutralDisabledText)
-                .font(.BodySmall)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 14)
+            .frame(maxWidth: .infinity)
+            .background(cardBackgroundColor)
+            .cornerRadius(12)
+            .overlay(
+                RoundedRectangle(cornerRadius: 12)
+                    .stroke(cardBorderColor, lineWidth: state == .active ? 2 : 0)
+            )
         }
     }
 
@@ -170,51 +123,11 @@ struct PhaseCardComponent: View {
     }
 }
 
-struct PhaseCardListView: View {
-    let currentPhase: GrowPhase
-    let completedPhases: Set<GrowPhase>
-    let onCompletedPhaseTap: ((GrowPhase) -> Void)?
-
-    init(currentPhase: GrowPhase, completedPhases: Set<GrowPhase>, onCompletedPhaseTap: ((GrowPhase) -> Void)? = nil) {
-        self.currentPhase = currentPhase
-        self.completedPhases = completedPhases
-        self.onCompletedPhaseTap = onCompletedPhaseTap
-    }
-
-    var body: some View {
-        VStack(spacing: 0) {
-            ForEach(Array(GrowPhase.allCases.enumerated()), id: \.element) { index, phase in
-                PhaseCardComponent(
-                    phase: phase,
-                    state: stateFor(phase: phase),
-                    index: index + 1,
-                    isLast: index == GrowPhase.allCases.count - 1,
-                    onCompletedTap: completedPhases.contains(phase) ? {
-                        onCompletedPhaseTap?(phase)
-                    } : nil
-                )
-            }
-        }
-    }
-
-    private func stateFor(phase: GrowPhase) -> PhaseState {
-        if completedPhases.contains(phase) {
-            return .completed
-        } else if phase == currentPhase {
-            return .active
-        } else {
-            return .locked
-        }
-    }
-}
-
 #Preview {
-    NavigationStack {
-        PhaseCardListView(
-            currentPhase: .persiapanBenih,
-            completedPhases: [.persiapanAlat],
-            onCompletedPhaseTap: { _ in }
-        )
-        .padding()
+    VStack(spacing: 0) {
+        PhaseCardComponent(title: "Persiapan Alat", subtitle: "Persiapan", state: .completed, index: 1)
+        PhaseCardComponent(title: "Fase Semai", subtitle: "Hari 0-7", state: .active, index: 2)
+        PhaseCardComponent(title: "Fase Tumbuh", subtitle: "Hari 8-14", state: .locked, index: 3, isLast: true)
     }
+    .padding()
 }

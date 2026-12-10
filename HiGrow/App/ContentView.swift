@@ -1,15 +1,14 @@
 import SwiftUI
 
 struct ContentView: View {
+    /// App setting: the intro was seen.
     @AppStorage("hasStarted") private var hasStarted = false
-    @State private var openFirstTask = false
 
     var body: some View {
         if hasStarted {
-            HomeView(openPhaseListOnFirstRun: openFirstTask)
+            HomeView()
         } else {
             OnBoardingView {
-                openFirstTask = true
                 hasStarted = true
             }
         }
