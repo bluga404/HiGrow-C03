@@ -78,9 +78,7 @@ extension GrowPlan {
                          text: String(localized: "Masukkan 9 benih ke satu petak rockwool menggunakan pinset atau alat bantu lain")),
                 PlanTask(id: "benih.setup.tempat-gelap", kind: .setup, days: -1 ... -1,
                          title: String(localized: "Simpan di tempat gelap"),
-                         text: String(localized: "Biarkan selama 24 jam tanpa cahaya")),
-                PlanTask(id: "benih.setup.cek-sprout", kind: .setup, days: -1 ... -1,
-                         text: String(localized: "Pastikan sprout (kecambah) sudah muncul, ditandai dengan pecahnya benih dan keluarnya tunas hijau kecil."))
+                         text: String(localized: "Biarkan selama 24 jam tanpa cahaya"))
             ]),
 
             // Fase Semai: Day 0 to 7

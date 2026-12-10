@@ -32,7 +32,6 @@ struct ChecklistData {
         checklistTodo(imageName: "leaf.fill", title: "Basahi rockwool", desc: "Sampai lembap, tidak perlu sampai tergenang"),
         checklistTodo(imageName: "leaf.fill", title: "Tanam benih", desc: "Masukkan 9 benih ke satu petak rockwool menggunakan pinset atau alat bantu lain"),
         checklistTodo(imageName: "leaf.fill", title: "Simpan di tempat gelap", desc: "Biarkan selama 24 jam tanpa cahaya"),
-        checklistTodo(imageName: "leaf.fill", desc: "Pastikan sprout (kecambah) sudah muncul, ditandai dengan pecahnya benih dan keluarnya tunas hijau kecil."),
     ]
 
     static let faseSemai: [checklistTodo] = [

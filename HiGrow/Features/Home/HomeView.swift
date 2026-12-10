@@ -9,6 +9,8 @@ struct HomeView: View {
     @State private var store: GrowStore?
     @State private var showPhaseList = false
     @State private var showSettings = false
+    @State private var showSproutCheck = false
+    private let router = AppRouter.shared
     @State private var permission = NotificationPermission()
     @State private var saveFailed = false
 
@@ -28,6 +30,8 @@ struct HomeView: View {
                         header(store)
                         TodayView(store: store)
                         actions
+                    } else if store.batch?.status == .preparing {
+                        preparingState
                     } else {
                         startState(store)
                     }
@@ -44,12 +48,17 @@ struct HomeView: View {
                     today: Date(),
                     calendar: .current,
                     alerts: AlertScheduler(),
-                    alertHour: AlertSettings.hour()
+                    alertHour: AlertSettings.hour(),
+                    sproutAlerts: SproutAlertScheduler()
                 )
             }
             store?.today = Date()
             store?.rebookAlerts()
             Task { await permission.refresh() }
+            openSproutCheckIfRequested()
+        }
+        .onChange(of: router.showSproutCheck) { _, _ in
+            openSproutCheckIfRequested()
         }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active {
@@ -62,6 +71,11 @@ struct HomeView: View {
             if let store {
                 PhaseListView(store: store)
                     .presentationDragIndicator(.visible)
+            }
+        }
+        .sheet(isPresented: $showSproutCheck) {
+            if let store {
+                SproutCheckView(store: store)
             }
         }
         .sheet(isPresented: $showSettings) {
@@ -171,16 +185,50 @@ struct HomeView: View {
         .padding(.top, 24)
     }
 
-    /// Starts the grow. The notification ask comes first, once, so the first alerts can be booked.
-    /// A "no" changes nothing here: Day 0 is set either way.
+    /// The dark rest: seeds sit in the dark for 24 hours, then the sprout check opens.
+    private var preparingState: some View {
+        VStack(spacing: 16) {
+            Image("0_Mascot_HiGrow_add plant")
+                .resizable()
+                .scaledToFit()
+                .frame(height: 240)
+
+            Text("Benih di tempat gelap")
+                .font(.HeadingMedium)
+                .foregroundColor(Color.BrandPrimaryGreen)
+
+            Text("Biarkan benih 24 jam tanpa cahaya. Kami ingatkan saat waktunya cek kecambah.")
+                .font(.BodyMedium)
+                .foregroundColor(Color.NeutralDisabledText)
+                .multilineTextAlignment(.center)
+
+            Button("Cek Kecambah") {
+                showSproutCheck = true
+            }
+            .primaryButton()
+        }
+        .padding(.top, 24)
+    }
+
+    /// Opens the sprout check when a "Cek kecambahmu" alert was tapped. Only while preparing.
+    private func openSproutCheckIfRequested() {
+        guard router.showSproutCheck, store != nil else { return }
+        router.showSproutCheck = false
+        if store?.batch?.status == .preparing {
+            showSproutCheck = true
+        }
+    }
+
+    /// Starts the dark rest. The notification ask comes first, once, so the alert can be booked.
+    /// A "no" changes nothing here. Day 0 is set later, by "Sudah muncul".
     private func start(_ store: GrowStore) {
         Task {
             await permission.requestIfNeeded()
             do {
                 if store.batch == nil {
                     try store.startBatch()
+                    store.bookFirstSproutCheck()
                 }
-                try store.setDayZero(store.today)
             } catch {
                 saveFailed = true
             }
