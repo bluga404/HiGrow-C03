@@ -24,6 +24,7 @@ final class GrowBatch {
     @Relationship(deleteRule: .cascade, inverse: \PPMReading.batch) var ppmReadings: [PPMReading] = []
     @Relationship(deleteRule: .cascade, inverse: \HarvestCard.batch) var harvestCards: [HarvestCard] = []
     @Relationship(deleteRule: .cascade, inverse: \SproutCheck.batch) var sproutChecks: [SproutCheck] = []
+    @Relationship(deleteRule: .cascade, inverse: \ProblemCheck.batch) var problemChecks: [ProblemCheck] = []
 
     init(planID: String,
          dayZero: Date? = nil,

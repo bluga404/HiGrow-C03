@@ -40,6 +40,11 @@ extension NotificationManager: UNUserNotificationCenterDelegate {
                 AppRouter.shared.showSproutCheck = true
             }
         }
+        if ProblemAlert.opensProblemPicker(response.notification.request.content.userInfo) {
+            DispatchQueue.main.async {
+                AppRouter.shared.showProblemPicker = true
+            }
+        }
         completionHandler()
     }
 }

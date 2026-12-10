@@ -66,5 +66,7 @@ final class AppRouter {
     var showSproutCheck = false
     /// Set this to true to open the PPM helper. The fix cards (item 6.3) use it.
     var showPPMHelper = false
+    /// Set when the "check again" alert is tapped. Opens the "Ada masalah?" picker.
+    var showProblemPicker = false
     private init() {}
 }

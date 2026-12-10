@@ -26,6 +26,8 @@ final class GrowStore {
     private let defaults: UserDefaults
     /// Books the "Cek kecambahmu" alert. Nil in tests that do not need it.
     let sproutAlerts: SproutAlertScheduling?
+    /// Books the "check again tomorrow" alert on fix cards. Nil in tests that do not need it.
+    let problemAlerts: ProblemAlertScheduling?
 
     init(context: ModelContext,
          plan: GrowPlan = .kangkung,
@@ -34,7 +36,8 @@ final class GrowStore {
          alerts: AlertScheduling? = nil,
          alertHour: Int = AlertPlanner.defaultHour,
          defaults: UserDefaults = .standard,
-         sproutAlerts: SproutAlertScheduling? = nil) {
+         sproutAlerts: SproutAlertScheduling? = nil,
+         problemAlerts: ProblemAlertScheduling? = nil) {
         self.context = context
         self.plan = plan
         self.today = today
@@ -43,6 +46,7 @@ final class GrowStore {
         self.alertHour = alertHour
         self.defaults = defaults
         self.sproutAlerts = sproutAlerts
+        self.problemAlerts = problemAlerts
         self.batch = Self.loadActiveBatch(in: context)
         self.toolItems = (try? context.fetch(FetchDescriptor<ToolItem>())) ?? []
     }
@@ -69,6 +73,47 @@ final class GrowStore {
         }
         try context.save()
         rebookAlerts()
+    }
+
+    // MARK: - "Ada masalah?" (D4)
+
+    /// The fix card for a sign, from `ProblemRules`. It uses the grow day, the last PPM reading and
+    /// on how many earlier days this sign was picked. Nothing is saved.
+    func problemAdvice(for sign: ProblemSign) -> ProblemAdvice {
+        ProblemRules(
+            sign: sign,
+            day: dayNumber,
+            lastPPM: ppmReadings.first?.ppm,
+            earlierDays: earlierDaysPicked(sign)
+        ).advice
+    }
+
+    /// Saves that the user picked the sign, books "check again" for tomorrow at the alert hour,
+    /// and returns the fix card.
+    @discardableResult
+    func reportProblem(_ sign: ProblemSign) throws -> ProblemAdvice {
+        let advice = problemAdvice(for: sign)
+        if let batch {
+            context.insert(ProblemCheck(sign: sign, day: dayNumber, at: today, batch: batch))
+            try context.save()
+        }
+        problemAlerts?.book(at: recheckDate(), sign: sign)
+        return advice
+    }
+
+    /// Tomorrow at the alert hour.
+    func recheckDate() -> Date {
+        let tomorrow = calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: today)) ?? today
+        return calendar.date(bySettingHour: alertHour, minute: 0, second: 0, of: tomorrow) ?? tomorrow
+    }
+
+    private func earlierDaysPicked(_ sign: ProblemSign) -> Int {
+        let startOfToday = calendar.startOfDay(for: today)
+        let days = (batch?.problemChecks ?? [])
+            .filter { $0.sign == sign.rawValue }
+            .map { calendar.startOfDay(for: $0.at) }
+            .filter { $0 < startOfToday }
+        return Set(days).count
     }
 
     // MARK: - PPM helper (D3)
