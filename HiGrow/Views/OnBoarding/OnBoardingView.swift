@@ -3,14 +3,11 @@ import SwiftUI
 struct OnBoardingView: View {
     var onFinish: () -> Void
     @State private var currentPage = 0
-    @State private var notificationRequested = false
-    @State private var isRequestingPermission = false
 
     private let pages: [(image: ImageResource, title: String, description: String)] = [
-        (.onboard1, "HiGrow", "Temani perjalanan kangkungmu dari benih sampai panen"),
-        (.onboard2, "Dipandu Per Fase", "Checklist dan reminder membantu kamu merawat kangkung lebih teratur"),
-        (.onboard3, "Kenapa Kratky?", "Cara termudah memulai hidroponik. Praktis dan minim perawatan"),
-        (.onboard4, "Panen dalam 28 hari", "Mulai dengan kangkung, cepat tumbuh, mudah dirawat, dan bisa dipanen berulang")
+        (.onboard3, "Apa itu Kratky?", "Kratky adalah cara menanam hidroponik tanpa pompa. Akar tanaman menyerap nutrisi dari air di dalam wadah."),
+        (.onboard4, "Panen dalam 28 hari", "Ikuti perjalanan kangkungmu dari benih hingga siap panen dalam 28 hari."),
+        (.onboard2, "Dipandu setiap hari", "HiGrow menunjukkan langkah yang perlu kamu lakukan setiap hari, dari menyiapkan alat hingga panen.")
     ]
 
     var body: some View {
@@ -38,20 +35,6 @@ struct OnBoardingView: View {
                             .font(.BodyLarge)
                             .padding(.horizontal, 16)
                             .padding(.top, 8)
-                        
-                        if index == 1 {
-                            VStack(spacing: 10) {
-                                permissionButton(
-                                    icon: "bell.fill",
-                                    title: "Izinkan Notifikasi",
-                                    requested: notificationRequested
-                                ) {
-                                    requestNotification()
-                                }
-                            }
-                            .padding(.top, 20)
-                            .padding(.horizontal, 32)
-                        }
                     }
                     .tag(index)
                 }
@@ -71,7 +54,7 @@ struct OnBoardingView: View {
 
             Spacer()
 
-            Button(currentPage < pages.count - 1 ? "Selanjutnya" : "Mulai Sekarang") {
+            Button(currentPage < pages.count - 1 ? "Selanjutnya" : "Mulai Tanam") {
                 if currentPage < pages.count - 1 {
                     withAnimation {
                         currentPage += 1
@@ -83,26 +66,6 @@ struct OnBoardingView: View {
             .primaryButton()
         }
         .padding(16)
-    }
-    private func permissionButton(icon: String, title: String, requested: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            HStack(spacing: 8) {
-                Image(systemName: requested ? "checkmark.circle.fill" : icon)
-                Text(requested ? "\(title) ✓" : title)
-            }
-            .frame(maxWidth: .infinity)
-        }
-        .primaryButton(isEnabled: !isRequestingPermission && !requested)
-    }
-
-    private func requestNotification() {
-        isRequestingPermission = true
-        NotificationManager.shared.requestAuthorization { _ in
-            DispatchQueue.main.async {
-                notificationRequested = true
-                isRequestingPermission = false
-            }
-        }
     }
 }
 
