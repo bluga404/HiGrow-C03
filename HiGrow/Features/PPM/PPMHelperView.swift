@@ -12,6 +12,7 @@ struct PPMHelperView: View {
     @State private var advice: PPMAdvice?
     @State private var problem: PPMInput.Problem?
     @State private var saveFailed = false
+    @FocusState private var focused: Bool
 
     var body: some View {
         NavigationStack {
@@ -40,6 +41,7 @@ struct PPMHelperView: View {
                 }
                 .padding(16)
             }
+            .scrollDismissesKeyboard(.interactively)
             .navigationTitle("Cek PPM")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -90,6 +92,7 @@ struct PPMHelperView: View {
                 .font(.BodyMediumSemibold)
                 .foregroundColor(Color.NeutralPrimaryBlack)
             TextField(prompt, text: text)
+                .focused($focused)
                 .keyboardType(keyboard)
                 .font(.BodyLarge)
                 .padding(12)
@@ -132,6 +135,7 @@ struct PPMHelperView: View {
     // MARK: - Tap
 
     private func calculate() {
+        focused = false   // the number pad has no Done key: close it so the advice is not hidden
         switch PPMInput.parse(reading: readingText, liters: litersText) {
         case .invalid(let found):
             problem = found
