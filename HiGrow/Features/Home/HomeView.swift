@@ -4,9 +4,6 @@ import SwiftUI
 /// Today-first home (D11). It builds the `GrowStore` and hands it to the views.
 /// The date is read here and given to the store, so the store never reads the clock.
 struct HomeView: View {
-    /// First run after onboarding: open the old phase list, which opens Persiapan Alat.
-    var openPhaseListOnFirstRun = false
-
     @Environment(\.modelContext) private var modelContext
     @Environment(\.scenePhase) private var scenePhase
     @State private var store: GrowStore?
@@ -35,9 +32,6 @@ struct HomeView: View {
         .onAppear {
             if store == nil {
                 store = GrowStore(context: modelContext, today: Date(), calendar: .current)
-                if openPhaseListOnFirstRun {
-                    showPhaseList = true
-                }
             }
             store?.today = Date()
         }
@@ -47,8 +41,10 @@ struct HomeView: View {
             }
         }
         .sheet(isPresented: $showPhaseList) {
-            MainView(openPreparationOnFirstRun: openPhaseListOnFirstRun)
-                .presentationDragIndicator(.visible)
+            if let store {
+                PhaseListView(store: store)
+                    .presentationDragIndicator(.visible)
+            }
         }
         .alert("Gagal menyimpan", isPresented: $saveFailed) {
             Button("OK", role: .cancel) {}
