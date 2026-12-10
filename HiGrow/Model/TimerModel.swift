@@ -84,7 +84,6 @@ class TimerManager: ObservableObject {
             DispatchQueue.main.async {
                 guard let self = self else { return }
                 self.timer.tick()
-                if self.timer.isRunning && self.shouldEnableLiveActivity { self.updateLiveActivity() }
                 if self.timer.isRunning == false {
                     self.stopTimer()
                     if self.timer.remainingTime == 0 {
@@ -116,8 +115,22 @@ class TimerManager: ObservableObject {
 
     // MARK: - Live Activity
 
+    static func endExistingLiveActivities() {
+        Task { @MainActor in
+            for activity in Activity<TimerActivityAttributes>.activities {
+                await activity.end(nil, dismissalPolicy: .immediate)
+            }
+        }
+    }
+
     private func startLiveActivity() {
         guard ActivityAuthorizationInfo().areActivitiesEnabled else { return }
+
+        if let existing = Activity<TimerActivityAttributes>.activities.first(where: { $0.attributes.timerTitle == timer.title }) {
+            activity = existing
+            updateLiveActivity()
+            return
+        }
 
         let attributes = TimerActivityAttributes(
             timerTitle: timer.title,
