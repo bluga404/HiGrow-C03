@@ -216,7 +216,7 @@ struct FaseSemaiView: View {
         switch currentDay {
         case .dayZero:
             VStack(alignment: .leading, spacing: 12) {
-                SemaiDayZero(
+                ChecklistCardList(
                     items: Array(ChecklistData.faseSemai[0...3]),
                     checkedItems: $checkedDayZero
                 )
@@ -240,7 +240,7 @@ struct FaseSemaiView: View {
 
         case .dayOneToSix:
             VStack(alignment: .leading, spacing: 12) {
-                SemaiDayOneToSix(
+                ChecklistCardList(
                     items: Array(ChecklistData.faseSemai[4..<5]),
                     checkedItems: $checkedDayOneToSix
                 )
@@ -248,14 +248,14 @@ struct FaseSemaiView: View {
 
         case .daySeven:
             VStack(alignment: .leading, spacing: 12) {
-                SemaiDaySeven(
+                ChecklistCardList(
                     items: Array(ChecklistData.faseSemai[4...5]),
                     checkedItems: $checkedDaySeven
                 )
             }
 
         case .completed:
-            SemaiDaySeven(
+            ChecklistCardList(
                 items: Array(ChecklistData.faseSemai[4...5]),
                 checkedItems: $checkedDaySeven
             )

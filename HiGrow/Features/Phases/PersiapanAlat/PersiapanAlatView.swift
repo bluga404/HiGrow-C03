@@ -26,7 +26,7 @@ struct PersiapanAlatView: View {
 
                 ProgressBarComponent(phaseProgress: progress)
 
-                CardDisplayAlatBahan(items: items, checkedItems: $checkedItems)
+                ChecklistCardList(items: items, checkedItems: $checkedItems, style: .icon(symbolColor: Color.blue))
                     .disabled(isEnabled)
 
                 Spacer()

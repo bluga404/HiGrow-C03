@@ -179,7 +179,7 @@ struct FaseRimbunView: View {
         switch currentDay {
         case .dayZero:
             VStack(alignment: .leading, spacing: 12) {
-                RimbunSetup(
+                ChecklistCardList(
                     items: Array(ChecklistData.faseRimbun[0...2]),
                     checkedItems: $checkedDayZero
                 )
@@ -203,7 +203,7 @@ struct FaseRimbunView: View {
 
         case .daily:
             VStack(alignment: .leading, spacing: 12) {
-                RimbunDaily(
+                ChecklistCardList(
                     items: Array(ChecklistData.faseRimbun[3...4]),
                     checkedItems: $checkedDaily
                 )
@@ -211,7 +211,7 @@ struct FaseRimbunView: View {
 
         case .completed:
             VStack(alignment: .leading, spacing: 12) {
-                RimbunDaily(
+                ChecklistCardList(
                     items: Array(ChecklistData.faseRimbun[3...4]),
                     checkedItems: $checkedDaily
                 )
