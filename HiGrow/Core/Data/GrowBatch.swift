@@ -8,6 +8,23 @@ enum GrowStatus: String, Codable {
     case stopped
 }
 
+/// Why the user stopped a grow ("Berhenti tanam"). The answer stays on the phone only.
+enum StopReason: String, Codable, CaseIterable, Identifiable {
+    case mati
+    case tidakTumbuh
+    case lainnya
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .mati: return String(localized: "Mati")
+        case .tidakTumbuh: return String(localized: "Tidak tumbuh")
+        case .lainnya: return String(localized: "Lainnya")
+        }
+    }
+}
+
 /// One grow, from preparing to harvest or stop. A regrow is a new batch linked to its parent (B9).
 @Model
 final class GrowBatch {
@@ -16,6 +33,8 @@ final class GrowBatch {
     var dayZero: Date?
     var status: GrowStatus
     var regrowCount: Int
+    /// Set when the user stops the grow. Nil otherwise.
+    var stopReason: StopReason?
     /// The batch this one regrows from. Nil for a first batch.
     var previous: GrowBatch?
 

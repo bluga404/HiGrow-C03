@@ -81,6 +81,31 @@ final class GrowStore {
         rebookAlerts()
     }
 
+    // MARK: - Berhenti tanam (B10)
+
+    /// True while there is a grow to stop.
+    var canStop: Bool {
+        batch.map { $0.status == .preparing || $0.status == .growing } ?? false
+    }
+
+    /// Stops the grow: the status becomes `stopped`, the reason is saved, and every booked alert is
+    /// cancelled (daily, evening, "Cek kecambahmu" and "check again"). The batch stays in history.
+    /// The reason is kept on the phone only.
+    func stopGrow(reason: StopReason) throws {
+        guard let batch, canStop else { return }
+        batch.status = .stopped
+        batch.stopReason = reason
+        try context.save()
+        rebookAlerts()           // a stopped batch has no alerts: this clears them
+        sproutAlerts?.cancel()
+        problemAlerts?.cancel()
+    }
+
+    /// Stopped grows, newest last. They are never deleted.
+    var stoppedBatches: [GrowBatch] {
+        ((try? context.fetch(FetchDescriptor<GrowBatch>())) ?? []).filter { $0.status == .stopped }
+    }
+
     // MARK: - Panen lagi / Tanam baru (B5, D5)
 
     /// At most this many regrows follow a first grow. Then only "Tanam baru" is offered.
@@ -385,6 +410,6 @@ final class GrowStore {
         let all = (try? context.fetch(FetchDescriptor<GrowBatch>())) ?? []
         // A harvested batch stays current until "Panen lagi" or "Tanam baru" (item 6.5) starts the next one.
         return all.last { $0.status == .preparing || $0.status == .growing }
-            ?? all.last { $0.status == .harvested }
+            ?? all.last { $0.status == .harvested || $0.status == .stopped }
     }
 }

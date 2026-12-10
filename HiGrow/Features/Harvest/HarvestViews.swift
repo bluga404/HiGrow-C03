@@ -215,6 +215,53 @@ struct HarvestCardDisplay: View {
     }
 }
 
+/// "Tanam baru": a new grow with the normal plan, starting at Persiapan Benih. It opens the shopping
+/// list only when the saved tool rows are not all "Punya".
+struct TanamBaruButton: View {
+    let store: GrowStore
+    var isPrimary = true
+    /// Called after the new batch started, so the screen can close.
+    var onStarted: () -> Void = {}
+
+    @State private var showShopping = false
+    @State private var saveFailed = false
+
+    var body: some View {
+        Group {
+            if isPrimary {
+                Button("Tanam baru", action: tap).primaryButton()
+            } else {
+                Button("Tanam baru", action: tap).declineButton()
+            }
+        }
+        .sheet(isPresented: $showShopping) {
+            ShoppingListView(store: store, onComplete: { begin() })
+        }
+        .alert("Gagal menyimpan", isPresented: $saveFailed) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text("Coba ketuk lagi.")
+        }
+    }
+
+    private func tap() {
+        if store.ownsAllTools(ToolCatalog.ids) {
+            begin()
+        } else {
+            showShopping = true
+        }
+    }
+
+    private func begin() {
+        do {
+            try store.startNewGrow()
+            onStarted()
+        } catch {
+            saveFailed = true
+        }
+    }
+}
+
 /// "Panen lagi" and "Tanam baru" (B5, D5). Shown under the saved harvest card.
 /// "Panen lagi" is offered twice at most. The third time only "Tanam baru" shows.
 struct HarvestNextActions: View {
@@ -222,7 +269,6 @@ struct HarvestNextActions: View {
     /// Called after a new batch started, so the screen can close.
     var onStarted: () -> Void = {}
 
-    @State private var showShopping = false
     @State private var saveFailed = false
 
     var body: some View {
@@ -244,20 +290,7 @@ struct HarvestNextActions: View {
                     .multilineTextAlignment(.center)
             }
 
-            if store.canRegrow {
-                Button("Tanam baru") {
-                    startNew()
-                }
-                .declineButton()
-            } else {
-                Button("Tanam baru") {
-                    startNew()
-                }
-                .primaryButton()
-            }
-        }
-        .sheet(isPresented: $showShopping) {
-            ShoppingListView(store: store, onComplete: { beginNewGrow() })
+            TanamBaruButton(store: store, isPrimary: !store.canRegrow, onStarted: onStarted)
         }
         .alert("Gagal menyimpan", isPresented: $saveFailed) {
             Button("OK", role: .cancel) {}
@@ -271,24 +304,6 @@ struct HarvestNextActions: View {
             if try store.startRegrow() != nil {
                 onStarted()
             }
-        } catch {
-            saveFailed = true
-        }
-    }
-
-    /// Skips the shopping list when every tool is "Punya".
-    private func startNew() {
-        if store.ownsAllTools(ToolCatalog.ids) {
-            beginNewGrow()
-        } else {
-            showShopping = true
-        }
-    }
-
-    private func beginNewGrow() {
-        do {
-            try store.startNewGrow()
-            onStarted()
         } catch {
             saveFailed = true
         }
