@@ -16,11 +16,26 @@ final class GrowStore {
     /// The batch being grown or prepared. Nil until `startBatch` is called.
     private(set) var batch: GrowBatch?
 
-    init(context: ModelContext, plan: GrowPlan = .kangkung, today: Date, calendar: Calendar) {
+    /// Books the local alerts. Nil in tests that do not need it.
+    let alerts: AlertScheduling?
+    /// Hour of the daily alert.
+    private(set) var alertHour: Int
+    private let defaults: UserDefaults
+
+    init(context: ModelContext,
+         plan: GrowPlan = .kangkung,
+         today: Date,
+         calendar: Calendar,
+         alerts: AlertScheduling? = nil,
+         alertHour: Int = AlertPlanner.defaultHour,
+         defaults: UserDefaults = .standard) {
         self.context = context
         self.plan = plan
         self.today = today
         self.calendar = calendar
+        self.alerts = alerts
+        self.alertHour = alertHour
+        self.defaults = defaults
         self.batch = Self.loadActiveBatch(in: context)
     }
 
@@ -45,6 +60,7 @@ final class GrowStore {
             batch.status = .growing
         }
         try context.save()
+        rebookAlerts()
     }
 
     // MARK: - Ticks
@@ -57,6 +73,7 @@ final class GrowStore {
         let check = TaskCheck(taskID: taskID, day: day, doneAt: today, batch: batch)
         context.insert(check)
         try context.save()
+        rebookAlerts()
     }
 
     /// Deletes the `TaskCheck` for `day` (default: today's day number).
@@ -69,12 +86,41 @@ final class GrowStore {
             context.delete(check)
         }
         try context.save()
+        rebookAlerts()
     }
 
     /// True when the task is ticked: setup tasks once, daily tasks for today.
     func isDone(_ taskID: String) -> Bool {
         guard let engine else { return false }
         return isTicked(taskID, day: engine.dayNumber)
+    }
+
+    // MARK: - Alerts
+
+    /// Books the alerts again from the current state. Call it on app open, after a phase change,
+    /// after a Day 0 edit (done inside `setDayZero`), and after an hour change.
+    func rebookAlerts() {
+        guard let alerts else { return }
+        guard let batch, let dayZero = batch.dayZero, batch.status == .growing else {
+            alerts.replaceAll(with: [])
+            return
+        }
+        let planner = AlertPlanner(
+            plan: plan,
+            dayZero: dayZero,
+            now: today,
+            calendar: calendar,
+            checks: Set(batch.taskChecks.map { TaskCheckKey(taskID: $0.taskID, day: $0.day) }),
+            hour: alertHour
+        )
+        alerts.replaceAll(with: planner.bookings)
+    }
+
+    /// Changes the hour of the daily alert, saves it as a setting and books again.
+    func setAlertHour(_ hour: Int) {
+        alertHour = min(max(hour, 0), 23)
+        AlertSettings.setHour(alertHour, defaults: defaults)
+        rebookAlerts()
     }
 
     // MARK: - Current state (from DayEngine)
