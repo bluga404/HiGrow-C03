@@ -35,6 +35,11 @@ extension NotificationManager: UNUserNotificationCenterDelegate {
         didReceive response: UNNotificationResponse,
         withCompletionHandler completionHandler: @escaping () -> Void
     ) {
+        if SproutAlert.opensSproutCheck(response.notification.request.content.userInfo) {
+            DispatchQueue.main.async {
+                AppRouter.shared.showSproutCheck = true
+            }
+        }
         completionHandler()
     }
 }

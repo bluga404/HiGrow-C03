@@ -21,6 +21,8 @@ final class GrowStore {
     /// Hour of the daily alert.
     private(set) var alertHour: Int
     private let defaults: UserDefaults
+    /// Books the "Cek kecambahmu" alert. Nil in tests that do not need it.
+    let sproutAlerts: SproutAlertScheduling?
 
     init(context: ModelContext,
          plan: GrowPlan = .kangkung,
@@ -28,7 +30,8 @@ final class GrowStore {
          calendar: Calendar,
          alerts: AlertScheduling? = nil,
          alertHour: Int = AlertPlanner.defaultHour,
-         defaults: UserDefaults = .standard) {
+         defaults: UserDefaults = .standard,
+         sproutAlerts: SproutAlertScheduling? = nil) {
         self.context = context
         self.plan = plan
         self.today = today
@@ -36,6 +39,7 @@ final class GrowStore {
         self.alerts = alerts
         self.alertHour = alertHour
         self.defaults = defaults
+        self.sproutAlerts = sproutAlerts
         self.batch = Self.loadActiveBatch(in: context)
     }
 
@@ -61,6 +65,61 @@ final class GrowStore {
         }
         try context.save()
         rebookAlerts()
+    }
+
+    // MARK: - Sprout check (B1, B2)
+
+    /// What happens after an answer.
+    enum SproutOutcome: Equatable {
+        /// "Sudah muncul": Day 0 is set and Fase Semai has started.
+        case started
+        /// "Belum": the sprout check comes back at this time.
+        case askAgain(Date)
+        /// The third "Belum": open the "Tidak tumbuh" fix path.
+        case notGrowing
+    }
+
+    /// The sprout answers saved for the current batch, oldest first.
+    var sproutChecks: [SproutCheck] {
+        (batch?.sproutChecks ?? []).sorted { $0.at < $1.at }
+    }
+
+    /// How many "Belum" answers the current batch has.
+    var notYetCount: Int {
+        sproutChecks.filter { $0.result == .notYet }.count
+    }
+
+    /// Books the first "Cek kecambahmu" alert, 24 hours from now. Call it when the dark rest starts.
+    func bookFirstSproutCheck() {
+        sproutAlerts?.book(at: dueDate())
+    }
+
+    /// Saves the answer. "Sudah muncul" sets Day 0 (`dayZero`, default today) and starts Fase Semai.
+    /// "Belum" books the alert again for 24 hours later, up to three times.
+    @discardableResult
+    func answerSproutCheck(_ result: SproutResult, dayZero: Date? = nil) throws -> SproutOutcome {
+        guard let batch else { return .notGrowing }
+        context.insert(SproutCheck(at: today, result: result, batch: batch))
+        try context.save()
+
+        switch result {
+        case .sprouted:
+            sproutAlerts?.cancel()
+            try setDayZero(dayZero ?? today)
+            return .started
+        case .notYet:
+            if notYetCount >= SproutAlert.maxNotYet {
+                sproutAlerts?.cancel()
+                return .notGrowing
+            }
+            let due = dueDate()
+            sproutAlerts?.book(at: due)
+            return .askAgain(due)
+        }
+    }
+
+    private func dueDate() -> Date {
+        calendar.date(byAdding: .hour, value: SproutAlert.intervalHours, to: today) ?? today
     }
 
     // MARK: - Ticks
