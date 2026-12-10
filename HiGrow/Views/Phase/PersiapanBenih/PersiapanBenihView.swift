@@ -60,7 +60,6 @@ struct PersiapanBenihView: View {
             persistedStep = step.rawValue
         case .tempatGelap:
             timerOriginalDuration = tempatGelapDuration
-            CalendarManager.shared.createRemindersForPhase(phase: .persiapanBenih, duration: tempatGelapDuration)
             TimerService.shared.startTimer(
                 title: "Timer penyimpanan",
                 duration: tempatGelapDuration,
@@ -126,9 +125,6 @@ struct PersiapanBenihView: View {
             let restoredStep = PersiapanStep(rawValue: persistedStep) ?? step
             let originalDuration = timerOriginalDuration > 0 ? timerOriginalDuration : remaining
 
-            if restoredStep == .tempatGelapTimer {
-                CalendarManager.shared.createRemindersForPhase(phase: .persiapanBenih, duration: remaining)
-            }
             if let existing = TimerService.shared.currentManager,
                existing.timer.remainingTime > 0 {
                 existing.timer.remainingTime = remaining
@@ -197,26 +193,6 @@ struct PersiapanBenihView: View {
                 checkedGelapSatu = checkedGelapSatu.intersection(gelapSatuIds)
                 checkedGelapDua = checkedGelapDua.intersection(gelapDuaIds)
             }
-        }
-        .onChange(of: checkedRendamSatu) { oldValue, newValue in
-            if !ReminderSyncManager.shared.isSyncing {
-                ReminderSyncManager.shared.syncToReminders(phase: .persiapanBenih)
-            }
-        }
-        .onChange(of: checkedGelapSatu) { oldValue, newValue in
-            if !ReminderSyncManager.shared.isSyncing {
-                ReminderSyncManager.shared.syncToReminders(phase: .persiapanBenih)
-            }
-        }
-        .onChange(of: checkedGelapDua) { oldValue, newValue in
-            if !ReminderSyncManager.shared.isSyncing {
-                ReminderSyncManager.shared.syncToReminders(phase: .persiapanBenih)
-            }
-        }
-        .onReceive(NotificationCenter.default.publisher(for: ReminderSyncManager.reminderSyncDidComplete)) { _ in
-            checkedRendamSatu = checkedRendamSatu.intersection(rendamSatuIds)
-            checkedGelapSatu = checkedGelapSatu.intersection(gelapSatuIds)
-            checkedGelapDua = checkedGelapDua.intersection(gelapDuaIds)
         }
         .onReceive(NotificationCenter.default.publisher(for: .timerDidComplete)) { _ in
             advanceFromTimer()

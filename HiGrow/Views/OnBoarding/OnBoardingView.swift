@@ -4,17 +4,7 @@ struct OnBoardingView: View {
     var onFinish: () -> Void
     @State private var currentPage = 0
     @State private var notificationRequested = false
-    @State private var calendarRequested = false
-    @State private var remindersRequested = false
     @State private var isRequestingPermission = false
-
-    private var allPermissionsRequested: Bool {
-        notificationRequested && calendarRequested && remindersRequested
-    }
-    
-    private var visibleIndices: Range<Int> {
-        allPermissionsRequested ? (0..<pages.count) : (0..<2)
-    }
 
     private let pages: [(image: ImageResource, title: String, description: String)] = [
         (.onboard1, "HiGrow", "Temani perjalanan kangkungmu dari benih sampai panen"),
@@ -26,7 +16,7 @@ struct OnBoardingView: View {
     var body: some View {
         VStack(spacing: 0) {
             TabView(selection: $currentPage) {
-                ForEach(Array(visibleIndices), id: \.self) { index in
+                ForEach(pages.indices, id: \.self) { index in
                     let page = pages[index]
                     VStack(spacing: 0) {
                         Spacer()
@@ -57,26 +47,6 @@ struct OnBoardingView: View {
                                     requested: notificationRequested
                                 ) {
                                     requestNotification()
-                                }
-
-                                if notificationRequested {
-                                    permissionButton(
-                                        icon: "calendar",
-                                        title: "Izinkan Kalender",
-                                        requested: calendarRequested
-                                    ) {
-                                        requestCalendar()
-                                    }
-                                }
-
-                                if calendarRequested {
-                                    permissionButton(
-                                        icon: "checklist",
-                                        title: "Izinkan Reminder",
-                                        requested: remindersRequested
-                                    ) {
-                                        requestReminders()
-                                    }
                                 }
                             }
                             .padding(.top, 20)
@@ -110,7 +80,7 @@ struct OnBoardingView: View {
                     onFinish()
                 }
             }
-            .primaryButton(isEnabled: currentPage != 1 || allPermissionsRequested)
+            .primaryButton()
         }
         .padding(16)
     }
@@ -130,26 +100,6 @@ struct OnBoardingView: View {
         NotificationManager.shared.requestAuthorization { _ in
             DispatchQueue.main.async {
                 notificationRequested = true
-                isRequestingPermission = false
-            }
-        }
-    }
-
-    private func requestCalendar() {
-        isRequestingPermission = true
-        CalendarManager.shared.requestCalendarAccess { _ in
-            DispatchQueue.main.async {
-                calendarRequested = true
-                isRequestingPermission = false
-            }
-        }
-    }
-
-    private func requestReminders() {
-        isRequestingPermission = true
-        CalendarManager.shared.requestRemindersAccess { _ in
-            DispatchQueue.main.async {
-                remindersRequested = true
                 isRequestingPermission = false
             }
         }

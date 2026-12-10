@@ -183,13 +183,6 @@ struct MainView: View {
                 .presentationDragIndicator(.visible)
             }
         }
-        .onAppear {
-            ReminderSyncManager.shared.syncAllPhases()
-            if UserDefaults.standard.bool(forKey: "needsReminderCleanup") {
-                CalendarManager.shared.cleanupOrphanedReminders()
-                UserDefaults.standard.set(false, forKey: "needsReminderCleanup")
-            }
-        }
     }
 }
 
