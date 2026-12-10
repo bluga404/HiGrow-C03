@@ -1,3 +1,4 @@
+import SwiftData
 import SwiftUI
 
 @main
@@ -14,6 +15,7 @@ struct HiGrowApp: App {
     var body: some Scene {
         WindowGroup {
             ContentView()
+                .modelContainer(for: HiGrowSchema.models)
                 .onOpenURL { url in
                     if url.absoluteString == "higrow://timer/stop" {
                         TimerService.shared.stopTimer()
