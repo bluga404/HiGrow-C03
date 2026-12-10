@@ -8,7 +8,8 @@ import SwiftData
 @Observable
 final class GrowStore {
     let context: ModelContext
-    let plan: GrowPlan
+    /// The plan used when there is no batch yet.
+    let defaultPlan: GrowPlan
     var calendar: Calendar
     /// Set this to the current date when the app opens or comes to the front.
     var today: Date
@@ -39,7 +40,7 @@ final class GrowStore {
          sproutAlerts: SproutAlertScheduling? = nil,
          problemAlerts: ProblemAlertScheduling? = nil) {
         self.context = context
-        self.plan = plan
+        self.defaultPlan = plan
         self.today = today
         self.calendar = calendar
         self.alerts = alerts
@@ -49,6 +50,11 @@ final class GrowStore {
         self.problemAlerts = problemAlerts
         self.batch = Self.loadActiveBatch(in: context)
         self.toolItems = (try? context.fetch(FetchDescriptor<ToolItem>())) ?? []
+    }
+
+    /// The plan of the current batch (`kangkung`, or `kangkungRegrow` after "Panen lagi").
+    var plan: GrowPlan {
+        batch.flatMap { GrowPlan.plan(id: $0.planID) } ?? defaultPlan
     }
 
     // MARK: - Batch
@@ -73,6 +79,46 @@ final class GrowStore {
         }
         try context.save()
         rebookAlerts()
+    }
+
+    // MARK: - Panen lagi / Tanam baru (B5, D5)
+
+    /// At most this many regrows follow a first grow. Then only "Tanam baru" is offered.
+    static let maxRegrows = 2
+
+    /// True when the batch is harvested and fewer than two regrows were made.
+    var canRegrow: Bool {
+        guard let batch else { return false }
+        return batch.status == .harvested && batch.regrowCount < Self.maxRegrows
+    }
+
+    /// "Panen lagi": a new batch linked to the harvested one. It uses the regrow plan, Day 0 is today
+    /// and `regrowCount` goes up by 1. Returns nil when a regrow is not allowed.
+    @discardableResult
+    func startRegrow() throws -> GrowBatch? {
+        guard canRegrow, let parent = batch else { return nil }
+        let regrow = GrowBatch(
+            planID: GrowPlan.kangkungRegrow.id,
+            dayZero: today,
+            status: .growing,
+            regrowCount: parent.regrowCount + 1,
+            previous: parent
+        )
+        context.insert(regrow)
+        try context.save()
+        batch = regrow
+        rebookAlerts()
+        return regrow
+    }
+
+    /// "Tanam baru": a new batch with the normal plan. It starts at Persiapan Benih (the dark rest)
+    /// and books the first "Cek kecambahmu" alert. The tool rows stay, so the shopping list is not asked again.
+    @discardableResult
+    func startNewGrow() throws -> GrowBatch {
+        let fresh = try startBatch(planID: defaultPlan.id)
+        bookFirstSproutCheck()
+        rebookAlerts()   // the new batch has no Day 0 yet, so this clears the old alerts
+        return fresh
     }
 
     // MARK: - Harvest (B4, D5)
@@ -105,7 +151,8 @@ final class GrowStore {
             sign: sign,
             day: dayNumber,
             lastPPM: ppmReadings.first?.ppm,
-            earlierDays: earlierDaysPicked(sign)
+            earlierDays: earlierDaysPicked(sign),
+            plan: plan
         ).advice
     }
 

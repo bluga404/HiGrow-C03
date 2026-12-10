@@ -65,7 +65,7 @@ struct AlertPlanner {
             guard day >= 0,
                   let date = calendar.date(byAdding: .day, value: offset, to: startOfToday) else { continue }
 
-            if day > DayEngine.lastDay {
+            if day > plan.lastDay {
                 if let nudge = harvestNudgeBooking(day: day, date: date) {
                     result.append(nudge)
                     dailyCount += 1
@@ -124,7 +124,7 @@ struct AlertPlanner {
             kind: .harvestNudge,
             day: day,
             fireDate: fire,
-            title: title(day: DayEngine.lastDay),
+            title: title(day: plan.lastDay),
             body: Self.nudgeBody,
             trigger: components(of: fire)
         )

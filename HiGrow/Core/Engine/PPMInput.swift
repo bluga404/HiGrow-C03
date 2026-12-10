@@ -49,6 +49,9 @@ extension PPMTarget {
         case "tumbuh": return .semai   // 500 ppm
         case "rimbun": return .rimbun  // 800 ppm
         case "panen": return .panen    // 1,200 ppm
+        // "Panen lagi" (B5): 800 ppm first, then 1,200 ppm.
+        case "regrowTunas": return .rimbun
+        case "regrowRimbun", "regrowPanen": return .panen
         default: return nil
         }
     }

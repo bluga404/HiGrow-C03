@@ -85,7 +85,7 @@ struct HarvestFlowView: View {
                 VStack(spacing: 16) {
                     if let card = saved ?? store.harvestCard {
                         HarvestCardDisplay(card: card)
-                        HarvestNextActions()
+                        HarvestNextActions(store: store, onStarted: { dismiss() })
                     } else {
                         form
                     }
@@ -215,12 +215,82 @@ struct HarvestCardDisplay: View {
     }
 }
 
-/// The place for "Panen lagi" and "Tanam baru". Item 6.5 puts the two buttons here.
+/// "Panen lagi" and "Tanam baru" (B5, D5). Shown under the saved harvest card.
+/// "Panen lagi" is offered twice at most. The third time only "Tanam baru" shows.
 struct HarvestNextActions: View {
+    let store: GrowStore
+    /// Called after a new batch started, so the screen can close.
+    var onStarted: () -> Void = {}
+
+    @State private var showShopping = false
+    @State private var saveFailed = false
+
     var body: some View {
         VStack(spacing: 12) {
-            // 6.5: "Panen lagi" and "Tanam baru" go here.
-            EmptyView()
+            if store.canRegrow {
+                Button("Panen lagi") {
+                    regrow()
+                }
+                .primaryButton()
+
+                Text("Potong batang 3-5 cm di atas rockwool. Panen berikutnya sekitar 14 hari lagi.")
+                    .font(.BodySmall)
+                    .foregroundColor(Color.NeutralDisabledText)
+                    .multilineTextAlignment(.center)
+            } else {
+                Text("Kangkung sudah dipanen ulang dua kali dan mulai lemah. Waktunya tanam baru.")
+                    .font(.BodySmall)
+                    .foregroundColor(Color.NeutralDisabledText)
+                    .multilineTextAlignment(.center)
+            }
+
+            if store.canRegrow {
+                Button("Tanam baru") {
+                    startNew()
+                }
+                .declineButton()
+            } else {
+                Button("Tanam baru") {
+                    startNew()
+                }
+                .primaryButton()
+            }
+        }
+        .sheet(isPresented: $showShopping) {
+            ShoppingListView(store: store, onComplete: { beginNewGrow() })
+        }
+        .alert("Gagal menyimpan", isPresented: $saveFailed) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text("Coba ketuk lagi.")
+        }
+    }
+
+    private func regrow() {
+        do {
+            if try store.startRegrow() != nil {
+                onStarted()
+            }
+        } catch {
+            saveFailed = true
+        }
+    }
+
+    /// Skips the shopping list when every tool is "Punya".
+    private func startNew() {
+        if store.ownsAllTools(ToolCatalog.ids) {
+            beginNewGrow()
+        } else {
+            showShopping = true
+        }
+    }
+
+    private func beginNewGrow() {
+        do {
+            try store.startNewGrow()
+            onStarted()
+        } catch {
+            saveFailed = true
         }
     }
 }

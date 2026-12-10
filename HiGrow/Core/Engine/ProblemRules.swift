@@ -68,8 +68,11 @@ struct ProblemRules: Equatable {
     /// On how many earlier days the user already picked this sign. 0 = first time, 1 = the second
     /// cause, and so on. The last cause repeats when the list runs out.
     let earlierDays: Int
+    /// The plan of the batch, to find the phase of `day`.
+    let plan: GrowPlan
 
-    init(sign: ProblemSign, day: Int?, lastPPM: Int?, earlierDays: Int = 0) {
+    init(sign: ProblemSign, day: Int?, lastPPM: Int?, earlierDays: Int = 0, plan: GrowPlan = .kangkung) {
+        self.plan = plan
         self.sign = sign
         self.day = day
         self.lastPPM = lastPPM
@@ -87,7 +90,7 @@ struct ProblemRules: Equatable {
 
     /// Target ppm for the grow day. Nil before Fase Tumbuh.
     var targetPPM: Int? {
-        guard let day, let phase = GrowPlan.kangkung.phases.first(where: { $0.days.contains(day) }) else { return nil }
+        guard let day, let phase = plan.phases.first(where: { $0.days.contains(day) }) else { return nil }
         return PPMTarget.forPhase(id: phase.id)?.ppm
     }
 
