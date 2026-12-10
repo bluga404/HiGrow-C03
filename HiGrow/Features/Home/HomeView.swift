@@ -8,6 +8,8 @@ struct HomeView: View {
     @Environment(\.scenePhase) private var scenePhase
     @State private var store: GrowStore?
     @State private var showPhaseList = false
+    @State private var showSettings = false
+    @State private var permission = NotificationPermission()
     @State private var saveFailed = false
 
     var body: some View {
@@ -17,6 +19,12 @@ struct HomeView: View {
 
                 if let store {
                     if store.engine != nil {
+                        if permission.state == .denied {
+                            AlertsOffNote()
+                                .padding(12)
+                                .background(Color.WarningSurfaceYellow)
+                                .cornerRadius(12)
+                        }
                         header(store)
                         TodayView(store: store)
                         actions
@@ -41,17 +49,24 @@ struct HomeView: View {
             }
             store?.today = Date()
             store?.rebookAlerts()
+            Task { await permission.refresh() }
         }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active {
                 store?.today = Date()
                 store?.rebookAlerts()
+                Task { await permission.refresh() }
             }
         }
         .sheet(isPresented: $showPhaseList) {
             if let store {
                 PhaseListView(store: store)
                     .presentationDragIndicator(.visible)
+            }
+        }
+        .sheet(isPresented: $showSettings) {
+            if let store {
+                SettingsView(store: store, permission: permission)
             }
         }
         .alert("Gagal menyimpan", isPresented: $saveFailed) {
@@ -70,6 +85,14 @@ struct HomeView: View {
             }
             .accessibilityLabel("Buka Kebijakan Privasi")
             Spacer()
+            Button {
+                showSettings = true
+            } label: {
+                Image(systemName: "gearshape")
+                    .font(.system(size: 22))
+                    .foregroundColor(.NeutralPrimaryBlack)
+            }
+            .accessibilityLabel("Pengaturan")
         }
         .padding(.top, 10)
     }
@@ -133,6 +156,13 @@ struct HomeView: View {
                 .foregroundColor(Color.NeutralDisabledText)
                 .multilineTextAlignment(.center)
 
+            if permission.state == .undecided {
+                Text("Kami kirim pengingat tiap pagi untuk tugas hari itu.")
+                    .font(.BodySmall)
+                    .foregroundColor(Color.NeutralPrimaryBlack)
+                    .multilineTextAlignment(.center)
+            }
+
             Button("Mulai Tanam") {
                 start(store)
             }
@@ -141,14 +171,19 @@ struct HomeView: View {
         .padding(.top, 24)
     }
 
+    /// Starts the grow. The notification ask comes first, once, so the first alerts can be booked.
+    /// A "no" changes nothing here: Day 0 is set either way.
     private func start(_ store: GrowStore) {
-        do {
-            if store.batch == nil {
-                try store.startBatch()
+        Task {
+            await permission.requestIfNeeded()
+            do {
+                if store.batch == nil {
+                    try store.startBatch()
+                }
+                try store.setDayZero(store.today)
+            } catch {
+                saveFailed = true
             }
-            try store.setDayZero(store.today)
-        } catch {
-            saveFailed = true
         }
     }
 
