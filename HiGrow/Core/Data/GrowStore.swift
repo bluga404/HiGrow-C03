@@ -16,6 +16,9 @@ final class GrowStore {
     /// The batch being grown or prepared. Nil until `startBatch` is called.
     private(set) var batch: GrowBatch?
 
+    /// The saved tool answers (shopping list). Kept for "Tanam baru".
+    private(set) var toolItems: [ToolItem] = []
+
     /// Books the local alerts. Nil in tests that do not need it.
     let alerts: AlertScheduling?
     /// Hour of the daily alert.
@@ -41,6 +44,7 @@ final class GrowStore {
         self.defaults = defaults
         self.sproutAlerts = sproutAlerts
         self.batch = Self.loadActiveBatch(in: context)
+        self.toolItems = (try? context.fetch(FetchDescriptor<ToolItem>())) ?? []
     }
 
     // MARK: - Batch
@@ -65,6 +69,31 @@ final class GrowStore {
         }
         try context.save()
         rebookAlerts()
+    }
+
+    // MARK: - Tools (shopping list, D9)
+
+    /// Nil when the user has not answered for this tool yet.
+    func toolChoice(_ toolID: String) -> ToolChoice? {
+        guard let item = toolItems.first(where: { $0.toolID == toolID }) else { return nil }
+        return item.owned ? .punya : .perluBeli
+    }
+
+    /// Saves "Punya" (`owned: true`) or "Perlu beli" for a tool. One `ToolItem` row per tool.
+    func setTool(_ toolID: String, owned: Bool) throws {
+        if let item = toolItems.first(where: { $0.toolID == toolID }) {
+            item.owned = owned
+        } else {
+            let item = ToolItem(toolID: toolID, owned: owned)
+            context.insert(item)
+            toolItems.append(item)
+        }
+        try context.save()
+    }
+
+    /// True when every tool in `toolIDs` is "Punya". The Persiapan Alat phase ends then.
+    func ownsAllTools(_ toolIDs: [String]) -> Bool {
+        toolIDs.allSatisfy { toolChoice($0) == .punya }
     }
 
     // MARK: - Sprout check (B1, B2)

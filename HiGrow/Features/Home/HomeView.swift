@@ -4,12 +4,16 @@ import SwiftUI
 /// Today-first home (D11). It builds the `GrowStore` and hands it to the views.
 /// The date is read here and given to the store, so the store never reads the clock.
 struct HomeView: View {
+    /// First run after onboarding: open the shopping list.
+    var openShoppingOnAppear = false
+
     @Environment(\.modelContext) private var modelContext
     @Environment(\.scenePhase) private var scenePhase
     @State private var store: GrowStore?
     @State private var showPhaseList = false
     @State private var showSettings = false
     @State private var showSproutCheck = false
+    @State private var showShopping = false
     private let router = AppRouter.shared
     @State private var permission = NotificationPermission()
     @State private var saveFailed = false
@@ -51,6 +55,9 @@ struct HomeView: View {
                     alertHour: AlertSettings.hour(),
                     sproutAlerts: SproutAlertScheduler()
                 )
+                if openShoppingOnAppear {
+                    showShopping = true
+                }
             }
             store?.today = Date()
             store?.rebookAlerts()
@@ -71,6 +78,11 @@ struct HomeView: View {
             if let store {
                 PhaseListView(store: store)
                     .presentationDragIndicator(.visible)
+            }
+        }
+        .sheet(isPresented: $showShopping) {
+            if let store {
+                ShoppingListView(store: store, onComplete: {})
             }
         }
         .sheet(isPresented: $showSproutCheck) {
@@ -165,7 +177,9 @@ struct HomeView: View {
                 .font(.HeadingMedium)
                 .foregroundColor(Color.BrandPrimaryGreen)
 
-            Text("Ketuk Mulai Tanam. HiGrow memandu kamu setiap hari.")
+            Text(store.ownsAllTools(ToolCatalog.ids)
+                 ? "Ketuk Mulai Tanam. HiGrow memandu kamu setiap hari."
+                 : "Siapkan alat dan bahan dulu. Setelah semuanya Punya, kamu bisa mulai tanam.")
                 .font(.BodyMedium)
                 .foregroundColor(Color.NeutralDisabledText)
                 .multilineTextAlignment(.center)
@@ -177,10 +191,17 @@ struct HomeView: View {
                     .multilineTextAlignment(.center)
             }
 
-            Button("Mulai Tanam") {
-                start(store)
+            if store.ownsAllTools(ToolCatalog.ids) {
+                Button("Mulai Tanam") {
+                    start(store)
+                }
+                .primaryButton()
+            } else {
+                Button("Siapkan Alat") {
+                    showShopping = true
+                }
+                .primaryButton()
             }
-            .primaryButton()
         }
         .padding(.top, 24)
     }
