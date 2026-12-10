@@ -64,5 +64,7 @@ final class SproutAlertScheduler: SproutAlertScheduling {
 final class AppRouter {
     static let shared = AppRouter()
     var showSproutCheck = false
+    /// Set this to true to open the PPM helper. The fix cards (item 6.3) use it.
+    var showPPMHelper = false
     private init() {}
 }

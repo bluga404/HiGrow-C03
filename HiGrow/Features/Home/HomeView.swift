@@ -14,6 +14,7 @@ struct HomeView: View {
     @State private var showSettings = false
     @State private var showSproutCheck = false
     @State private var showShopping = false
+    @State private var showPPM = false
     private let router = AppRouter.shared
     @State private var permission = NotificationPermission()
     @State private var saveFailed = false
@@ -32,7 +33,7 @@ struct HomeView: View {
                                 .cornerRadius(12)
                         }
                         header(store)
-                        TodayView(store: store)
+                        TodayView(store: store, onOpenPPM: { showPPM = true })
                         actions
                     } else if store.batch?.status == .preparing {
                         preparingState
@@ -67,6 +68,11 @@ struct HomeView: View {
         .onChange(of: router.showSproutCheck) { _, _ in
             openSproutCheckIfRequested()
         }
+        .onChange(of: router.showPPMHelper) { _, requested in
+            guard requested else { return }
+            router.showPPMHelper = false
+            showPPM = true
+        }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active {
                 store?.today = Date()
@@ -78,6 +84,11 @@ struct HomeView: View {
             if let store {
                 PhaseListView(store: store)
                     .presentationDragIndicator(.visible)
+            }
+        }
+        .sheet(isPresented: $showPPM) {
+            if let store {
+                PPMHelperView(store: store)
             }
         }
         .sheet(isPresented: $showShopping) {

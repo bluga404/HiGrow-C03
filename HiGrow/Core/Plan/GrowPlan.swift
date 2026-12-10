@@ -100,7 +100,7 @@ extension GrowPlan {
             // Fase Tumbuh: Day 8 to 14
             PlanPhase(id: "tumbuh", name: "Fase Tumbuh", days: 8 ... 14, tasks: [
                 PlanTask(id: "tumbuh.setup.mix", kind: .setup, days: 8 ... 8,
-                         text: String(localized: "Campurkan masing-masing 2.5 ml larutan A & B ke dalam 1 liter air bersih (pH 6–7). Gunakan TDS meter untuk memastikan hasilnya berada di rentang 450–550 PPM")),
+                         text: String(localized: "Campurkan masing-masing 2.5 ml larutan A & B ke dalam 1 liter air bersih (pH 6–7). Gunakan TDS meter untuk memastikan hasilnya berada di rentang 450–550 PPM"), helper: .ppm),
                 PlanTask(id: "tumbuh.setup.ganti-air", kind: .setup, days: 8 ... 8,
                          text: String(localized: "Ganti air yang ada di wadah plastik dengan air nutrisi tersebut")),
                 PlanTask(id: "tumbuh.setup.akar", kind: .setup, days: 8 ... 8,
@@ -108,13 +108,13 @@ extension GrowPlan {
                 PlanTask(id: "tumbuh.daily.ketersediaan-air", kind: .daily, days: 9 ... 14,
                          text: String(localized: "Perhatikan ketersediaan air")),
                 PlanTask(id: "tumbuh.daily.nutrisi", kind: .daily, days: 9 ... 14,
-                         text: String(localized: "Ketepatan nutrisi tetap di 500 ppm"))
+                         text: String(localized: "Ketepatan nutrisi tetap di 500 ppm"), helper: .ppm)
             ]),
 
             // Fase Rimbun: Day 15 to 21
             PlanPhase(id: "rimbun", name: "Fase Rimbun", days: 15 ... 21, tasks: [
                 PlanTask(id: "rimbun.setup.mix", kind: .setup, days: 15 ... 15,
-                         text: String(localized: "Siapkan air nutrisi tahapan pertama dengan takaran 800 PPM; Campurkan air dengan 5 ml larutan A dan B, dengan toleransi 50 PPM")),
+                         text: String(localized: "Siapkan air nutrisi tahapan pertama dengan takaran 800 PPM; Campurkan air dengan 5 ml larutan A dan B, dengan toleransi 50 PPM"), helper: .ppm),
                 PlanTask(id: "rimbun.setup.ganti-air", kind: .setup, days: 15 ... 15,
                          text: String(localized: "Ganti air yang ada di wadah plastik dengan air nutrisi tersebut")),
                 PlanTask(id: "rimbun.setup.akar", kind: .setup, days: 15 ... 15,
@@ -122,19 +122,19 @@ extension GrowPlan {
                 PlanTask(id: "rimbun.daily.ketersediaan-air", kind: .daily, days: 16 ... 21,
                          text: String(localized: "Perhatikan ketersediaan air")),
                 PlanTask(id: "rimbun.daily.nutrisi", kind: .daily, days: 16 ... 21,
-                         text: String(localized: "Ketepatan nutrisi tetap di 800 ppm"))
+                         text: String(localized: "Ketepatan nutrisi tetap di 800 ppm"), helper: .ppm)
             ]),
 
             // Fase Panen: Day 22 to 28
             PlanPhase(id: "panen", name: "Fase Panen", days: 22 ... 28, tasks: [
                 PlanTask(id: "panen.setup.mix", kind: .setup, days: 22 ... 22,
-                         text: String(localized: "Siapkan air nutrisi tahapan pertama dengan takaran 1.200 PPM; Campurkan air dengan 7 ml larutan A dan B, dengan toleransi 50 PPM")),
+                         text: String(localized: "Siapkan air nutrisi tahapan pertama dengan takaran 1.200 PPM; Campurkan air dengan 7 ml larutan A dan B, dengan toleransi 50 PPM"), helper: .ppm),
                 PlanTask(id: "panen.setup.ganti-air", kind: .setup, days: 22 ... 22,
                          text: String(localized: "Ganti air yang ada di wadah plastik dengan air nutrisi tersebut")),
                 PlanTask(id: "panen.setup.ketersediaan-air", kind: .setup, days: 22 ... 22,
                          text: String(localized: "Perhatikan ketersediaan air")),
                 PlanTask(id: "panen.daily.nutrisi", kind: .daily, days: 23 ... 27,
-                         text: String(localized: "Ketepatan nutrisi tetap di 1.200 ppm")),
+                         text: String(localized: "Ketepatan nutrisi tetap di 1.200 ppm"), helper: .ppm),
                 PlanTask(id: "panen.daily.wadah-panen", kind: .daily, days: 28 ... 28,
                          text: String(localized: "Wadah bersih untuk menampung hasil panen kangkung segar")),
                 PlanTask(id: "panen.daily.umur-panen", kind: .daily, days: 28 ... 28,
