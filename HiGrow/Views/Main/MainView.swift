@@ -83,6 +83,12 @@ struct MainView: View {
                 VStack(spacing: 0) {
 
                     HStack {
+                        Link(destination: URL(string: "https://bluga404.github.io/HiGrow-C03/privacy-policy/")!) {
+                            Label("Privasi", systemImage: "hand.raised")
+                                .font(.BodyMedium)
+                                .foregroundColor(.NeutralPrimaryBlack)
+                        }
+                        .accessibilityLabel("Buka Kebijakan Privasi")
                         Spacer()
                         Button {
                             showReminder = true
