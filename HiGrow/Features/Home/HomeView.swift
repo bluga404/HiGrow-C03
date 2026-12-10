@@ -31,13 +31,21 @@ struct HomeView: View {
         .background(Color.SurfacePrimaryWhite.ignoresSafeArea())
         .onAppear {
             if store == nil {
-                store = GrowStore(context: modelContext, today: Date(), calendar: .current)
+                store = GrowStore(
+                    context: modelContext,
+                    today: Date(),
+                    calendar: .current,
+                    alerts: AlertScheduler(),
+                    alertHour: AlertSettings.hour()
+                )
             }
             store?.today = Date()
+            store?.rebookAlerts()
         }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active {
                 store?.today = Date()
+                store?.rebookAlerts()
             }
         }
         .sheet(isPresented: $showPhaseList) {
