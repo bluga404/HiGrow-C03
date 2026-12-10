@@ -9,17 +9,6 @@ class NotificationManager: NSObject {
         UNUserNotificationCenter.current().delegate = self
     }
 
-    // MARK: - Permission
-
-    func requestAuthorization(completion: ((Bool) -> Void)? = nil) {
-        UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge]) { granted, _ in
-            if !granted {
-                print("Notification access denied")
-            }
-            completion?(granted)
-        }
-    }
-
     // Remove reminders scheduled by older versions after the dark-rest timer.
     func cancelLegacyFaseBenihReminder() {
         UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: ["fase_benih_reminder"])
