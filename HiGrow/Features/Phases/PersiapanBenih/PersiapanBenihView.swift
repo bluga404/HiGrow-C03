@@ -224,7 +224,7 @@ struct PersiapanBenihView: View {
     private var phaseContent: some View {
         switch step {
         case .rendamPhaseOne:
-            CardRendamPhaseOne(
+            ChecklistCardList(
                 items: Array(ChecklistData.persiapanBenih[0...3]),
                 checkedItems: $checkedRendamSatu
             )
@@ -250,9 +250,10 @@ struct PersiapanBenihView: View {
             }
             
         case .tempatGelapPhaseOne:
-            CardTempatGelapPhaseOne(
+            ChecklistCardList(
                 items: Array(ChecklistData.persiapanBenih[4...7]),
-                checkedItems: $checkedGelapSatu
+                checkedItems: $checkedGelapSatu,
+                style: .icon(symbolColor: Color.BrandPrimaryGreen)
             )
         case .tempatGelapTimer:
             if let manager = timerService.currentManager {
@@ -273,9 +274,10 @@ struct PersiapanBenihView: View {
                 )
             }
         case .tempatGelapPhaseTwo:
-            CardTempatGelapPhaseTwo(
+            ChecklistCardList(
                 items: Array(ChecklistData.persiapanBenih[8..<9]),
-                checkedItems: $checkedGelapDua
+                checkedItems: $checkedGelapDua,
+                style: .icon(symbolColor: Color.BrandPrimaryGreen)
             )
         case .completed:
             EmptyView()

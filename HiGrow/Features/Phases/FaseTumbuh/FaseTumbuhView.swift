@@ -179,7 +179,7 @@ struct FaseTumbuhView: View {
         switch currentDay {
         case .dayZero:
             VStack(alignment: .leading, spacing: 12) {
-                TumbuhSetup(
+                ChecklistCardList(
                     items: Array(ChecklistData.faseTumbuh[0...2]),
                     checkedItems: $checkedDayZero
                 )
@@ -203,7 +203,7 @@ struct FaseTumbuhView: View {
 
         case .daily:
             VStack(alignment: .leading, spacing: 12) {
-                TumbuhDaily(
+                ChecklistCardList(
                     items: Array(ChecklistData.faseTumbuh[3...4]),
                     checkedItems: $checkedDaily
                 )
@@ -211,7 +211,7 @@ struct FaseTumbuhView: View {
 
         case .completed:
             VStack(alignment: .leading, spacing: 12) {
-                TumbuhDaily(
+                ChecklistCardList(
                     items: Array(ChecklistData.faseTumbuh[3...4]),
                     checkedItems: $checkedDaily
                 )

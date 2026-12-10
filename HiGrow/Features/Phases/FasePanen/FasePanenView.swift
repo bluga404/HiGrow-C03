@@ -232,7 +232,7 @@ struct FasePanenView: View {
     private var phaseContent: some View {
         switch currentDay {
         case .dayZero:
-            PanenDayTwentyTwo(
+            ChecklistCardList(
                 items: Array(ChecklistData.fasePanen[0...2]),
                 checkedItems: $checkedDayZero
             )
@@ -255,12 +255,12 @@ struct FasePanenView: View {
 
         case .daily(let day):
             if day == 6 {
-                PanenDayTwentyThreeToTwentyEight(
+                ChecklistCardList(
                     items: Array(ChecklistData.fasePanen[4...5]),
                     checkedItems: $checkedDaily
                 )
             } else {
-                PanenDayTwentyThreeToTwentyEight(
+                ChecklistCardList(
                     items: Array(ChecklistData.fasePanen[3..<4]),
                     checkedItems: $checkedDaily
                 )
