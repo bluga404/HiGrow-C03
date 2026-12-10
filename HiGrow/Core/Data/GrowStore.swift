@@ -75,6 +75,27 @@ final class GrowStore {
         rebookAlerts()
     }
 
+    // MARK: - Harvest (B4, D5)
+
+    /// The harvest card of the current batch, if it was harvested.
+    var harvestCard: HarvestCard? {
+        batch?.harvestCards.sorted { $0.at > $1.at }.first
+    }
+
+    /// Saves the harvest card (date = today, days taken = the grow day, optional photo) and sets the
+    /// batch to `harvested`. Alerts for this batch are cancelled. Returns nil unless the batch is growing.
+    @discardableResult
+    func harvest(photo: Data? = nil) throws -> HarvestCard? {
+        guard let batch, batch.status == .growing, let engine else { return nil }
+        let card = HarvestCard(at: today, daysTaken: max(0, engine.dayNumber), photo: photo, batch: batch)
+        context.insert(card)
+        batch.status = .harvested
+        try context.save()
+        rebookAlerts()           // a harvested batch has no alerts: this clears them
+        problemAlerts?.cancel()
+        return card
+    }
+
     // MARK: - "Ada masalah?" (D4)
 
     /// The fix card for a sign, from `ProblemRules`. It uses the grow day, the last PPM reading and
@@ -315,6 +336,8 @@ final class GrowStore {
 
     private static func loadActiveBatch(in context: ModelContext) -> GrowBatch? {
         let all = (try? context.fetch(FetchDescriptor<GrowBatch>())) ?? []
+        // A harvested batch stays current until "Panen lagi" or "Tanam baru" (item 6.5) starts the next one.
         return all.last { $0.status == .preparing || $0.status == .growing }
+            ?? all.last { $0.status == .harvested }
     }
 }

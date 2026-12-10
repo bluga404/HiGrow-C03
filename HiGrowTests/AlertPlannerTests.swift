@@ -115,9 +115,17 @@ struct AlertPlannerTests {
         #expect(AlertPlanner(plan: .kangkung, dayZero: dawn, now: dawn, calendar: calendar, hour: 99).hour == 23)
     }
 
-    @Test func nothingBooksAfterTheLastDayOrBeforeDayZero() {
+    @Test func afterTheLastDayOnlyTheHarvestNudgeIsBooked() {
         let farLater = calendar.date(byAdding: .day, value: -40, to: dawn)!
-        #expect(planner(dayZero: farLater).bookings.isEmpty)
+        let bookings = planner(dayZero: farLater).bookings
+        #expect(bookings.count == 14)
+        #expect(bookings.allSatisfy { $0.kind == .harvestNudge })
+        #expect(bookings.first?.day == 40)
+        #expect(bookings.first?.body == "Waktunya panen. Menunggu lebih lama membuat batang kangkung jadi keras.")
+        #expect(bookings.allSatisfy { $0.trigger.hour == 7 })
+    }
+
+    @Test func nothingBooksBeforeDayZero() {
 
         // Day 0 is in the future: the first alert is on Day 0.
         let future = calendar.date(byAdding: .day, value: 3, to: dawn)!
@@ -126,10 +134,32 @@ struct AlertPlannerTests {
         #expect(daily.first?.fireDate == day(3, hour: 7, from: dawn))
     }
 
-    @Test func alertsStopAtDayTwentyEight() {
-        let daily = planner(dayZero: calendar.date(byAdding: .day, value: -20, to: dawn)!).bookings.filter { $0.kind == .daily }
+    @Test func dailyAlertsStopAtDayTwentyEightAndTheNudgeTakesOver() {
+        let bookings = planner(dayZero: calendar.date(byAdding: .day, value: -20, to: dawn)!).bookings
+        let daily = bookings.filter { $0.kind == .daily }
+        let nudges = bookings.filter { $0.kind == .harvestNudge }
         #expect(daily.map(\.day).last == 28)
         #expect(daily.count == 9)
+        #expect(nudges.map(\.day) == [29, 30, 31, 32, 33])
+        #expect(daily.count + nudges.count == 14)
+    }
+
+    @Test func noEveningAlertAfterTheLastDay() {
+        let bookings = planner(dayZero: calendar.date(byAdding: .day, value: -30, to: dawn)!).bookings
+        #expect(!bookings.contains { $0.kind == .evening })
+    }
+
+    @Test func aHarvestedBatchHasNoAlerts() throws {
+        let alerts = FakeAlertScheduler()
+        let config = ModelConfiguration(isStoredInMemoryOnly: true)
+        let container = try ModelContainer(for: Schema(HiGrowSchema.models), configurations: config)
+        let defaults = UserDefaults(suiteName: "HiGrowTests.\(UUID().uuidString)")!
+        let store = GrowStore(context: ModelContext(container), today: dawn, calendar: calendar, alerts: alerts, defaults: defaults)
+        try store.startBatch()
+        try store.setDayZero(calendar.date(byAdding: .day, value: -22, to: dawn)!)
+        #expect(!alerts.last.isEmpty)
+        try store.harvest()
+        #expect(alerts.last.isEmpty)
     }
 }
 
