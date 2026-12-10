@@ -16,10 +16,13 @@ struct HarvestPromptCard: View {
         case .askHeight:
             VStack(alignment: .leading, spacing: 12) {
                 HStack(spacing: 16) {
-                    Image("penggaris")
-                        .resizable()
-                        .scaledToFit()
+                    Image(systemName: "ruler")
+                        .font(.system(size: 26))
+                        .foregroundColor(Color.BrandPrimaryGreen)
                         .frame(width: 56, height: 56)
+                        .background(Color.BrandSecondaryGreen)
+                        .clipShape(Circle())
+                        .accessibilityHidden(true)
                     Text("Tinggi sudah 20-25 cm?")
                         .font(.BodyLargeSemibold)
                         .foregroundColor(Color.NeutralPrimaryBlack)
